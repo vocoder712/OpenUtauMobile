@@ -3,6 +3,7 @@
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using OpenUtau.Classic;
 using OpenUtau.Core.Ustx;
 
 namespace RvcVoice
@@ -13,13 +14,50 @@ namespace RvcVoice
         readonly RvcVoiceManifest manifest;
         readonly string directory;
         readonly List<string> errors = new();
+        readonly Lazy<ClassicSinger?> guide;
 
         RvcVoiceSinger(string directory, RvcVoiceManifest manifest)
         {
             this.directory = directory;
             this.manifest = manifest;
+            guide = new Lazy<ClassicSinger?>(() => LoadGuide(directory, manifest), isThreadSafe: true);
             found = true;
             loaded = true;
+        }
+
+        /// <summary>引导声库：包内自带的 UTAU 声库，决定「唱什么词」。没有时退化为正弦源。</summary>
+        internal ClassicSinger? Guide => guide.Value;
+
+        /// <summary>是否存在可用引导声库。</summary>
+        internal bool HasGuide => Guide != null;
+
+        /// <summary>
+        /// 加载包内引导声库；清单的 guide 指向子目录，留空表示声库根目录本身。
+        /// 失败不算致命错误：渲染器会退回正弦源。
+        /// </summary>
+        static ClassicSinger? LoadGuide(string directory, RvcVoiceManifest manifest)
+        {
+            string candidate = string.IsNullOrWhiteSpace(manifest.Guide)
+                ? directory
+                : Path.Combine(directory, manifest.Guide);
+            string characterTxt = Path.Combine(candidate, VoicebankLoader.kCharTxt);
+            string otoIni = Path.Combine(candidate, VoicebankLoader.kOtoIni);
+            if (!File.Exists(characterTxt) || !File.Exists(otoIni))
+            {
+                return null;
+            }
+            try
+            {
+                var bank = new Voicebank { File = characterTxt, BasePath = candidate };
+                VoicebankLoader.LoadVoicebank(bank);
+                var singer = new ClassicSinger(bank);
+                singer.EnsureLoaded();
+                return singer;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         /// <summary>歌手 Id 记录在 ustx 中，必须稳定；优先用清单 id，缺失时退回目录名。</summary>
@@ -36,10 +74,47 @@ namespace RvcVoice
         public override string Web => manifest.Web;
         public override IList<string> Errors => errors;
 
-        /// <summary>清单可指定音素器；缺省用日语 CVVC，中文声库应显式改写。</summary>
-        public override string DefaultPhonemizer => string.IsNullOrWhiteSpace(manifest.Phonemizer)
-            ? "OpenUtau.Plugin.Builtin.JapaneseCVVCPhonemizer"
-            : manifest.Phonemizer;
+        /// <summary>
+        /// 清单可指定音素器；有引导声库时沿用它的默认音素器，保证别名对得上。
+        /// 都没有时退回日语 CVVC，中文声库应在清单里显式改写。
+        /// </summary>
+        public override string DefaultPhonemizer
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(manifest.Phonemizer))
+                {
+                    return manifest.Phonemizer;
+                }
+                string guidePhonemizer = Guide?.DefaultPhonemizer ?? string.Empty;
+                return string.IsNullOrWhiteSpace(guidePhonemizer)
+                    ? "OpenUtau.Plugin.Builtin.JapaneseCVVCPhonemizer"
+                    : guidePhonemizer;
+            }
+        }
+
+        /// <summary>音素表与子库跟随引导声库，供音素器和调声界面使用。</summary>
+        public override IList<UOto> Otos => Guide?.Otos ?? base.Otos;
+
+        /// <summary>子库跟随引导声库。</summary>
+        public override IList<USubbank> Subbanks => Guide?.Subbanks ?? base.Subbanks;
+
+        /// <summary>头像优先用清单指定文件，其次沿用引导声库。</summary>
+        public override string Avatar
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(manifest.Avatar))
+                {
+                    string path = Path.Combine(directory, manifest.Avatar);
+                    return File.Exists(path) ? path : string.Empty;
+                }
+                return Guide?.Avatar ?? string.Empty;
+            }
+        }
+
+        /// <summary>提前加载引导声库，避免首帧渲染时才解析 oto。</summary>
+        public override void EnsureLoaded() => _ = Guide;
 
         public override Encoding TextFileEncoding => Encoding.UTF8;
 
@@ -83,11 +158,14 @@ namespace RvcVoice
             : Math.Max(manifest.SampleRate / 100, 1);
 
         /// <summary>
-        /// RVC 声库没有 oto 表；返回占位条目让音素器可以完成切分。
-        /// 参数展示与调声仍由音素器决定，这里不伪造时长。
+        /// 有引导声库时使用它的 oto；没有时返回占位条目，让音素器仍能完成切分。
         /// </summary>
         public override bool TryGetOto(string phoneme, out UOto oto)
         {
+            if (Guide is { } singer)
+            {
+                return singer.TryGetOto(phoneme, out oto);
+            }
             oto = UOto.OfDummy(phoneme);
             return true;
         }

@@ -1,4 +1,5 @@
-// RVC 渲染器：基础合成器出源音频 → RVC 管线转换。
+// RVC 渲染器：先用源渲染器出源音频，再交给 RVC 管线换音色。
+// 声库带引导声库时用 Worldline 唱出真实音素；没有时退回宿主内置正弦源（只能发元音）。
 // 模型缺失或推理失败时降级为原音，保证工程仍能导出，诊断写日志。
 
 using System.Collections.Generic;
@@ -19,22 +20,21 @@ namespace RvcVoice
 
         public bool SupportsRenderPitch => false;
 
-        /// <summary>表情支持跟随基础合成器，避免 UI 出现该渲染器无法处理的表达式。</summary>
+        /// <summary>表情支持取两种源渲染器的并集，避免切换声库后界面缺项。</summary>
         public bool SupportsExpression(UExpressionDescriptor descriptor) =>
-            SineRenderer.Instance.SupportsExpression(descriptor);
+            Worldline().SupportsExpression(descriptor) || SineRenderer.Instance.SupportsExpression(descriptor);
 
-        public RenderResult Layout(RenderPhrase phrase) => SineRenderer.Instance.Layout(phrase);
+        public RenderResult Layout(RenderPhrase phrase) => SourceFor(phrase.singer).Layout(phrase);
 
         /// <summary>
-        /// 先用基础渲染器出源音频（当前为内置正弦），再交给 RVC 管线；
-        /// 取消令牌在转换前后都检查，避免长乐句继续跑完。
+        /// 先用源渲染器出源音频，再交给 RVC 管线；取消令牌在转换前后都检查，避免长乐句继续跑完。
         /// </summary>
         public async Task<RenderResult> Render(RenderPhrase phrase, Progress progress, int trackNo,
             CancellationTokenSource cancellation, bool isPreRender = false,
             RenderPhraseEvents? renderEvents = null)
         {
-            var result = await SineRenderer.Instance
-                .Render(phrase, progress, trackNo, cancellation, isPreRender, renderEvents)
+            IRenderer source = SourceFor(phrase.singer);
+            var result = await source.Render(phrase, progress, trackNo, cancellation, isPreRender, renderEvents)
                 .ConfigureAwait(false);
 
             if (phrase.singer is not RvcVoiceSinger singer || result.samples == null)
@@ -74,12 +74,18 @@ namespace RvcVoice
         public List<RenderRealCurveResult> LoadRenderedRealCurves(RenderPhrase phrase) => new();
 
         public UExpressionDescriptor[] GetSuggestedExpressions(USinger singer, URenderSettings renderSettings) =>
-            SineRenderer.Instance.GetSuggestedExpressions(singer, renderSettings);
+            SourceFor(singer).GetSuggestedExpressions(singer, renderSettings);
 
         /// <summary>
-        /// RVC 的边缘帧需要上下文：句首补 100ms、句尾补 50ms；
-        /// 特征帧与音频帧不完全对齐，由输出时长对齐兜底。
+        /// 引导声库与 UTAU 渲染器一致不补白；正弦源需要上下文，句首补 100ms、句尾补 50ms。
         /// </summary>
-        public (double HeadMs, double TailMs) PhrasePadding(USinger singer, IEnumerable<UPhoneme> phonemes) => (100, 50);
+        public (double HeadMs, double TailMs) PhrasePadding(USinger singer, IEnumerable<UPhoneme> phonemes) =>
+            SourceFor(singer) is SineRenderer ? (100, 50) : (0, 0);
+
+        /// <summary>按声库是否带引导声库选择源渲染器。</summary>
+        static IRenderer SourceFor(USinger? singer) =>
+            singer is RvcVoiceSinger { HasGuide: true } ? Worldline() : SineRenderer.Instance;
+
+        static IRenderer Worldline() => Renderers.GetOrCreate(Renderers.WORLDLINE_R2);
     }
 }

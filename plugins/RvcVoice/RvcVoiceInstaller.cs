@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
+using OpenUtau.Classic;
 using OpenUtauMobile.Plugin.Abstractions;
 
 namespace RvcVoice
@@ -31,6 +32,15 @@ namespace RvcVoice
         RvcVoiceManifest? manifest;
         string? singerDirectoryName;
         PreparedInstall? prepared;
+        bool hasVoicebank;
+        string guideId = Guides.None;
+        readonly List<(string Id, string Directory, string Label)> guides = new();
+
+        /// <summary>引导声库选项的固定标识；none 表示退回正弦源。</summary>
+        static class Guides
+        {
+            public const string None = "none";
+        }
 
         /// <summary>读取并校验包内清单，不写正式目录。</summary>
         public async ValueTask<InstallView> AnalyzeAsync(IProgress<InstallProgress> progress,
@@ -82,6 +92,13 @@ namespace RvcVoice
 
             manifest = parsed;
             singerDirectoryName = SanitizeDirectoryName(parsed.Id, parsed.Name);
+            hasVoicebank = archive.Entries.Any(item =>
+                item.FullName.Replace('\\', '/').EndsWith(VoicebankLoader.kOtoIni, StringComparison.OrdinalIgnoreCase));
+            if (!hasVoicebank)
+            {
+                CollectGuides();
+                guideId = guides.Count > 0 ? guides[0].Id : Guides.None;
+            }
             revision++;
             progress.Report(new InstallProgress(InstallPhase.Validating, "清单校验通过"));
 
@@ -105,6 +122,23 @@ namespace RvcVoice
                     "需要确认对该声库的使用授权", fieldId: "accept");
             }
 
+            if (!hasVoicebank)
+            {
+                if (!submission.Values.TryGetValue("guide", out var guideValue)
+                    || guideValue is not PluginValue.Selection selection
+                    || string.IsNullOrEmpty(selection.Value))
+                {
+                    throw new SingerInstallException("rvc.install.guide-missing",
+                        "请选择引导声库，否则只能发出元音", fieldId: "guide");
+                }
+                if (selection.Value != Guides.None && guides.All(item => item.Id != selection.Value))
+                {
+                    throw new SingerInstallException("rvc.install.guide-invalid",
+                        "所选引导声库已不可用，请重新选择", fieldId: "guide");
+                }
+                guideId = selection.Value;
+            }
+
             revision++;
             return ValueTask.FromResult(BuildView(complete: true));
         }
@@ -114,6 +148,41 @@ namespace RvcVoice
             // 单步安装没有可回退的步骤，但必须拒绝过期版本。
             EnsureRevision(expectedRevision);
             return ValueTask.FromResult(BuildView(complete: false));
+        }
+
+        /// <summary>列出可作引导声库的已安装 UTAU 歌手，排除 RVC 声库自身。</summary>
+        void CollectGuides()
+        {
+            int index = 0;
+            foreach (SingerRoot root in context.SingerRoots)
+            {
+                if (!Directory.Exists(root.Path))
+                {
+                    continue;
+                }
+                IEnumerable<Voicebank> banks;
+                try
+                {
+                    banks = new VoicebankLoader(root.Path).SearchAll();
+                }
+                catch (Exception exception)
+                {
+                    context.Log.Write(new PluginDiagnostic("rvc.install.guide-scan", exception.Message,
+                        PluginDiagnosticSeverity.Warning, Location: root.Path), exception);
+                    continue;
+                }
+                foreach (Voicebank bank in banks)
+                {
+                    string location = Path.GetDirectoryName(bank.File) ?? string.Empty;
+                    if (!File.Exists(Path.Combine(location, VoicebankLoader.kOtoIni)) ||
+                        File.Exists(Path.Combine(location, RvcVoiceIds.ManifestFileName)))
+                    {
+                        continue;
+                    }
+                    string label = string.IsNullOrWhiteSpace(bank.Name) ? Path.GetFileName(location) : bank.Name;
+                    guides.Add(($"g{index++}", location, label));
+                }
+            }
         }
 
         /// <summary>预检目标路径与重复身份，生成一次性计划。</summary>
@@ -192,6 +261,20 @@ namespace RvcVoice
                 }
             }
 
+            // 包内没有声库时，把选中的 UTAU 歌手复制到 guide 子目录，并改写清单指向它。
+            if (!hasVoicebank && guideId != Guides.None && manifest != null)
+            {
+                string? source = guides.FirstOrDefault(item => item.Id == guideId).Directory;
+                if (!string.IsNullOrEmpty(source) && Directory.Exists(source))
+                {
+                    progress.Report(new InstallProgress(InstallPhase.Preparing, "复制引导声库"));
+                    CopyDirectory(source, Path.Combine(publishDirectory, "guide"), cancellationToken);
+                    manifest.Guide = "guide";
+                    File.WriteAllText(Path.Combine(publishDirectory, RvcVoiceIds.ManifestFileName),
+                        JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+                }
+            }
+
             progress.Report(new InstallProgress(InstallPhase.Publishing, "发布到歌手目录"));
             var location = await context.Files.PublishAsync(new PublishRequest(
                     relativeDirectory,
@@ -215,22 +298,51 @@ namespace RvcVoice
 
         InstallView BuildView(bool complete)
         {
-            var step = new InstallStep(
-                Id: StepConfirm,
-                Title: manifest?.Name ?? "RVC 声库",
-                Content: ImmutableArray.Create(
-                    new InstallContent(InstallContentKind.Information, "模型",
-                        $"{manifest?.RvcVersion} / {manifest?.SampleRate / 1000}k / index={(!string.IsNullOrWhiteSpace(manifest?.Index) ? "有" : "无")}"),
-                    new InstallContent(InstallContentKind.License, "使用授权",
-                        "声库由其训练者提供，请自行确认声音使用与商用条款；插件不代为授权。"),
-                    new InstallContent(InstallContentKind.FilePreview, "文件",
-                        manifest?.Model ?? "model.onnx")),
-                Fields: ImmutableArray.Create(new PluginFieldDescriptor(
+            var content = new List<InstallContent>
+            {
+                new(InstallContentKind.Information, "模型",
+                    $"{manifest?.RvcVersion} / {manifest?.SampleRate / 1000}k / index={(!string.IsNullOrWhiteSpace(manifest?.Index) ? "有" : "无")}"),
+                new(InstallContentKind.License, "使用授权",
+                    "声库由其训练者提供，请自行确认声音使用与商用条款；插件不代为授权。"),
+                new(InstallContentKind.FilePreview, "文件",
+                    manifest?.Model ?? "model.onnx"),
+            };
+            var fields = new List<PluginFieldDescriptor>
+            {
+                new(
                     Id: "accept",
                     Label: "我已确认该声库允许被使用",
                     Kind: PluginFieldKind.Boolean,
                     IsRequired: true,
-                    DefaultValue: new PluginValue.Boolean(false))),
+                    DefaultValue: new PluginValue.Boolean(false)),
+            };
+
+            if (!hasVoicebank)
+            {
+                content.Add(new InstallContent(InstallContentKind.Information, "引导声库",
+                    guides.Count > 0
+                        ? "包内没有 UTAU 声库：选中一个已安装歌手，由它负责唱出歌词，RVC 只换音色。"
+                        : "包内没有 UTAU 声库，本机也没有可用的 UTAU 歌手；只能用正弦源，唱不出歌词。"));
+                var options = new List<PluginFieldOption>();
+                foreach (var guide in guides)
+                {
+                    options.Add(new PluginFieldOption(guide.Id, guide.Label));
+                }
+                options.Add(new PluginFieldOption(Guides.None, "无（正弦源，不能唱词）"));
+                fields.Add(new PluginFieldDescriptor(
+                    Id: "guide",
+                    Label: "引导声库",
+                    Kind: PluginFieldKind.Selection,
+                    IsRequired: true,
+                    DefaultValue: new PluginValue.Selection(guideId),
+                    Options: ImmutableArray.CreateRange(options)));
+            }
+
+            var step = new InstallStep(
+                Id: StepConfirm,
+                Title: manifest?.Name ?? "RVC 声库",
+                Content: ImmutableArray.CreateRange(content),
+                Fields: ImmutableArray.CreateRange(fields),
                 IsComplete: complete);
 
             return new InstallView(
@@ -240,6 +352,23 @@ namespace RvcVoice
                 CanGoBack: false,
                 CanGoNext: !complete,
                 CanPrepare: complete);
+        }
+
+        /// <summary>递归复制引导声库文件，用于把已安装歌手并入声库包。</summary>
+        static void CopyDirectory(string source, string destination, CancellationToken cancellationToken)
+        {
+            foreach (string directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Directory.CreateDirectory(Path.Combine(destination, Path.GetRelativePath(source, directory)));
+            }
+            foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                string target = Path.Combine(destination, Path.GetRelativePath(source, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target, overwrite: true);
+            }
         }
 
         void EnsureRevision(long expected)

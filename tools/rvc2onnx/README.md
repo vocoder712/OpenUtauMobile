@@ -8,12 +8,17 @@ python rvc2onnx.py \
   --feature hubert.onnx \
   --index logs/example-voice/added_ivf256.npy \
   --id example-voice --name 示例声库 --author 自训 \
+  --guide downloads/某UTAU声库/ \
   --out dist/
 ```
 
-产出 `dist/example-voice.rvc.zip`，内含 `model.onnx`、`feature.onnx`、`index.npy`、`voice.rvc.json`、`SHA256SUMS.txt`。
+产出 `dist/example-voice.rvc.zip`，内含 `model.onnx`、`feature.onnx`、`index.npy`、`voice.rvc.json`、`SHA256SUMS.txt`，指定 `--guide` 时还有 `guide/`。
 
 `--feature` 是 ContentVec/HuBERT 的 ONNX（16k 波形输入）。插件按帧需要用它的输出，缺了会降级为原音。
+
+`--guide` 指向一个**完整 UTAU 声库目录**（要有 `character.txt` 与 `oto.ini`），会整体复制到包内 `guide/`。
+它是「谁来唱出歌词」：RVC 只负责换音色，音素内容来自这份声库。不传也能装，安装时再从手机里选一个已装歌手当引导，
+所以建议直接在这里打进去，省得手机上多一步。注意声库 wav 会让包变大（包是不压缩存储）。
 
 ## 要求
 

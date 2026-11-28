@@ -160,6 +160,8 @@ def main() -> None:
     parser.add_argument("--name", required=True)
     parser.add_argument("--author", default="")
     parser.add_argument("--version", default="")
+    parser.add_argument("--guide", default="",
+                        help="可选：把该 UTAU 声库目录一并打包为引导声库（决定唱什么词）")
     parser.add_argument("--phonemizer", default="OpenUtau.Plugin.Builtin.JapaneseCVVCPhonemizer")
     parser.add_argument("--frames", type=int, default=256, help="定长帧数，插件按同样帧数分块")
     parser.add_argument("--overlap", type=int, default=32, help="分块重叠帧数")
@@ -207,6 +209,15 @@ def main() -> None:
         shutil.copyfile(args.avatar, target)
         avatar_name = target.name
 
+    guide_field = ""
+    if args.guide:
+        guide = Path(args.guide)
+        if not (guide / "oto.ini").exists() or not (guide / "character.txt").exists():
+            raise SystemExit(f"引导声库缺少 oto.ini 或 character.txt：{guide}")
+        shutil.copytree(guide, work / "guide", dirs_exist_ok=True)
+        guide_field = "guide"
+        print(f"[3/4] 引导声库 → guide/（{sum(1 for _ in (work / 'guide').rglob('*'))} 项）")
+
     manifest = {
         "id": args.id,
         "name": args.name,
@@ -218,6 +229,7 @@ def main() -> None:
         "feature": feature_name,
         "index": index_name,
         "avatar": avatar_name,
+        "guide": guide_field,
         "sampleRate": rate,
         "rvcVersion": "v2",
         "f0": True,
@@ -229,15 +241,16 @@ def main() -> None:
     (work / "voice.rvc.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (work / "SHA256SUMS.txt").write_text(
-        "\n".join(f"{sha256(p)}  {p.name}" for p in sorted(work.glob("*"))
+        "\n".join(f"{sha256(p)}  {p.relative_to(work).as_posix()}"
+                  for p in sorted(work.rglob("*"))
                   if p.is_file() and p.name != "SHA256SUMS.txt"),
         encoding="utf-8")
 
     package = Path(args.out) / f"{args.id}.rvc.zip"
     with zipfile.ZipFile(package, "w", zipfile.ZIP_STORED) as archive:
-        for item in sorted(work.iterdir()):
+        for item in sorted(work.rglob("*")):
             if item.is_file():
-                archive.write(item, item.name)
+                archive.write(item, item.relative_to(work).as_posix())
     print(f"[4/4] 完成 → {package}（{package.stat().st_size / 1e6:.1f} MB）")
     shutil.rmtree(work)
 

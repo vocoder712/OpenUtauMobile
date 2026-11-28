@@ -62,6 +62,12 @@ namespace RvcVoice
         /// <summary>可选头像文件名。</summary>
         [JsonPropertyName("avatar")] public string Avatar { get; set; } = string.Empty;
 
+        /// <summary>
+        /// 引导声库子目录；留空表示声库根目录本身就是 UTAU 声库。
+        /// 有引导声库时先用它合成源音频，RVC 只负责换音色，歌词才有意义。
+        /// </summary>
+        [JsonPropertyName("guide")] public string Guide { get; set; } = string.Empty;
+
         /// <summary>模型采样率，32k / 40k / 48k。</summary>
         [JsonPropertyName("sampleRate")] public int SampleRate { get; set; }
 

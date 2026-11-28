@@ -47,5 +47,7 @@
         <ProjectReference Include="..\OpenUtau.Plugin.Builtin\OpenUtau.Plugin.Builtin.csproj"/>
         <ProjectReference Include="..\OpenUtauMobile.Plugin.Renderers\OpenUtauMobile.Plugin.Renderers.csproj" />
         <ProjectReference Include="..\OpenUtauMobile.Plugin.Abstractions\OpenUtauMobile.Plugin.Abstractions.csproj" />
+        <!-- 随包分发的歌手插件：删掉这一行即可回到纯内置能力。 -->
+        <ProjectReference Include="..\plugins\RvcVoice\RvcVoice.csproj" />
     </ItemGroup>
 </Project>
