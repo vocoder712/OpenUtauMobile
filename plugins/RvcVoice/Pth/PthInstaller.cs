@@ -8,7 +8,7 @@ using OpenUtauMobile.Plugin.Abstractions;
 
 namespace RvcVoice;
 
-/// <summary>选择 .pth 文件后，在设备上转换成 ONNX 并发布为歌手。</summary>
+/// <summary>选择 .pth 文件后，在设备上转换成 ONNX，并分两页收集歌手信息后发布。</summary>
 internal sealed class PthInstaller : ISingerPackageInstaller
 {
     /// <summary>安装器 ID。</summary>
@@ -16,7 +16,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
 
     public SingerInstallerDescriptor Descriptor => new(
         Id: InstallerId,
-        DisplayName: "RVC 模型（.pth，手机内转换）",
+        DisplayName: "RVC（.pth文件）",
         SingerTypeIds: ImmutableArray.Create(RvcVoiceIds.SingerType),
         Extensions: ImmutableArray.Create(".pth"));
 
@@ -24,22 +24,28 @@ internal sealed class PthInstaller : ISingerPackageInstaller
         CancellationToken cancellationToken) =>
         ValueTask.FromResult<ISingerInstallSession>(new Session(context));
 
-    /// <summary>两步：确认模型信息与引导声库 → 转换并发布。</summary>
+    /// <summary>两页安装：先确认模型与引导声库，再填写歌手信息。</summary>
     private sealed class Session(SingerInstallContext context) : ISingerInstallSession
     {
-        private const string StepConfirm = "confirm";
+        private const string StepModel = "model";
+        private const string StepInfo = "info";
         private const string None = "none";
 
         private long revision = 1;
+        private string step = StepModel;
         private PthModelInfo? model;
         private string? featurePath;
         private string? sourcePath;
         private string? singerDirectoryName;
+        private PreparedInstall? prepared;
+
         private string name = string.Empty;
+        private string author = string.Empty;
+        private string version = string.Empty;
+        private string web = string.Empty;
+        private string avatarPath = string.Empty;
         private string guideId = None;
         private bool accepted;
-        private bool preparedFlag;
-        private PreparedInstall? prepared;
         private readonly List<(string Id, string Directory, string Label)> guides = new();
 
         public async ValueTask<InstallView> AnalyzeAsync(IProgress<InstallProgress> progress,
@@ -55,44 +61,48 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             model = await Task.Run(() => PthVoiceConverter.Inspect(sourcePath), cancellationToken)
                 .ConfigureAwait(false);
             featurePath = PthVoiceConverter.FindFeatureModel(Path.GetDirectoryName(sourcePath) ?? string.Empty);
-            name = Sanitize(Path.GetFileNameWithoutExtension(sourcePath));
+            name = Path.GetFileNameWithoutExtension(sourcePath);
             CollectGuides();
             guideId = guides.Count > 0 ? guides[0].Id : None;
             revision++;
             progress.Report(new InstallProgress(InstallPhase.Validating, PthVoiceConverter.Describe(model)));
-            return BuildView(complete: false);
+            return BuildView();
         }
 
         public ValueTask<InstallView> NextAsync(InstallSubmission submission,
             IProgress<InstallProgress> progress, CancellationToken cancellationToken)
         {
             EnsureRevision(submission.ExpectedRevision);
-            if (submission.StepId != StepConfirm)
-            {
-                throw new SingerInstallException("amucn.rvcvoice.pth.step", "未知步骤 " + submission.StepId);
-            }
             ReadInputs(submission);
-            if (!accepted)
+            if (step == StepModel)
             {
-                throw new SingerInstallException("amucn.rvcvoice.pth.not-accepted",
-                    "需要确认对该模型的使用授权", fieldId: "accept");
+                if (!accepted)
+                {
+                    throw new SingerInstallException("amucn.rvcvoice.pth.not-accepted",
+                        "需要确认对该模型的使用授权", fieldId: "accept");
+                }
+                step = StepInfo;
             }
-            if (string.IsNullOrWhiteSpace(name))
+            else if (string.IsNullOrWhiteSpace(name))
             {
                 throw new SingerInstallException("amucn.rvcvoice.pth.name", "请填写歌手名称", fieldId: "name");
             }
             revision++;
-            return ValueTask.FromResult(BuildView(complete: true));
+            return ValueTask.FromResult(BuildView());
         }
 
         public ValueTask<InstallView> BackAsync(long expectedRevision, CancellationToken cancellationToken)
         {
             EnsureRevision(expectedRevision);
+            if (step == StepInfo)
+            {
+                step = StepModel;
+            }
             revision++;
-            return ValueTask.FromResult(BuildView(complete: false));
+            return ValueTask.FromResult(BuildView());
         }
 
-        public async ValueTask<PreparedInstall> PrepareAsync(InstallTargetSelection target,
+        public ValueTask<PreparedInstall> PrepareAsync(InstallTargetSelection target,
             InstallSubmission submission, IProgress<InstallProgress> progress, CancellationToken cancellationToken)
         {
             if (model == null || sourcePath == null)
@@ -100,49 +110,44 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 throw new SingerInstallException("amucn.rvcvoice.pth.state", "安装会话已失效，请重新选择文件");
             }
             ReadInputs(submission);
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new SingerInstallException("amucn.rvcvoice.pth.name", "请填写歌手名称", fieldId: "name");
+            }
             InstallTarget installTarget = context.InstallTargets.FirstOrDefault(item => item.Id == target.TargetId)
                 ?? throw new SingerInstallException("amucn.rvcvoice.pth.target", "安装目标不可用");
             singerDirectoryName = Sanitize(name);
             string destination = Path.Combine(installTarget.Path, singerDirectoryName);
-            if (Directory.Exists(destination))
+            if (Directory.Exists(destination) || File.Exists(destination))
             {
                 throw new SingerInstallException("amucn.rvcvoice.pth.duplicate",
                     "目标目录已存在同名声库：" + singerDirectoryName, fieldId: "name");
             }
-            var reference = new SingerReference(RvcVoiceIds.Provider, RvcVoiceIds.Plugin + "/" + singerDirectoryName);
-            ImmutableArray<InstalledSingerLocation> existing =
-                await context.InstalledSingers.FindAsync(reference, cancellationToken).ConfigureAwait(false);
-            if (!existing.IsEmpty)
-            {
-                throw new SingerInstallException("amucn.rvcvoice.pth.duplicate", "已安装相同身份的声库：" + name);
-            }
 
             progress.Report(new InstallProgress(InstallPhase.Preparing, "准备转换"));
-            preparedFlag = true;
             prepared = new PreparedInstall(
                 PlanId: Guid.NewGuid(),
                 Revision: revision,
                 InstallerId: InstallerId,
                 TargetId: target.TargetId,
-                Summary: $"{name}（{PthVoiceConverter.Describe(model!)}）",
+                Summary: $"{name}（{PthVoiceConverter.Describe(model)}）",
                 DestinationPaths: ImmutableArray.Create(destination),
                 Singers: ImmutableArray.Create(new SingerReference(RvcVoiceIds.Provider,
                     RvcVoiceIds.Plugin + "/" + singerDirectoryName)),
                 Diagnostics: ImmutableArray<PluginDiagnostic>.Empty,
                 RequiredBytes: context.Source.Length is { } length ? length * 2 : (long?)null);
-            return prepared;
+            return ValueTask.FromResult(prepared);
         }
 
         public async ValueTask<InstallResult> InstallAsync(Guid planId, IProgress<InstallProgress> progress,
             CancellationToken cancellationToken)
         {
-            if (!preparedFlag || prepared == null || prepared.PlanId != planId || model == null || sourcePath == null)
+            if (prepared == null || prepared.PlanId != planId || model == null || sourcePath == null)
             {
                 throw new SingerInstallException("amucn.rvcvoice.pth.plan-stale", "安装计划已失效，请重新检查");
             }
             PreparedInstall plan = prepared;
             prepared = null;
-
             string relative = Path.Combine("publish", singerDirectoryName!);
             string publishDirectory = context.Workspace.CreateDirectory(relative);
 
@@ -159,6 +164,18 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             {
                 featureName = "feature.onnx";
                 File.Copy(featurePath, Path.Combine(publishDirectory, featureName), overwrite: true);
+            }
+            else if (PthVoiceConverter.ExtractBundledFeature(Path.Combine(publishDirectory, "feature.onnx")))
+            {
+                featureName = "feature.onnx";
+            }
+
+            string avatarName = string.Empty;
+            if (!string.IsNullOrWhiteSpace(avatarPath) && File.Exists(avatarPath))
+            {
+                string extension = Path.GetExtension(avatarPath);
+                avatarName = "avatar" + (extension.Length > 0 ? extension : ".png");
+                File.Copy(avatarPath, Path.Combine(publishDirectory, avatarName), overwrite: true);
             }
 
             string guideField = string.Empty;
@@ -179,6 +196,9 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             {
                 Id = singerDirectoryName!,
                 Name = name,
+                Author = author,
+                Version = version,
+                Web = web,
                 Model = "model.onnx",
                 Feature = featureName,
                 Index = string.Empty,
@@ -190,6 +210,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 SamplesPerFrame = model.SampleRate / 100,
                 FeatureFps = PthVoiceConverter.FeatureFps,
                 Guide = guideField,
+                Avatar = avatarName,
                 Phonemizer = phonemizer,
             };
             File.WriteAllText(Path.Combine(publishDirectory, RvcVoiceIds.ManifestFileName),
@@ -211,15 +232,31 @@ internal sealed class PthInstaller : ISingerPackageInstaller
 
         private void ReadInputs(InstallSubmission submission)
         {
-            if (submission.Values.TryGetValue("accept", out PluginValue? value) &&
-                value is PluginValue.Boolean flag)
+            if (submission.Values.TryGetValue("accept", out PluginValue? value) && value is PluginValue.Boolean flag)
             {
                 accepted = flag.Value;
             }
             if (submission.Values.TryGetValue("name", out PluginValue? nameValue) &&
-                nameValue is PluginValue.Text text && !string.IsNullOrWhiteSpace(text.Value))
+                nameValue is PluginValue.Text nameText && !string.IsNullOrWhiteSpace(nameText.Value))
             {
-                name = text.Value.Trim();
+                name = nameText.Value.Trim();
+            }
+            if (submission.Values.TryGetValue("author", out PluginValue? authorValue) && authorValue is PluginValue.Text authorText)
+            {
+                author = authorText.Value.Trim();
+            }
+            if (submission.Values.TryGetValue("version", out PluginValue? versionValue) && versionValue is PluginValue.Text versionText)
+            {
+                version = versionText.Value.Trim();
+            }
+            if (submission.Values.TryGetValue("web", out PluginValue? webValue) && webValue is PluginValue.Text webText)
+            {
+                web = webText.Value.Trim();
+            }
+            if (submission.Values.TryGetValue("avatar", out PluginValue? avatarValue) &&
+                avatarValue is PluginValue.Path avatar && !avatar.IsDirectory)
+            {
+                avatarPath = avatar.Value;
             }
             if (submission.Values.TryGetValue("guide", out PluginValue? guideValue) &&
                 guideValue is PluginValue.Selection selection && !string.IsNullOrEmpty(selection.Value))
@@ -262,24 +299,18 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             }
         }
 
-        private InstallView BuildView(bool complete)
+        private InstallView BuildView()
         {
-            var content = new List<InstallContent>
+            var modelContent = new List<InstallContent>
             {
-                new(InstallContentKind.Information, "模型",
-                    model == null ? "—" : PthVoiceConverter.Describe(model)),
+                new(InstallContentKind.Information, "模型", model == null ? "—" : PthVoiceConverter.Describe(model)),
                 new(InstallContentKind.Information, "内容编码器",
-                    featurePath == null
-                        ? "没找到 feature.onnx：请放到 .pth 同目录，或先装一个带 feature.onnx 的 RVC 声库"
-                        : Path.GetFileName(featurePath)),
+                    featurePath != null ? Path.GetFileName(featurePath)
+                        : PthVoiceConverter.HasBundledFeature ? "使用内置内容编码器" : "未找到"),
                 new(InstallContentKind.License, "使用授权",
                     "模型由其训练者提供，请自行确认声音使用与商用条款；插件不代为授权。"),
             };
-            var fields = new List<PluginFieldDescriptor>
-            {
-                new(Id: "name", Label: "歌手名称", Kind: PluginFieldKind.Text,
-                    IsRequired: true, DefaultValue: new PluginValue.Text(name)),
-            };
+            var modelFields = new List<PluginFieldDescriptor>();
             if (guides.Count > 0)
             {
                 var options = new List<PluginFieldOption>();
@@ -288,7 +319,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                     options.Add(new PluginFieldOption(guide.Id, guide.Label));
                 }
                 options.Add(new PluginFieldOption(None, "无（正弦源，不能唱词）"));
-                fields.Add(new PluginFieldDescriptor(
+                modelFields.Add(new PluginFieldDescriptor(
                     Id: "guide",
                     Label: "引导声库（决定唱什么词）",
                     Kind: PluginFieldKind.Selection,
@@ -296,12 +327,29 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                     DefaultValue: new PluginValue.Selection(guideId),
                     Options: ImmutableArray.CreateRange(options)));
             }
-            fields.Add(new PluginFieldDescriptor(
+            modelFields.Add(new PluginFieldDescriptor(
                 Id: "accept",
                 Label: "我已确认该模型允许被使用",
                 Kind: PluginFieldKind.Boolean,
                 IsRequired: true,
                 DefaultValue: new PluginValue.Boolean(accepted)));
+
+            var infoFields = new List<PluginFieldDescriptor>
+            {
+                new("name", "歌手名称", PluginFieldKind.Text, new PluginValue.Text(name),
+                    "歌手列表里显示的名字", IsRequired: true),
+                new("author", "作者", PluginFieldKind.Text, new PluginValue.Text(author), "可留空"),
+                new("version", "版本", PluginFieldKind.Text, new PluginValue.Text(version), "可留空"),
+                new("web", "主页", PluginFieldKind.Text, new PluginValue.Text(web), "可留空"),
+                new("avatar", "头像", PluginFieldKind.File, null, "可选，png/jpg/webp",
+                    FileExtensions: ImmutableArray.Create(".png", ".jpg", ".jpeg", ".webp", ".bmp")),
+            };
+
+            var steps = ImmutableArray.Create(
+                new InstallStep(StepModel, "确认模型", ImmutableArray.CreateRange(modelContent),
+                    ImmutableArray.CreateRange(modelFields)),
+                new InstallStep(StepInfo, "歌手信息", ImmutableArray<InstallContent>.Empty,
+                    ImmutableArray.CreateRange(infoFields)));
 
             var diagnostics = new List<PluginDiagnostic>();
             if (model != null && !model.HasF0)
@@ -314,21 +362,19 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                     $"该模型有 {model.Speakers} 个说话人，当前只用 0 号。",
                     PluginDiagnosticSeverity.Information));
             }
-            if (featurePath == null)
+            if (featurePath == null && !PthVoiceConverter.HasBundledFeature)
             {
                 diagnostics.Add(new("amucn.rvcvoice.pth.no-feature",
-                    "缺内容编码器（feature.onnx）：放到 .pth 同目录，或先装一个自带 feature.onnx 的 RVC 声库。"));
+                    "缺内容编码器（feature.onnx），请放到 .pth 同目录。"));
             }
 
-            var step = new InstallStep(StepConfirm, name.Length > 0 ? name : "RVC 模型",
-                ImmutableArray.CreateRange(content), ImmutableArray.CreateRange(fields), IsComplete: complete);
             return new InstallView(
                 Revision: revision,
-                Steps: ImmutableArray.Create(step),
-                CurrentStepId: StepConfirm,
-                CanGoBack: false,
-                CanGoNext: !complete,
-                CanPrepare: complete,
+                Steps: steps,
+                CurrentStepId: step,
+                CanGoBack: step == StepInfo,
+                CanGoNext: step == StepModel,
+                CanPrepare: step == StepInfo,
                 Diagnostics: ImmutableArray.CreateRange(diagnostics));
         }
 
@@ -376,12 +422,14 @@ internal sealed class PthInstaller : ISingerPackageInstaller
 
         private static string Sanitize(string raw)
         {
+            // 允许中文等 Unicode 名称，只替换文件系统非法字符。
+            char[] invalid = Path.GetInvalidFileNameChars();
             var builder = new System.Text.StringBuilder(raw.Length);
             foreach (char character in raw)
             {
-                builder.Append(char.IsAsciiLetterOrDigit(character) || character is '-' or '_' ? character : '-');
+                builder.Append(invalid.Contains(character) || char.IsControl(character) ? '-' : character);
             }
-            string candidate = builder.ToString().Trim('-');
+            string candidate = builder.ToString().Trim().Trim('-', '.');
             if (candidate.Length == 0)
             {
                 candidate = "rvc-" + Math.Abs(raw.GetHashCode()).ToString("x8", CultureInfo.InvariantCulture);

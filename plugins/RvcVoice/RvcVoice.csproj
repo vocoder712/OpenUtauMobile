@@ -21,6 +21,12 @@
         <EmbeddedResource Include="Templates\*.onnx" LogicalName="RvcVoice.Templates.%(Filename)%(Extension)" />
     </ItemGroup>
 
+    <!-- 内置内容编码器（ContentVec 768 维，MatMul 逐通道 int8 量化，共约 122 MB）。
+         GitHub 单文件上限 100 MB，所以切成若干片存，运行时按序拼接。 -->
+    <ItemGroup>
+        <EmbeddedResource Include="Feature\feature.part*" LogicalName="RvcVoice.Feature.%(Filename)%(Extension)" />
+    </ItemGroup>
+
     <!-- 宿主程序集由 OPUM 提供，插件只编译自己的代码 -->
     <ItemGroup>
         <ProjectReference Include="$(OpumRoot)\OpenUtauMobile.Plugin.Abstractions\OpenUtauMobile.Plugin.Abstractions.csproj" Private="false" />

@@ -109,6 +109,35 @@ internal static class PthVoiceConverter
         return null;
     }
 
+    /// <summary>内置内容编码器的资源前缀；模型被切成多片存放。</summary>
+    private const string FeatureResourcePrefix = "RvcVoice.Feature.feature.part";
+
+    /// <summary>插件内是否自带内容编码器。</summary>
+    internal static bool HasBundledFeature => BundledParts().Length > 0;
+
+    /// <summary>按名称排序列出内置编码器的分片资源。</summary>
+    private static string[] BundledParts() =>
+        [.. typeof(PthVoiceConverter).Assembly.GetManifestResourceNames()
+            .Where(name => name.StartsWith(FeatureResourcePrefix, StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)];
+
+    /// <summary>把内置内容编码器按序拼接写到目标路径；没有内置模型时返回 false。</summary>
+    internal static bool ExtractBundledFeature(string targetPath)
+    {
+        string[] parts = BundledParts();
+        if (parts.Length == 0)
+        {
+            return false;
+        }
+        using FileStream output = File.Create(targetPath);
+        foreach (string part in parts)
+        {
+            using Stream? stream = typeof(PthVoiceConverter).Assembly.GetManifestResourceStream(part);
+            stream?.CopyTo(output);
+        }
+        return true;
+    }
+
     private static byte[] LoadTemplate(int sampleRate)
     {
         string name = $"RvcVoice.Templates.tpl-v2-{sampleRate / 1000}k-f0.onnx";

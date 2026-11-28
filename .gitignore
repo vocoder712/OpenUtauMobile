@@ -459,4 +459,4 @@ analysis/
 # Local tests
 /tests/
 # Agent 计划
-/plans/
+/plans/plugins/RvcVoice/Feature/*.part*
