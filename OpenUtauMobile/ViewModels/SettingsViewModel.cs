@@ -712,7 +712,9 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         get => rvcChinese;
         set
         {
-            if (!this.RaiseAndSetIfChanged(ref rvcChinese, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            RvcGuideOption? previous = rvcChinese;
+            this.RaiseAndSetIfChanged(ref rvcChinese, value);
+            if (ReferenceEquals(previous, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
             Preferences.Default.RvcGuideChinese = value?.Path ?? string.Empty;
             Preferences.Save();
         }
@@ -724,7 +726,9 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         get => rvcJapanese;
         set
         {
-            if (!this.RaiseAndSetIfChanged(ref rvcJapanese, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            RvcGuideOption? previous = rvcJapanese;
+            this.RaiseAndSetIfChanged(ref rvcJapanese, value);
+            if (ReferenceEquals(previous, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
             Preferences.Default.RvcGuideJapanese = value?.Path ?? string.Empty;
             Preferences.Save();
         }
@@ -736,7 +740,9 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         get => rvcEnglish;
         set
         {
-            if (!this.RaiseAndSetIfChanged(ref rvcEnglish, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            RvcGuideOption? previous = rvcEnglish;
+            this.RaiseAndSetIfChanged(ref rvcEnglish, value);
+            if (ReferenceEquals(previous, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
             Preferences.Default.RvcGuideEnglish = value?.Path ?? string.Empty;
             Preferences.Save();
         }
@@ -791,6 +797,19 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             ?? target[0];
     }
 
+    /// <summary>取音素器的展示标签；失败时返回空。</summary>
+    private static string? TagOf(Type type)
+    {
+        try
+        {
+            return OpenUtau.Api.PhonemizerFactory.Get(type)?.Create().Tag;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
     /// <summary>用音素器标签判断语言；"xx to xx" 这类跨语言音素器返回空。</summary>
     private static string? LanguageOf(USinger singer)
     {
@@ -806,7 +825,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             }
         }
         string tag = type != null
-            ? OpenUtau.Api.PhonemizerFactory.Get(type)?.Tag ?? type.Name
+            ? TagOf(type) ?? type.Name
             : name;
         string upper = tag.Trim().ToUpperInvariant();
         if (upper.Contains(" TO ")) return null;
