@@ -68,6 +68,12 @@ namespace RvcVoice
         /// </summary>
         [JsonPropertyName("guide")] public string Guide { get; set; } = string.Empty;
 
+        /// <summary>
+        /// 引导声库列表（绝对路径或相对声库目录）；第一个存在的生效，其余作为备选。
+        /// 旧清单只有单个 guide，读取时自动兼容。
+        /// </summary>
+        [JsonPropertyName("guides")] public List<string> Guides { get; set; } = new();
+
         /// <summary>模型采样率，32k / 40k / 48k。</summary>
         [JsonPropertyName("sampleRate")] public int SampleRate { get; set; }
 

@@ -38,7 +38,8 @@ namespace RvcVoice
         static ClassicSinger? LoadGuide(string directory, RvcVoiceManifest manifest)
         {
             string root = Path.GetFullPath(directory);
-            string configured = manifest.Guide ?? string.Empty;
+            // 多引导：按顺序取第一个真实可用的；旧清单回落到单个 guide。
+            string configured = PickGuide(root, manifest) ?? string.Empty;
             string candidate = string.IsNullOrWhiteSpace(configured)
                 ? root
                 : Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(root, configured));
@@ -67,6 +68,25 @@ namespace RvcVoice
             {
                 return null;
             }
+        }
+
+        /// <summary>按清单顺序挑第一个含 character.txt 与 oto.ini 的引导声库。</summary>
+        static string? PickGuide(string root, RvcVoiceManifest manifest)
+        {
+            foreach (string item in manifest.Guides ?? new List<string>())
+            {
+                if (string.IsNullOrWhiteSpace(item))
+                {
+                    continue;
+                }
+                string path = Path.IsPathRooted(item) ? item : Path.Combine(root, item);
+                if (File.Exists(Path.Combine(path, VoicebankLoader.kCharTxt)) &&
+                    File.Exists(Path.Combine(path, VoicebankLoader.kOtoIni)))
+                {
+                    return path;
+                }
+            }
+            return string.IsNullOrWhiteSpace(manifest.Guide) ? null : manifest.Guide;
         }
 
         /// <summary>歌手 Id 记录在 ustx 中，必须稳定；优先用清单 id，缺失时退回目录名。</summary>

@@ -33,5 +33,16 @@ namespace RvcVoice
             registrar.RegisterInstaller(new RvcVoiceInstaller());
             registrar.RegisterInstaller(new PthInstaller());
         }
+
+        /// <summary>插件详情里的设置入口：管理引导声库。</summary>
+        public ValueTask<PluginWebSettingsDescriptor?> GetWebSettingsAsync(PluginWebSettingsContext context,
+            CancellationToken cancellationToken) =>
+            ValueTask.FromResult<PluginWebSettingsDescriptor?>(
+                new PluginWebSettingsDescriptor("引导声库与歌手信息"));
+
+        /// <summary>打开本机网页设置，关闭页面时停止服务。</summary>
+        public ValueTask<IPluginWebSettingsSession> OpenWebSettingsAsync(PluginWebSettingsContext context,
+            CancellationToken cancellationToken) =>
+            ValueTask.FromResult(RvcGuideSettingsSession.Start(context));
     }
 }
