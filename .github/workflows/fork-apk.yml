@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  Configuration: Release
+  RuntimeIdentifier: android-arm64
+  BuildNumber: ${{ github.run_number }}
+
 jobs:
   plugin:
     name: Build RVC plugin
@@ -35,14 +41,95 @@ jobs:
           compression-level: 9
 
   android:
-    name: Android ARM64 APK (debug signed)
-    uses: ./.github/workflows/build-android.yml
-    with:
-      version: 0.0.1
-      build_number: ${{ github.run_number }}
-      source_sha: ${{ github.sha }}
-      action_run_id: ${{ github.run_id }}
-      arch: arm64
-      rid: android-arm64
-      version_lyrics: ''
-      release_signing: false
+    name: Android arm64 APK (debug signed)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      - name: Setup native Bazel build tools
+        uses: ./.github/actions/setup-worldline
+
+      - name: Install Android native toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "ndk;$(tr -d '\r\n' < native/android-ndk-version.txt)"
+
+      - name: Create Swap Space
+        shell: bash
+        run: |
+          SWAP_FILE=/runner-swapfile
+          sudo fallocate -l 6G "$SWAP_FILE"
+          sudo chmod 600 "$SWAP_FILE"
+          sudo mkswap "$SWAP_FILE"
+          sudo swapon "$SWAP_FILE"
+
+      - name: Collect Build Metadata
+        shell: bash
+        run: |
+          echo "BuildTimestamp=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+          echo "BuildMachine=${RUNNER_OS} / $(uname -srm)" >> "$GITHUB_ENV"
+
+      - name: Publish Android arm64
+        shell: bash
+        env:
+          Version: 0.0.1
+          SourceCommit: ${{ github.sha }}
+          ActionRunId: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            -p:AndroidKeyStore=false
+
+      - name: Prepare Android artifact
+        shell: bash
+        env:
+          BuildNumber: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net10.0-android36.0/android-arm64/publish"
+          ARTIFACT_DIR="artifacts/android-arm64"
+          mkdir -p "$ARTIFACT_DIR"
+          SIGNED_APK="$(find "$PUBLISH_DIR" -maxdepth 1 -type f -iname '*-signed.apk' -print -quit)"
+          cp "$SIGNED_APK" "$ARTIFACT_DIR/OpenUtauMobile-build${BuildNumber}-android-arm64.apk"
+
+      - name: Generate Android SHA-256 checksum
+        shell: bash
+        working-directory: artifacts/android-arm64
+        env:
+          BuildNumber: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          PACKAGE="OpenUtauMobile-build${BuildNumber}-android-arm64.apk"
+          sha256sum "$PACKAGE" > "$PACKAGE.sha256"
+
+      - name: Upload Android arm64
+        uses: actions/upload-artifact@v7
+        with:
+          name: OpenUtauMobile-android-arm64
+          path: |
+            artifacts/android-arm64/*.apk
+            artifacts/android-arm64/*.apk.sha256
+          if-no-files-found: error
+          compression-level: 0
