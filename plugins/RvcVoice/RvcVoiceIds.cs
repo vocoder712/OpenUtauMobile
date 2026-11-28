@@ -53,6 +53,9 @@ namespace RvcVoice
         /// <summary>generator ONNX 文件名。</summary>
         [JsonPropertyName("model")] public string Model { get; set; } = "model.onnx";
 
+        /// <summary>ContentVec 特征提取模型；留空时按 feature.onnx 同目录查找。</summary>
+        [JsonPropertyName("feature")] public string Feature { get; set; } = string.Empty;
+
         /// <summary>可选检索索引，必须是预提取的 .npy。</summary>
         [JsonPropertyName("index")] public string Index { get; set; } = string.Empty;
 

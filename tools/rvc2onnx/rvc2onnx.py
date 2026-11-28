@@ -5,7 +5,8 @@
 （rvc/modules/onnx/export.py 的 export_onnx，MIT），本脚本只做参数读取、索引转换和打包。
 
 用法：
-    python rvc2onnx.py --pth example-voice.pth --index added_ivf.npy --name 示例声库 --out dist/
+    python rvc2onnx.py --pth example-voice.pth --feature hubert.onnx --index added_ivf.npy \
+        --name 示例声库 --out dist/
 
 依赖（在 PC 侧、非手机）：
     torch, onnx, onnxruntime（校验导出结果）, faiss-cpu（可选，只有 .index 才需要）
@@ -135,6 +136,15 @@ def build(args: argparse.Namespace) -> Path:
             index_name = "index.npy"
             print(f"[2/4] 索引 → {index_name}")
 
+    feature_name = ""
+    if args.feature:
+        feature_source = Path(args.feature)
+        if not feature_source.exists():
+            raise SystemExit(f"找不到 ContentVec 模型：{feature_source}")
+        shutil.copyfile(feature_source, work / "feature.onnx")
+        feature_name = "feature.onnx"
+        print(f"[2.5/4] ContentVec → {feature_name}")
+
     avatar_name = ""
     if args.avatar and Path(args.avatar).exists():
         target = work / ("avatar" + Path(args.avatar).suffix)
@@ -150,6 +160,7 @@ def build(args: argparse.Namespace) -> Path:
         "web": "",
         "phonemizer": args.phonemizer,
         "model": "model.onnx",
+        "feature": feature_name,
         "index": index_name,
         "avatar": avatar_name,
         "sampleRate": rate,
@@ -175,6 +186,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="RVC 模型 → voice.rvc.zip")
     parser.add_argument("--pth", required=True, help="RVC 训练出的 .pth")
     parser.add_argument("--index", default="", help="可选，.index 或 .npy")
+    parser.add_argument("--feature", default="", help="ContentVec/hubert 的 ONNX，打包为 feature.onnx")
     parser.add_argument("--avatar", default="", help="可选头像图片")
     parser.add_argument("--id", required=True, help="稳定 ID，进入 ustx，建议用拼音或英文")
     parser.add_argument("--name", required=True, help="显示名称")

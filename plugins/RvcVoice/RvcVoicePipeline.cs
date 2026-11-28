@@ -1,0 +1,319 @@
+// RVC 推理管线：ContentVec 内容特征 → f0（来自乐句）→ 索引混合 → generator。
+//
+// 关键取舍：f0 不跑 RMVPE，直接用对话句音高曲线，省一个模型和一次整段推理；
+// 帧对齐不写死 hop，而是按 contentvec 实际输出长度换算，最后用输出时长对齐到
+// 宿主期望的样本数，避免不同采样率模型带来错位。
+
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Microsoft.ML.OnnxRuntime;
+using Microsoft.ML.OnnxRuntime.Tensors;
+using OpenUtau.Core;
+using OpenUtau.Core.Render;
+using OpenUtau.Core.Util;
+using Serilog;
+
+namespace RvcVoice
+{
+    internal sealed class RvcVoicePipeline : IDisposable
+    {
+        const int SourceSampleRate = 44100;
+        const int FeatureSampleRate = 16000;
+        const int IndexTopK = 8;
+        const int MaxCachedPipelines = 3;
+
+        static readonly ConcurrentDictionary<string, RvcVoicePipeline> cache = new();
+
+        readonly InferenceSession generator;
+        readonly InferenceSession contentVec;
+        readonly FloatMatrix? index;
+        readonly int targetSampleRate;
+        readonly object runLock = new();
+
+        RvcVoicePipeline(RvcVoiceSinger singer, FloatMatrix? indexMatrix)
+        {
+            targetSampleRate = singer.SampleRate;
+            generator = Onnx.getInferenceSession(singer.ModelPath);
+            contentVec = Onnx.getInferenceSession(singer.FeaturePath!);
+            index = indexMatrix;
+        }
+
+        /// <summary>按模型路径与修改时间缓存管线；超过上限时淘汰最早条目。</summary>
+        internal static RvcVoicePipeline? TryGet(RvcVoiceSinger singer, out string? error)
+        {
+            error = null;
+            if (singer.FeaturePath == null)
+            {
+                error = "缺少 feature.onnx（ContentVec）";
+                return null;
+            }
+
+            string modelPath = singer.ModelPath;
+            string cacheKey = modelPath + "|" + File.GetLastWriteTimeUtc(modelPath).Ticks;
+            if (cache.TryGetValue(cacheKey, out var existing))
+            {
+                return existing;
+            }
+
+            try
+            {
+                FloatMatrix? matrix = singer.IndexPath != null ? NpyReader.Load(singer.IndexPath) : null;
+                var pipeline = new RvcVoicePipeline(singer, matrix);
+                cache[cacheKey] = pipeline;
+                if (cache.Count > MaxCachedPipelines)
+                {
+                    foreach (string stale in cache.Keys.Where(key => key != cacheKey).Take(cache.Count - MaxCachedPipelines))
+                    {
+                        if (cache.TryRemove(stale, out var removed))
+                        {
+                            removed.Dispose();
+                        }
+                    }
+                }
+                return pipeline;
+            }
+            catch (Exception exception)
+            {
+                error = "加载 RVC 模型失败：" + exception.Message;
+                Log.Warning(exception, "RVC 模型加载失败 {Model}", modelPath);
+                return null;
+            }
+        }
+
+        /// <summary>把 44.1k 源音频转换成目标音色，输出长度与输入一致。</summary>
+        internal float[] Convert(float[] source, RenderPhrase phrase, Progress progress, CancellationTokenSource cancellation)
+        {
+            lock (runLock)
+            {
+                int targetLength = source.Length;
+                float[] resampled = AudioSampling.Resample(source, SourceSampleRate, FeatureSampleRate);
+
+                progress.Complete(0, "RVC: ContentVec");
+                float[] features = ExtractFeatures(resampled, out int frames, out int dimension);
+                cancellation.Token.ThrowIfCancellationRequested();
+
+                float[] blend = BlendWithIndex(features, frames, dimension);
+                float[] f0 = BuildF0(phrase, frames, targetLength);
+                long[] coarse = BuildCoarsePitch(f0);
+                cancellation.Token.ThrowIfCancellationRequested();
+
+                progress.Complete(0, "RVC: Generator");
+                float[] generated = RunGenerator(blend, frames, dimension, f0, coarse);
+                float[] aligned = AudioSampling.Resample(generated, targetSampleRate, SourceSampleRate);
+                return AudioSampling.FitLength(aligned, targetLength);
+            }
+        }
+
+        float[] ExtractFeatures(float[] audio16k, out int frames, out int dimension)
+        {
+            var dims = new[] { 1, audio16k.Length };
+            var input = new DenseTensor<float>(audio16k.AsMemory(), dims);
+            using var results = contentVec.Run(new[]
+            {
+                NamedOnnxValue.CreateFromTensor(contentVec.InputNames[0], input),
+            });
+            var tensor = results.First().AsTensor<float>();
+            frames = tensor.Dimensions[1];
+            dimension = tensor.Dimensions[2];
+            return tensor.ToArray();
+        }
+
+        /// <summary>索引检索：top-k 余弦近邻均值与原始特征按 index_rate 混合，再归一化。</summary>
+        float[] BlendWithIndex(float[] features, int frames, int dimension)
+        {
+            if (index == null || index.Data.Length == 0)
+            {
+                return Normalize(features, frames, dimension);
+            }
+            if (index.Columns != dimension)
+            {
+                Log.Warning("索引维度 {Columns} 与特征维度 {Dimension} 不一致，已跳过检索", index.Columns, dimension);
+                return Normalize(features, frames, dimension);
+            }
+
+            var output = new float[features.Length];
+            var scores = new float[index.Rows];
+            for (int frame = 0; frame < frames; frame++)
+            {
+                int offset = frame * dimension;
+                // 逐帧与索引做内积；手机端矩阵规模有限，直接遍历即可。
+                for (int row = 0; row < index.Rows; row++)
+                {
+                    float sum = 0;
+                    int rowOffset = row * dimension;
+                    for (int column = 0; column < dimension; column++)
+                    {
+                        sum += features[offset + column] * index.Data[rowOffset + column];
+                    }
+                    scores[row] = sum;
+                }
+
+                var average = new float[dimension];
+                foreach (int row in TopK(scores, IndexTopK))
+                {
+                    int rowOffset = row * dimension;
+                    for (int column = 0; column < dimension; column++)
+                    {
+                        average[column] += index.Data[rowOffset + column] / IndexTopK;
+                    }
+                }
+
+                float normSelf = Norm(features, offset, dimension);
+                float normAverage = Norm(average, 0, dimension);
+                if (normSelf <= 0 || normAverage <= 0)
+                {
+                    Array.Copy(features, offset, output, offset, dimension);
+                    continue;
+                }
+
+                const float indexRate = 0.75f;
+                for (int column = 0; column < dimension; column++)
+                {
+                    float value = (1 - indexRate) * (features[offset + column] / normSelf)
+                        + indexRate * (average[column] / normAverage);
+                    output[offset + column] = value * normSelf;
+                }
+            }
+            return Normalize(output, frames, dimension);
+        }
+
+        static int[] TopK(float[] scores, int k)
+        {
+            int[] result = new int[Math.Min(k, scores.Length)];
+            for (int i = 0; i < result.Length; i++)
+            {
+                int best = -1;
+                float bestScore = float.MinValue;
+                for (int j = 0; j < scores.Length; j++)
+                {
+                    if (scores[j] > bestScore)
+                    {
+                        bestScore = scores[j];
+                        best = j;
+                    }
+                }
+                result[i] = best;
+                scores[best] = float.MinValue;
+            }
+            return result;
+        }
+
+        static float Norm(float[] data, int offset, int length)
+        {
+            double sum = 0;
+            for (int i = 0; i < length; i++)
+            {
+                sum += (double)data[offset + i] * data[offset + i];
+            }
+            return (float)Math.Sqrt(sum);
+        }
+
+        static float[] Normalize(float[] data, int frames, int dimension)
+        {
+            for (int frame = 0; frame < frames; frame++)
+            {
+                int offset = frame * dimension;
+                float norm = Norm(data, offset, dimension);
+                if (norm <= 0)
+                {
+                    continue;
+                }
+                for (int column = 0; column < dimension; column++)
+                {
+                    data[offset + column] /= norm;
+                }
+            }
+            return data;
+        }
+
+        /// <summary>把乐句音高曲线映射到特征帧；总时长按宿主期望样本数换算。</summary>
+        float[] BuildF0(RenderPhrase phrase, int frames, int targetLength)
+        {
+            var f0 = new float[frames];
+            if (frames == 0 || phrase.pitches.Length == 0)
+            {
+                return f0;
+            }
+
+            const int pitchInterval = 5;
+            int pitchStartTick = phrase.position - phrase.leading;
+            double durationMs = targetLength * 1000.0 / SourceSampleRate;
+            for (int i = 0; i < frames; i++)
+            {
+                double positionMs = durationMs * i / frames;
+                int ticks = phrase.timeAxis.MsPosToTickPos(positionMs) - pitchStartTick;
+                int index = Math.Clamp(ticks / pitchInterval, 0, phrase.pitches.Length - 1);
+                f0[i] = (float)MusicMath.ToneToFreq(phrase.pitches[index] * 0.01);
+            }
+            return f0;
+        }
+
+        /// <summary>RVC 的粗音高：把 Hz 映射到 mel 区间后量化到 1..255。</summary>
+        static long[] BuildCoarsePitch(float[] f0)
+        {
+            double melMin = 1127 * Math.Log(1 + 50.0 / 700);
+            double melMax = 1127 * Math.Log(1 + 1100.0 / 700);
+            var coarse = new long[f0.Length];
+            for (int i = 0; i < f0.Length; i++)
+            {
+                float value = f0[i];
+                if (value <= 0)
+                {
+                    coarse[i] = 0;
+                    continue;
+                }
+                double mel = 1127 * Math.Log(1 + value / 700);
+                double mapped = (mel - melMin) * 254 / (melMax - melMin) + 1;
+                coarse[i] = (long)Math.Clamp(Math.Round(mapped), 1, 255);
+            }
+            return coarse;
+        }
+
+        float[] RunGenerator(float[] features, int frames, int dimension, float[] f0, long[] coarse)
+        {
+            var inputs = new List<NamedOnnxValue>();
+            var phoneTensor = new DenseTensor<float>(features.AsMemory(), new[] { 1, frames, dimension });
+            var pitchfTensor = new DenseTensor<float>(f0.AsMemory(), new[] { 1, frames });
+            var pitchTensor = new DenseTensor<long>(coarse.AsMemory(), new[] { 1, frames });
+            var lengthTensor = new DenseTensor<long>(new long[] { frames }.AsMemory(), new[] { 1 });
+            var speakerTensor = new DenseTensor<long>(new long[] { 0 }.AsMemory(), new[] { 1 });
+
+            // 不同导出版本的输入名基本一致；按会话实际签名挑，缺哪个就不喂哪个。
+            foreach (string name in generator.InputNames)
+            {
+                switch (name.ToLowerInvariant())
+                {
+                    case "phone":
+                        inputs.Add(NamedOnnxValue.CreateFromTensor(name, phoneTensor));
+                        break;
+                    case "pitchf":
+                        inputs.Add(NamedOnnxValue.CreateFromTensor(name, pitchfTensor));
+                        break;
+                    case "pitch":
+                        inputs.Add(NamedOnnxValue.CreateFromTensor(name, pitchTensor));
+                        break;
+                    case "phone_lengths":
+                    case "lengths":
+                        inputs.Add(NamedOnnxValue.CreateFromTensor(name, lengthTensor));
+                        break;
+                    case "ds":
+                        inputs.Add(NamedOnnxValue.CreateFromTensor(name, speakerTensor));
+                        break;
+                    default:
+                        throw new NotSupportedException("未适配的 generator 输入：" + name);
+                }
+            }
+
+            using var results = generator.Run(inputs);
+            return results.First().AsEnumerable<float>().ToArray();
+        }
+
+        public void Dispose()
+        {
+            generator.Dispose();
+            contentVec.Dispose();
+        }
+    }
+}

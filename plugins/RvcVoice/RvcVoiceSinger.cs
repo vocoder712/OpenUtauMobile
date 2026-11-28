@@ -51,6 +51,21 @@ namespace RvcVoice
             ? null
             : Path.Combine(directory, manifest.Index);
 
+        /// <summary>
+        /// ContentVec 的绝对路径：清单可显式指定，否则使用同目录 feature.onnx。
+        /// 找不到时渲染器会降级为原音并记录诊断。
+        /// </summary>
+        public string? FeaturePath
+        {
+            get
+            {
+                string path = string.IsNullOrWhiteSpace(manifest.Feature)
+                    ? Path.Combine(directory, "feature.onnx")
+                    : Path.Combine(directory, manifest.Feature);
+                return File.Exists(path) ? path : null;
+            }
+        }
+
         public int SampleRate => manifest.SampleRate;
 
         /// <summary>

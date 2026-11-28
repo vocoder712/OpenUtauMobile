@@ -1,6 +1,5 @@
-// RVC 渲染器。
-// M1 阶段只验证链路：源音频由宿主内置正弦渲染器占位，转换器原样返回。
-// M2 起把 _converter 换成 contentvec + index + generator 的 ONNX 实现（见 plans 文档第五节）。
+// RVC 渲染器：基础合成器出源音频 → RVC 管线转换。
+// 模型缺失或推理失败时降级为原音，保证工程仍能导出，诊断写日志。
 
 using System.Collections.Generic;
 using System.Threading;
@@ -8,32 +7,14 @@ using System.Threading.Tasks;
 using OpenUtau.Core;
 using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
+using Serilog;
 
 namespace RvcVoice
 {
-    /// <summary>
-    /// 声音转换阶段。输入是基础合成器产出的单声道波形，输出为同采样率、同时长的结果。
-    /// </summary>
-    internal interface IRvcConverter
-    {
-        /// <summary>把源音频转换成目标音色。</summary>
-        float[] Convert(float[] source, int sampleRate, RvcVoiceSinger singer, RenderPhrase phrase,
-            Progress progress, CancellationTokenSource cancellation);
-    }
-
-    /// <summary>M1 占位实现：不做转换，用于先打通安装、选择、渲染与导出。</summary>
-    internal sealed class PassthroughConverter : IRvcConverter
-    {
-        public float[] Convert(float[] source, int sampleRate, RvcVoiceSinger singer, RenderPhrase phrase,
-            Progress progress, CancellationTokenSource cancellation) => source;
-    }
-
     /// <summary>RVC 声库的乐句渲染器。</summary>
     [Renderer(RvcVoiceIds.Renderer, (USingerType)RvcVoiceIds.BridgeValue)]
     public sealed class RvcVoiceRenderer : IRenderer
     {
-        readonly IRvcConverter converter = new PassthroughConverter();
-
         public USingerType SingerType => (USingerType)RvcVoiceIds.BridgeValue;
 
         public bool SupportsRenderPitch => false;
@@ -45,8 +26,8 @@ namespace RvcVoice
         public RenderResult Layout(RenderPhrase phrase) => SineRenderer.Instance.Layout(phrase);
 
         /// <summary>
-        /// 先用基础渲染器出源音频（M1 为内置正弦），再交给转换阶段。
-        /// 取消令牌在转换前后都要检查，避免长乐句继续跑完。
+        /// 先用基础渲染器出源音频（当前为内置正弦），再交给 RVC 管线；
+        /// 取消令牌在转换前后都检查，避免长乐句继续跑完。
         /// </summary>
         public async Task<RenderResult> Render(RenderPhrase phrase, Progress progress, int trackNo,
             CancellationTokenSource cancellation, bool isPreRender = false,
@@ -62,8 +43,29 @@ namespace RvcVoice
             }
 
             cancellation.Token.ThrowIfCancellationRequested();
-            progress.Complete(0, $"Track {trackNo + 1}: RVC 转换");
-            result.samples = converter.Convert(result.samples, 44100, singer, phrase, progress, cancellation);
+
+            var pipeline = RvcVoicePipeline.TryGet(singer, out string? error);
+            if (pipeline == null)
+            {
+                Log.Warning("RVC 声库 {Singer} 暂不可用：{Error}", singer.Name, error);
+                return result;
+            }
+
+            try
+            {
+                progress.Complete(0, $"Track {trackNo + 1}: RVC 转换");
+                result.samples = pipeline.Convert(result.samples, phrase, progress, cancellation);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                // 单个乐句失败不阻断导出，保留源音频并记录原因。
+                Log.Error(exception, "RVC 转换失败 {Singer}", singer.Name);
+            }
+
             return result;
         }
 
@@ -75,8 +77,8 @@ namespace RvcVoice
             SineRenderer.Instance.GetSuggestedExpressions(singer, renderSettings);
 
         /// <summary>
-        /// RVC 的边缘帧需要上下文，句首补 100ms、句尾补 50ms；
-        /// 与转换 hop（10ms）对齐，避免重采样后出现空帧。
+        /// RVC 的边缘帧需要上下文：句首补 100ms、句尾补 50ms；
+        /// 特征帧与音频帧不完全对齐，由输出时长对齐兜底。
         /// </summary>
         public (double HeadMs, double TailMs) PhrasePadding(USinger singer, IEnumerable<UPhoneme> phonemes) => (100, 50);
     }
