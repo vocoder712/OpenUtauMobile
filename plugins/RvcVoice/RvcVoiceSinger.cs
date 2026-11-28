@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using OpenUtau.Classic;
 using OpenUtau.Core.Ustx;
+using OpenUtau.Core.Util;
 
 namespace RvcVoice
 {
@@ -38,8 +39,8 @@ namespace RvcVoice
         static ClassicSinger? LoadGuide(string directory, RvcVoiceManifest manifest)
         {
             string root = Path.GetFullPath(directory);
-            // 多引导：按顺序取第一个真实可用的；旧清单回落到单个 guide。
-            string configured = PickGuide(root, manifest) ?? string.Empty;
+            // 优先用宿主设置里按语言配置的全局引导声库，其次才是清单里的。
+            string configured = PreferenceGuide(manifest) ?? PickGuide(root, manifest) ?? string.Empty;
             string candidate = string.IsNullOrWhiteSpace(configured)
                 ? root
                 : Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(root, configured));
@@ -68,6 +69,24 @@ namespace RvcVoice
             {
                 return null;
             }
+        }
+
+        /// <summary>宿主设置里按语言指定的全局引导声库；不适用时返回 null。</summary>
+        static string? PreferenceGuide(RvcVoiceManifest manifest)
+        {
+            string text = (manifest.Phonemizer ?? string.Empty).ToUpperInvariant();
+            string path = text.Contains("CHINESE") || text.StartsWith("ZH") ? Preferences.Default.RvcGuideChinese
+                : text.Contains("JAPANESE") || text.StartsWith("JA") ? Preferences.Default.RvcGuideJapanese
+                : text.Contains("ENGLISH") || text.StartsWith("EN") ? Preferences.Default.RvcGuideEnglish
+                : string.Empty;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return null;
+            }
+            return File.Exists(Path.Combine(path, VoicebankLoader.kCharTxt)) &&
+                File.Exists(Path.Combine(path, VoicebankLoader.kOtoIni))
+                ? path
+                : null;
         }
 
         /// <summary>按清单顺序挑第一个含 character.txt 与 oto.ini 的引导声库。</summary>

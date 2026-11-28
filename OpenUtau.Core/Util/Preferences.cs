@@ -362,6 +362,15 @@ namespace OpenUtau.Core.Util {
             public bool DetachPianoRoll = true;
 
             #region OpenUtau Mobile 特定选项
+            /// <summary>RVC 歌手使用的中文引导声库目录；空表示不使用。</summary>
+            public string RvcGuideChinese = string.Empty;
+
+            /// <summary>RVC 歌手使用的日文引导声库目录；空表示不使用。</summary>
+            public string RvcGuideJapanese = string.Empty;
+
+            /// <summary>RVC 歌手使用的英文引导声库目录；空表示不使用。</summary>
+            public string RvcGuideEnglish = string.Empty;
+
             /// <summary>告警悬浮球贴靠侧：0 为左侧，1 为右侧。</summary>
             public int WarningOrbDockSide = 1;
 

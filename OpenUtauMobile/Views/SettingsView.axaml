@@ -159,6 +159,40 @@
 
                             <Button Classes="NavItem"
                                     Command="{Binding SelectCategoryCommand}"
+                                    CommandParameter="{x:Static vm:SettingsCategory.Rvc}">
+                                <Panel>
+                                    <Border Width="3" CornerRadius="0,2,2,0" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+                                            Background="{DynamicResource Sem.Color.Primary}"
+                                            IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=Rvc}" />
+                                    <Border Background="{DynamicResource Sem.Color.Primary}" Opacity="0.08"
+                                            IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=Rvc}" />
+                                    <Grid Classes="SettingsNavItemLayout" ColumnDefinitions="64,*" MinHeight="{DynamicResource SettingsNavItemMinHeight}">
+                                        <Panel Grid.Column="0" Width="64" HorizontalAlignment="Stretch">
+                                            <Border Width="36" Height="36" CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
+                                                    HorizontalAlignment="Center"
+                                                    Background="{DynamicResource Sem.Color.Primary}" Opacity="0.18"
+                                                    IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=Rvc}" />
+                                            <TextBlock Text="R" FontSize="18" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Sem.Color.Primary}"
+                                                       IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=Rvc}" />
+                                            <TextBlock Text="R" FontSize="18" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                       IsVisible="{Binding SelectedCategory, Converter={StaticResource EnumNotEqual}, ConverterParameter=Rvc}" />
+                                        </Panel>
+                                        <Border Padding="0,0,12,0" Grid.Column="1" IsVisible="{Binding IsNavExpanded}">
+                                            <StackPanel VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="RVC相关" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="引导声库" FontSize="11" Opacity="0.50" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Panel>
+                            </Button>
+
+                            <Button Classes="NavItem"
+                                    Command="{Binding SelectCategoryCommand}"
                                     CommandParameter="{x:Static vm:SettingsCategory.RenderAndPerformance}">
                                 <Panel>
                                     <Border Width="3"
@@ -359,7 +393,8 @@
                                         Classes.EditAndBehaviour="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=EditAndBehaviour}"
                                         Classes.RenderAndPerformance="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=RenderAndPerformance}"
                                         Classes.FileAndStorage="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=FileAndStorage}"
-                                        Classes.AppearanceAndLanguage="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=AppearanceAndLanguage}">
+                                        Classes.AppearanceAndLanguage="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=AppearanceAndLanguage}"
+                                        Classes.Rvc="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=Rvc}">
                             <ContentControl.Resources>
 
                             <!-- ══════════════════════════════════════════
@@ -1351,6 +1386,58 @@
                             </StackPanel>
                             </DataTemplate>
 
+                            <!-- ══════════════════════════════════════════
+                                 RVC 相关
+                                 ══════════════════════════════════════════ -->
+                            <DataTemplate x:Key="RvcContent" x:DataType="vm:SettingsViewModel">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <TextBlock Classes="CategoryTitle" Text="RVC相关" />
+
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="引导声库设置及其语言" />
+                                            <TextBlock Classes="PlaceholderText" FontSize="12"
+                                                       Text="暂不支持跨语言音素器。适用于所有RVC歌手" />
+                                        </StackPanel>
+
+                                        <TextBlock Classes="SettingItemTitle" FontSize="13" Text="中文" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding RvcChineseGuides}"
+                                                  SelectedItem="{Binding SelectedRvcChinese, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SettingsViewModel+RvcGuideOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Classes="SettingItemTitle" FontSize="13" Text="日文" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding RvcJapaneseGuides}"
+                                                  SelectedItem="{Binding SelectedRvcJapanese, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SettingsViewModel+RvcGuideOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <TextBlock Classes="SettingItemTitle" FontSize="13" Text="英文" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding RvcEnglishGuides}"
+                                                  SelectedItem="{Binding SelectedRvcEnglish, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SettingsViewModel+RvcGuideOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            </DataTemplate>
+
                             </ContentControl.Resources>
                             <ContentControl.Styles>
                                 <!-- 初始空模板避免导航时构建所有分类，也避免触发全局页面定位器。 -->
@@ -1368,6 +1455,9 @@
                                 </Style>
                                 <Style Selector="ContentControl.SettingsCategoryContent.PreferencesReady.AppearanceAndLanguage">
                                     <Setter Property="ContentTemplate" Value="{StaticResource AppearanceAndLanguageContent}" />
+                                </Style>
+                                <Style Selector="ContentControl.SettingsCategoryContent.PreferencesReady.Rvc">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource RvcContent}" />
                                 </Style>
                             </ContentControl.Styles>
                         </ContentControl>
