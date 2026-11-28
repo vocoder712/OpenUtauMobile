@@ -20,12 +20,14 @@ namespace RvcVoice
             registrar.RegisterSingerType(new SingerTypeDescriptor(
                 Id: RvcVoiceIds.SingerType,
                 BridgeValue: (USingerType)RvcVoiceIds.BridgeValue,
-                DisplayName: "RVC 声库",
+                DisplayName: "RVC",
                 RendererIds: ImmutableArray.Create(RvcVoiceIds.Renderer),
                 DefaultRendererId: RvcVoiceIds.Renderer,
+                // 类型标签用黄色 #fbcd31，暗色下稍提亮以保持可读性。
+                Color: new SingerTypeColor(0x00fbcd31, 0x00ffd75e),
                 LocalizedNames: ImmutableDictionary<string, string>.Empty
-                    .Add("zh-CN", "RVC 声库")
-                    .Add("en-US", "RVC Voicebank")));
+                    .Add("zh-CN", "RVC")
+                    .Add("en-US", "RVC")));
 
             registrar.RegisterProvider(new RvcVoiceProvider());
             registrar.RegisterInstaller(new RvcVoiceInstaller());
