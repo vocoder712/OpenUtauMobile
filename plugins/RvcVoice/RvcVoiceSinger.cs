@@ -37,9 +37,16 @@ namespace RvcVoice
         /// </summary>
         static ClassicSinger? LoadGuide(string directory, RvcVoiceManifest manifest)
         {
+            string root = Path.GetFullPath(directory);
             string candidate = string.IsNullOrWhiteSpace(manifest.Guide)
-                ? directory
-                : Path.Combine(directory, manifest.Guide);
+                ? root
+                : Path.GetFullPath(Path.Combine(root, manifest.Guide));
+            // 清单来自用户包，拒绝指向声库目录之外的路径。
+            if (candidate != root &&
+                !candidate.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            {
+                return null;
+            }
             string characterTxt = Path.Combine(candidate, VoicebankLoader.kCharTxt);
             string otoIni = Path.Combine(candidate, VoicebankLoader.kOtoIni);
             if (!File.Exists(characterTxt) || !File.Exists(otoIni))
