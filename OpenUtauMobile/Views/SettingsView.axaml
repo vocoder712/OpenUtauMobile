@@ -1406,7 +1406,7 @@
                                                   ItemsSource="{Binding RvcChineseGuides}"
                                                   SelectedItem="{Binding SelectedRvcChinese, Mode=TwoWay}">
                                             <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:SettingsViewModel+RvcGuideOption">
+                                                <DataTemplate x:DataType="vm:RvcGuideOption">
                                                     <TextBlock Text="{Binding DisplayName}" />
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
@@ -1417,7 +1417,7 @@
                                                   ItemsSource="{Binding RvcJapaneseGuides}"
                                                   SelectedItem="{Binding SelectedRvcJapanese, Mode=TwoWay}">
                                             <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:SettingsViewModel+RvcGuideOption">
+                                                <DataTemplate x:DataType="vm:RvcGuideOption">
                                                     <TextBlock Text="{Binding DisplayName}" />
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
@@ -1428,7 +1428,7 @@
                                                   ItemsSource="{Binding RvcEnglishGuides}"
                                                   SelectedItem="{Binding SelectedRvcEnglish, Mode=TwoWay}">
                                             <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:SettingsViewModel+RvcGuideOption">
+                                                <DataTemplate x:DataType="vm:RvcGuideOption">
                                                     <TextBlock Text="{Binding DisplayName}" />
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>

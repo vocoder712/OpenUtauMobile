@@ -31,6 +31,9 @@ using Serilog;
 
 namespace OpenUtauMobile.ViewModels;
 
+/// <summary>一个 RVC 引导声库候选项。</summary>
+public sealed record RvcGuideOption(string DisplayName, string Path);
+
 public enum SettingsCategory
 {
     EditAndBehaviour,
@@ -688,9 +691,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         RefreshRvcGuides();
     }
 
-    /// <summary>一个 RVC 引导声库候选项。</summary>
-    public sealed record RvcGuideOption(string DisplayName, string Path);
-
     private bool loadingRvcGuides;
 
     /// <summary>中文引导声库候选。</summary>
@@ -712,7 +712,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         get => rvcChinese;
         set
         {
-            if (!SetProperty(ref rvcChinese, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            if (!this.RaiseAndSetIfChanged(ref rvcChinese, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
             Preferences.Default.RvcGuideChinese = value?.Path ?? string.Empty;
             Preferences.Save();
         }
@@ -724,7 +724,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         get => rvcJapanese;
         set
         {
-            if (!SetProperty(ref rvcJapanese, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            if (!this.RaiseAndSetIfChanged(ref rvcJapanese, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
             Preferences.Default.RvcGuideJapanese = value?.Path ?? string.Empty;
             Preferences.Save();
         }
@@ -736,7 +736,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         get => rvcEnglish;
         set
         {
-            if (!SetProperty(ref rvcEnglish, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
+            if (!this.RaiseAndSetIfChanged(ref rvcEnglish, value) || loadingRvcGuides || !ArePreferencesInitialized) return;
             Preferences.Default.RvcGuideEnglish = value?.Path ?? string.Empty;
             Preferences.Save();
         }
@@ -768,9 +768,9 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             rvcChinese = selectedZh;
             rvcJapanese = selectedJa;
             rvcEnglish = selectedEn;
-            RaisePropertyChanged(nameof(SelectedRvcChinese));
-            RaisePropertyChanged(nameof(SelectedRvcJapanese));
-            RaisePropertyChanged(nameof(SelectedRvcEnglish));
+            this.RaisePropertyChanged(nameof(SelectedRvcChinese));
+            this.RaisePropertyChanged(nameof(SelectedRvcJapanese));
+            this.RaisePropertyChanged(nameof(SelectedRvcEnglish));
         }
         finally
         {
@@ -806,7 +806,7 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             }
         }
         string tag = type != null
-            ? OpenUtau.Core.Api.PhonemizerFactory.Get(type)?.Tag ?? type.Name
+            ? OpenUtau.Api.PhonemizerFactory.Get(type)?.Tag ?? type.Name
             : name;
         string upper = tag.Trim().ToUpperInvariant();
         if (upper.Contains(" TO ")) return null;
