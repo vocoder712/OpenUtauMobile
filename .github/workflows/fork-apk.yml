@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# 连续推送时只保留最新一次构建，避免排队中的旧提交占满 runner。
+concurrency:
+  group: fork-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
   Configuration: Release
