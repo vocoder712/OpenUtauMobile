@@ -38,12 +38,14 @@ namespace RvcVoice
         static ClassicSinger? LoadGuide(string directory, RvcVoiceManifest manifest)
         {
             string root = Path.GetFullPath(directory);
-            string candidate = string.IsNullOrWhiteSpace(manifest.Guide)
+            string configured = manifest.Guide ?? string.Empty;
+            string candidate = string.IsNullOrWhiteSpace(configured)
                 ? root
-                : Path.GetFullPath(Path.Combine(root, manifest.Guide));
-            // 清单来自用户包，拒绝指向声库目录之外的路径。
-            if (candidate != root &&
-                !candidate.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                : Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(root, configured));
+            // 相对路径必须在声库目录内；绝对路径表示引用另一个已安装歌手。
+            bool insideRoot = candidate == root ||
+                candidate.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+            if (!insideRoot && !Path.IsPathRooted(configured))
             {
                 return null;
             }
@@ -137,6 +139,21 @@ namespace RvcVoice
                 return Guide?.Avatar ?? string.Empty;
             }
         }
+
+        /// <summary>
+        /// 带音高映射的查表必须转给引导声库：中文 CVVC 这类声库靠 prefix.map
+        /// 按音高范围加后缀（如 laiF），走默认实现会退化成纯别名而查不到。
+        /// </summary>
+        public override bool TryGetMappedOto(string phoneme, int tone, out UOto oto) =>
+            Guide is { } guide ? guide.TryGetMappedOto(phoneme, tone, out oto) : base.TryGetMappedOto(phoneme, tone, out oto);
+
+        /// <inheritdoc/>
+        public override bool TryGetMappedOto(string phoneme, int tone, string color, out UOto oto) =>
+            Guide is { } guide ? guide.TryGetMappedOto(phoneme, tone, color, out oto) : base.TryGetMappedOto(phoneme, tone, color, out oto);
+
+        /// <summary>歌词自动补全用引导声库的别名表。</summary>
+        public override Dictionary<string, UOto> GetSuggestions(string text, bool isAlias) =>
+            Guide?.GetSuggestions(text, isAlias) ?? base.GetSuggestions(text, isAlias);
 
         /// <summary>提前加载引导声库，避免首帧渲染时才解析 oto。</summary>
         public override void EnsureLoaded() => _ = Guide;

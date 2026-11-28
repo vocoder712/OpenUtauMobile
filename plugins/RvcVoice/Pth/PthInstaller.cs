@@ -216,9 +216,8 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 var guide = guides.FirstOrDefault(item => item.Id == guideId);
                 if (!string.IsNullOrEmpty(guide.Directory) && Directory.Exists(guide.Directory))
                 {
-                    progress.Report(new InstallProgress(InstallPhase.Publishing, "复制引导声库"));
-                    CopyDirectory(guide.Directory, Path.Combine(publishDirectory, "guide"), cancellationToken);
-                    guideField = "guide";
+                    // 直接引用已安装的引导歌手：不复制文件，也不会让它在歌手列表里多出一条。
+                    guideField = Path.GetFullPath(guide.Directory);
                     phonemizer = ReadGuidePhonemizer(guide.Directory);
                 }
             }

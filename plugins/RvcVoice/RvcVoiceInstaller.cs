@@ -267,9 +267,8 @@ namespace RvcVoice
                 string? source = guides.FirstOrDefault(item => item.Id == guideId).Directory;
                 if (!string.IsNullOrEmpty(source) && Directory.Exists(source))
                 {
-                    progress.Report(new InstallProgress(InstallPhase.Preparing, "复制引导声库"));
-                    CopyDirectory(source, Path.Combine(publishDirectory, "guide"), cancellationToken);
-                    manifest.Guide = "guide";
+                    // 引用已安装歌手，不复制文件：省空间，也避免它在歌手列表里重复出现。
+                    manifest.Guide = Path.GetFullPath(source);
                     // 音素器必须与引导声库的 oto 别名匹配，因此以引导声库的默认值为准。
                     string phonemizer = ReadGuidePhonemizer(source);
                     if (!string.IsNullOrWhiteSpace(phonemizer))
