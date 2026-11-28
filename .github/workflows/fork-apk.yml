@@ -33,7 +33,15 @@ jobs:
         run: dotnet build plugins/RvcVoice/RvcVoice.csproj -c Release --nologo
 
       - name: Report plugin output
-        run: ls -lh plugins/RvcVoice/bin/Release/net10.0/AmuCN.RvcVoice.dll
+        shell: bash
+        run: |
+          set -euo pipefail
+          DOTNET_DLL="$(find plugins/RvcVoice -path '*bin/Release*' -name 'AmuCN.RvcVoice.dll' -print -quit)"
+          if [ -z "$DOTNET_DLL" ]; then
+            echo "::error::没有找到插件产物"
+            exit 1
+          fi
+          ls -lh "$DOTNET_DLL"
 
   android:
     name: Android arm64 APK (debug signed)
