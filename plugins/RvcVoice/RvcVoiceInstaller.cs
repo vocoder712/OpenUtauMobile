@@ -270,6 +270,12 @@ namespace RvcVoice
                     progress.Report(new InstallProgress(InstallPhase.Preparing, "复制引导声库"));
                     CopyDirectory(source, Path.Combine(publishDirectory, "guide"), cancellationToken);
                     manifest.Guide = "guide";
+                    // 音素器必须与引导声库的 oto 别名匹配，因此以引导声库的默认值为准。
+                    string phonemizer = ReadGuidePhonemizer(source);
+                    if (!string.IsNullOrWhiteSpace(phonemizer))
+                    {
+                        manifest.Phonemizer = phonemizer;
+                    }
                     File.WriteAllText(Path.Combine(publishDirectory, RvcVoiceIds.ManifestFileName),
                         JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
                 }
@@ -352,6 +358,25 @@ namespace RvcVoice
                 CanGoBack: false,
                 CanGoNext: !complete,
                 CanPrepare: complete);
+        }
+
+        /// <summary>读取引导声库的默认音素器；失败时返回空，保留清单原值。</summary>
+        static string ReadGuidePhonemizer(string directory)
+        {
+            try
+            {
+                var bank = new Voicebank
+                {
+                    File = Path.Combine(directory, VoicebankLoader.kCharTxt),
+                    BasePath = directory,
+                };
+                VoicebankLoader.LoadInfo(bank, bank.File, directory);
+                return bank.DefaultPhonemizer ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
         }
 
         /// <summary>递归复制引导声库文件，用于把已安装歌手并入声库包。</summary>
