@@ -9,7 +9,7 @@ using OpenUtau.Core.Ustx;
 namespace RvcVoice
 {
     /// <summary>一个 RVC 声库目录对应的歌手。</summary>
-    internal sealed class RvcVoiceSinger : USinger
+    internal sealed class RvcVoiceSinger : USinger, IDisposable
     {
         readonly RvcVoiceManifest manifest;
         readonly string directory;
@@ -122,6 +122,15 @@ namespace RvcVoice
 
         /// <summary>提前加载引导声库，避免首帧渲染时才解析 oto。</summary>
         public override void EnsureLoaded() => _ = Guide;
+
+        /// <summary>释放引导声库持有的文件监视器；宿主卸载歌手时会调用。</summary>
+        public void Dispose()
+        {
+            if (guide.IsValueCreated)
+            {
+                guide.Value?.Dispose();
+            }
+        }
 
         public override Encoding TextFileEncoding => Encoding.UTF8;
 
