@@ -1,0 +1,48 @@
+name: Fork APK
+
+# fork 专用：不依赖正式 vX.Y.Z Tag 与签名密钥，推 dev 即出可安装的 debug 签名 APK。
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Build RVC plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build plugin
+        run: dotnet build plugins/RvcVoice/RvcVoice.csproj -c Release --nologo
+
+      - name: Upload plugin dll
+        uses: actions/upload-artifact@v7
+        with:
+          name: AmuCN.RvcVoice
+          path: plugins/RvcVoice/bin/Release/net10.0/AmuCN.RvcVoice.dll
+          if-no-files-found: error
+          compression-level: 9
+
+  android:
+    name: Android ARM64 APK (debug signed)
+    uses: ./.github/workflows/build-android.yml
+    with:
+      version: 0.0.1
+      build_number: ${{ github.run_number }}
+      source_sha: ${{ github.sha }}
+      action_run_id: ${{ github.run_id }}
+      arch: arm64
+      rid: android-arm64
+      version_lyrics: ''
+      release_signing: false
