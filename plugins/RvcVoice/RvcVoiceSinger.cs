@@ -68,6 +68,20 @@ namespace RvcVoice
 
         public int SampleRate => manifest.SampleRate;
 
+        /// <summary>generator 每次必须喂的固定帧数；0 表示模型支持任意帧数。</summary>
+        public int FramesPerChunk => manifest.FramesPerChunk;
+
+        /// <summary>分块重叠帧数，无法大于块长的一半。</summary>
+        public int OverlapFrames => Math.Clamp(manifest.OverlapFrames, 0, Math.Max(manifest.FramesPerChunk / 2, 0));
+
+        /// <summary>特征帧率，默认 50fps。</summary>
+        public int FeatureFps => manifest.FeatureFps > 0 ? manifest.FeatureFps : 50;
+
+        /// <summary>每帧样本数；清单未写时按 10ms 一帧推算。</summary>
+        public int SamplesPerFrame => manifest.SamplesPerFrame > 0
+            ? manifest.SamplesPerFrame
+            : Math.Max(manifest.SampleRate / 100, 1);
+
         /// <summary>
         /// RVC 声库没有 oto 表；返回占位条目让音素器可以完成切分。
         /// 参数展示与调声仍由音素器决定，这里不伪造时长。

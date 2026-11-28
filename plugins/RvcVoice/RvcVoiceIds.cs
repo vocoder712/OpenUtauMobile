@@ -70,5 +70,20 @@ namespace RvcVoice
 
         /// <summary>是否含 f0 输入；手机端只支持带 f0 的模型。</summary>
         [JsonPropertyName("f0")] public bool F0 { get; set; } = true;
+
+        /// <summary>
+        /// 每块固定帧数。RVC 的窗口相对位置注意力导出后是定长的，必须按这个帧数分块推理；
+        /// 0 表示模型本身接受任意帧数。
+        /// </summary>
+        [JsonPropertyName("framesPerChunk")] public int FramesPerChunk { get; set; }
+
+        /// <summary>分块之间的重叠帧数，用于交叉淡化衔接。</summary>
+        [JsonPropertyName("overlapFrames")] public int OverlapFrames { get; set; } = 32;
+
+        /// <summary>每帧对应的样本数；0 表示按 sampleRate/100 推算。</summary>
+        [JsonPropertyName("samplesPerFrame")] public int SamplesPerFrame { get; set; }
+
+        /// <summary>ContentVec 特征帧率，RVC 默认 50fps；generator 需要 100fps，中间按比例重复。</summary>
+        [JsonPropertyName("featureFps")] public int FeatureFps { get; set; } = 50;
     }
 }

@@ -1,4 +1,4 @@
-// 最小 .npy 读取器：RVC 检索索引在手机端只接受预提取的 float32 矩阵。
+// 最小 .npy 读取器：RVC 检索索引在手机端只接受预提取的二维矩阵，float32 / float16 均可。
 
 using System.IO;
 using System.Text;
@@ -52,9 +52,11 @@ namespace RvcVoice
             stream.ReadExactly(headerBytes, 0, headerLength);
             string header = Encoding.ASCII.GetString(headerBytes);
 
-            if (header.Contains("'<f4'") is false && header.Contains("|f4") is false)
+            bool isFloat32 = header.Contains("'<f4'") || header.Contains("|f4");
+            bool isFloat16 = header.Contains("'<f2'") || header.Contains("|f2");
+            if (!isFloat32 && !isFloat16)
             {
-                throw new InvalidDataException("索引 dtype 必须是 float32：" + header);
+                throw new InvalidDataException("索引 dtype 必须是 float32 或 float16：" + header);
             }
             if (header.Contains("True") && header.Contains("fortran_order': True"))
             {
@@ -66,7 +68,7 @@ namespace RvcVoice
             var data = new float[count];
             for (long i = 0; i < count; i++)
             {
-                data[i] = stream.ReadSingleLittleEndian();
+                data[i] = isFloat16 ? (float)stream.ReadHalfLittleEndian() : stream.ReadSingleLittleEndian();
             }
 
             return new FloatMatrix(rows, columns, data);
@@ -88,6 +90,21 @@ namespace RvcVoice
                 throw new InvalidDataException("索引必须是二维矩阵：" + shape);
             }
             return (rows, columns);
+        }
+
+        /// <summary>读 2 字节 float16 并转成 float，手机端索引常用半精度压体积。</summary>
+        static Half ReadHalfLittleEndian(this Stream stream)
+        {
+            Span<byte> buffer = stackalloc byte[2];
+            stream.ReadExactly(buffer);
+            if (BitConverter.IsLittleEndian)
+            {
+                return BitConverter.ToHalf(buffer);
+            }
+            byte high = buffer[0];
+            buffer[0] = buffer[1];
+            buffer[1] = high;
+            return BitConverter.ToHalf(buffer);
         }
 
         /// <summary>按 little-endian 顺序读取 4 字节浮点，避免依赖平台字节序。</summary>

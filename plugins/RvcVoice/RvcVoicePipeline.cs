@@ -5,6 +5,7 @@
 // 宿主期望的样本数，避免不同采样率模型带来错位。
 
 using System.Collections.Concurrent;
+using System.Numerics;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -30,11 +31,19 @@ namespace RvcVoice
         readonly InferenceSession contentVec;
         readonly FloatMatrix? index;
         readonly int targetSampleRate;
+        readonly int chunkFrames;
+        readonly int overlapFrames;
+        readonly int samplesPerFrame;
+        readonly int featureRepeat;
         readonly object runLock = new();
 
         RvcVoicePipeline(RvcVoiceSinger singer, FloatMatrix? indexMatrix)
         {
             targetSampleRate = singer.SampleRate;
+            chunkFrames = singer.FramesPerChunk;
+            overlapFrames = singer.OverlapFrames;
+            samplesPerFrame = singer.SamplesPerFrame;
+            featureRepeat = Math.Max((int)Math.Round(100.0 / singer.FeatureFps), 1);
             generator = Onnx.getInferenceSession(singer.ModelPath);
             contentVec = Onnx.getInferenceSession(singer.FeaturePath!);
             index = indexMatrix;
@@ -94,16 +103,34 @@ namespace RvcVoice
                 float[] features = ExtractFeatures(resampled, out int frames, out int dimension);
                 cancellation.Token.ThrowIfCancellationRequested();
 
-                float[] blend = BlendWithIndex(features, frames, dimension);
-                float[] f0 = BuildF0(phrase, frames, targetLength);
+                float[] blend = BlendWithPrimaryIndex(features, frames, dimension);
+                // ContentVec 是 50fps，generator 要 100fps：每帧重复 featureRepeat 次。
+                int frameCount = frames * featureRepeat;
+                blend = RepeatFrames(blend, frames, frameCount, dimension);
+                float[] f0 = BuildF0(phrase, frameCount, targetLength);
                 long[] coarse = BuildCoarsePitch(f0);
                 cancellation.Token.ThrowIfCancellationRequested();
 
                 progress.Complete(0, "RVC: Generator");
-                float[] generated = RunGenerator(blend, frames, dimension, f0, coarse);
+                float[] generated = RunGeneratorChunked(blend, frameCount, dimension, f0, coarse);
                 float[] aligned = AudioSampling.Resample(generated, targetSampleRate, SourceSampleRate);
                 return AudioSampling.FitLength(aligned, targetLength);
             }
+        }
+
+        static float[] RepeatFrames(float[] features, int frames, int targetFrames, int dimension)
+        {
+            if (targetFrames == frames)
+            {
+                return features;
+            }
+            var result = new float[targetFrames * dimension];
+            for (int i = 0; i < targetFrames; i++)
+            {
+                int source = Math.Min(i * frames / targetFrames, frames - 1);
+                Array.Copy(features, source * dimension, result, i * dimension, dimension);
+            }
+            return result;
         }
 
         float[] ExtractFeatures(float[] audio16k, out int frames, out int dimension)
@@ -121,7 +148,7 @@ namespace RvcVoice
         }
 
         /// <summary>索引检索：top-k 余弦近邻均值与原始特征按 index_rate 混合，再归一化。</summary>
-        float[] BlendWithIndex(float[] features, int frames, int dimension)
+        float[] BlendWithPrimaryIndex(float[] features, int frames, int dimension)
         {
             if (index == null || index.Data.Length == 0)
             {
@@ -141,13 +168,7 @@ namespace RvcVoice
                 // 逐帧与索引做内积；手机端矩阵规模有限，直接遍历即可。
                 for (int row = 0; row < index.Rows; row++)
                 {
-                    float sum = 0;
-                    int rowOffset = row * dimension;
-                    for (int column = 0; column < dimension; column++)
-                    {
-                        sum += features[offset + column] * index.Data[rowOffset + column];
-                    }
-                    scores[row] = sum;
+                    scores[row] = Dot(features, offset, index.Data, row * dimension, dimension);
                 }
 
                 var average = new float[dimension];
@@ -177,6 +198,26 @@ namespace RvcVoice
                 }
             }
             return Normalize(output, frames, dimension);
+        }
+
+        /// <summary>定长索引向量与查询的内积，走 SIMD 宽度，单帧 768 维约几毫秒。</summary>
+        static float Dot(float[] a, int aOffset, float[] b, int bOffset, int length)
+        {
+            int width = Vector<float>.Count;
+            int i = 0;
+            var accumulator = Vector<float>.Zero;
+            for (; i + width <= length; i += width)
+            {
+                var left = new Vector<float>(a, aOffset + i);
+                var right = new Vector<float>(b, bOffset + i);
+                accumulator += left * right;
+            }
+            float sum = Vector.Dot(accumulator, Vector<float>.One);
+            for (; i < length; i++)
+            {
+                sum += a[aOffset + i] * b[bOffset + i];
+            }
+            return sum;
         }
 
         static int[] TopK(float[] scores, int k)
@@ -269,6 +310,127 @@ namespace RvcVoice
                 coarse[i] = (long)Math.Clamp(Math.Round(mapped), 1, 255);
             }
             return coarse;
+        }
+
+        /// <summary>
+        /// 定长模型的分块推理：窗口长度固定为 chunkFrames，块间留 overlapFrames 帧重叠，
+        /// 用线性权重重叠相加，最后按总帧数裁掉多余样本。chunkFrames=0 时退化为单次推理。
+        /// </summary>
+        float[] RunGeneratorChunked(float[] features, int frames, int dimension, float[] f0, long[] coarse)
+        {
+            if (chunkFrames <= 0 || frames <= chunkFrames)
+            {
+                var single = RunGenerator(PadToChunk(features, frames, dimension, chunkFrames), chunkFrames > 0 ? chunkFrames : frames, dimension, f0, coarse);
+                return TrimToFrames(single, frames);
+            }
+
+            int hop = Math.Max(chunkFrames - overlapFrames, 1);
+            int totalSamples = frames * samplesPerFrame;
+            int chunkSamples = chunkFrames * samplesPerFrame;
+            int overlapSamples = overlapFrames * samplesPerFrame;
+
+            float[] accumulated = new float[totalSamples];
+            float[] weights = new float[totalSamples];
+
+            for (int start = 0; start < frames; start += hop)
+            {
+                bool isFirst = start == 0;
+                int available = frames - start;
+                int takeFrames = Math.Min(chunkFrames, available);
+                float[] windowFeatures = PadToChunkWindow(features, frames, dimension, start, chunkFrames);
+                float[] windowF0 = PadToChunkF0(f0, start, chunkFrames);
+                long[] windowCoarse = PadToChunkCoarse(coarse, start, chunkFrames);
+
+                float[] chunk = RunGenerator(windowFeatures, chunkFrames, dimension, windowF0, windowCoarse);
+                int baseSample = isFirst ? 0 : start * samplesPerFrame;
+
+                for (int i = 0; i < chunkSamples && baseSample + i < totalSamples; i++)
+                {
+                    float weight = 1f;
+                    if (!isFirst && overlapSamples > 0 && i < overlapSamples)
+                    {
+                        weight = (float)i / overlapSamples;
+                    }
+                    if (start + chunkFrames < frames && overlapSamples > 0 && i >= chunkSamples - overlapSamples)
+                    {
+                        weight = Math.Min(weight, (float)(chunkSamples - i) / overlapSamples);
+                    }
+                    accumulated[baseSample + i] += chunk[i] * weight;
+                    weights[baseSample + i] += weight;
+                }
+
+                if (takeFrames < chunkFrames)
+                {
+                    break;
+                }
+            }
+
+            for (int i = 0; i < totalSamples; i++)
+            {
+                if (weights[i] > 1e-6f)
+                {
+                    accumulated[i] /= weights[i];
+                }
+            }
+            return accumulated;
+        }
+
+        float[] PadToChunk(float[] features, int frames, int dimension, int chunk)
+        {
+            if (chunk <= 0 || frames == chunk)
+            {
+                return features;
+            }
+            return PadToChunkWindow(features, frames, dimension, 0, chunk);
+        }
+
+        static float[] PadToChunkWindow(float[] features, int frames, int dimension, int start, int chunk)
+        {
+            var result = new float[chunk * dimension];
+            for (int i = 0; i < chunk; i++)
+            {
+                int sourceFrame = Math.Min(start + i, frames - 1);
+                if (sourceFrame < 0)
+                {
+                    sourceFrame = 0;
+                }
+                Array.Copy(features, sourceFrame * dimension, result, i * dimension, dimension);
+            }
+            return result;
+        }
+
+        static float[] PadToChunkF0(float[] f0, int start, int chunk)
+        {
+            var result = new float[chunk];
+            for (int i = 0; i < chunk; i++)
+            {
+                int source = Math.Clamp(start + i, 0, f0.Length - 1);
+                result[i] = f0.Length > 0 ? f0[source] : 0f;
+            }
+            return result;
+        }
+
+        static long[] PadToChunkCoarse(long[] coarse, int start, int chunk)
+        {
+            var result = new long[chunk];
+            for (int i = 0; i < chunk; i++)
+            {
+                int source = Math.Clamp(start + i, 0, coarse.Length - 1);
+                result[i] = coarse.Length > 0 ? coarse[source] : 0L;
+            }
+            return result;
+        }
+
+        float[] TrimToFrames(float[] samples, int frames)
+        {
+            int expected = frames * samplesPerFrame;
+            if (samples.Length == expected)
+            {
+                return samples;
+            }
+            var result = new float[expected];
+            Array.Copy(samples, result, Math.Min(samples.Length, expected));
+            return result;
         }
 
         float[] RunGenerator(float[] features, int frames, int dimension, float[] f0, long[] coarse)
