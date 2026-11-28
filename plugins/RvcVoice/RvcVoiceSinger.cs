@@ -103,8 +103,26 @@ namespace RvcVoice
         /// <summary>音素表与子库跟随引导声库，供音素器和调声界面使用。</summary>
         public override IList<UOto> Otos => Guide?.Otos ?? base.Otos;
 
-        /// <summary>子库跟随引导声库。</summary>
-        public override IList<USubbank> Subbanks => Guide?.Subbanks ?? base.Subbanks;
+        /// <summary>
+        /// 子库跟随引导声库；没有引导声库时返回空表。
+        /// 注意 USinger.Subbanks 默认是 null，宿主 UTrack.Validate 会直接 Select，必须给空集合。
+        /// </summary>
+        public override IList<USubbank> Subbanks => Guide?.Subbanks ?? Array.Empty<USubbank>();
+
+        /// <summary>多语言名称为空表，避免宿主排序时取到 null。</summary>
+        public override Dictionary<string, string> LocalizedNames => new();
+
+        /// <summary>声音说明为空串。</summary>
+        public override string Voice => string.Empty;
+
+        /// <summary>其他信息为空串。</summary>
+        public override string OtherInfo => string.Empty;
+
+        /// <summary>试听音频为空串。</summary>
+        public override string Sample => string.Empty;
+
+        /// <summary>立绘为空串。</summary>
+        public override string Portrait => string.Empty;
 
         /// <summary>头像优先用清单指定文件，其次沿用引导声库。</summary>
         public override string Avatar
