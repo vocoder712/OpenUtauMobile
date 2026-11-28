@@ -1,0 +1,71 @@
+// RVC 声库插件的稳定标识与清单模型。
+// 这些数值会被写入 ustx（歌手 Id）与插件装配，改动前请阅读 plans 文档的版本矩阵一节。
+
+using System.Text.Json.Serialization;
+
+namespace RvcVoice
+{
+    /// <summary>插件侧固定身份的集中定义。</summary>
+    internal static class RvcVoiceIds
+    {
+        /// <summary>插件 ID，以小写字母开头且不使用宿主保留前缀。</summary>
+        public const string Plugin = "amucn.rvcvoice";
+
+        /// <summary>歌手类型 ID。</summary>
+        public const string SingerType = Plugin + ":voice";
+
+        /// <summary>渲染器 ID，需与其他插件区分并保持稳定。</summary>
+        public const string Renderer = Plugin + ":render";
+
+        /// <summary>发现提供方 ID。</summary>
+        public const string Provider = Plugin + ":provider";
+
+        /// <summary>安装器 ID。</summary>
+        public const string Installer = Plugin + ":installer";
+
+        /// <summary>
+        /// 桥接值取契约允许的独立区间；对外只作为 USingerType 使用，不参与位运算。
+        /// </summary>
+        public const int BridgeValue = 0x10010001;
+
+        /// <summary>声库目录内的清单文件名。</summary>
+        public const string ManifestFileName = "voice.rvc.json";
+
+        /// <summary>安装包扩展名，仅用于宿主文件选择器过滤。</summary>
+        public const string PackageExtension = ".rvc.zip";
+    }
+
+    /// <summary>
+    /// 声库清单；由 tools/rvc2onnx 生成，插件侧只读。
+    /// 字段名与生成工具保持一致，不使用 JSON 特性重命名以免两边漂移。
+    /// </summary>
+    internal sealed class RvcVoiceManifest
+    {
+        [JsonPropertyName("id")] public string Id { get; set; } = string.Empty;
+        [JsonPropertyName("name")] public string Name { get; set; } = string.Empty;
+        [JsonPropertyName("author")] public string Author { get; set; } = string.Empty;
+        [JsonPropertyName("version")] public string Version { get; set; } = string.Empty;
+        [JsonPropertyName("web")] public string Web { get; set; } = string.Empty;
+
+        /// <summary>默认音素器的类型全名，例如 OpenUtau.Plugin.Builtin.JapaneseCVVCPhonemizer。</summary>
+        [JsonPropertyName("phonemizer")] public string Phonemizer { get; set; } = string.Empty;
+
+        /// <summary>generator ONNX 文件名。</summary>
+        [JsonPropertyName("model")] public string Model { get; set; } = "model.onnx";
+
+        /// <summary>可选检索索引，必须是预提取的 .npy。</summary>
+        [JsonPropertyName("index")] public string Index { get; set; } = string.Empty;
+
+        /// <summary>可选头像文件名。</summary>
+        [JsonPropertyName("avatar")] public string Avatar { get; set; } = string.Empty;
+
+        /// <summary>模型采样率，32k / 40k / 48k。</summary>
+        [JsonPropertyName("sampleRate")] public int SampleRate { get; set; }
+
+        /// <summary>RVC 版本标记，当前只支持 v2。</summary>
+        [JsonPropertyName("rvcVersion")] public string RvcVersion { get; set; } = "v2";
+
+        /// <summary>是否含 f0 输入；手机端只支持带 f0 的模型。</summary>
+        [JsonPropertyName("f0")] public bool F0 { get; set; } = true;
+    }
+}
