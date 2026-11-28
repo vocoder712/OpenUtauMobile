@@ -29,6 +29,7 @@ namespace RvcVoice
 
             registrar.RegisterProvider(new RvcVoiceProvider());
             registrar.RegisterInstaller(new RvcVoiceInstaller());
+            registrar.RegisterInstaller(new PthInstaller());
         }
     }
 }
