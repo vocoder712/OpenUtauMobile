@@ -4,13 +4,13 @@
 
 ```bash
 python rvc2onnx.py \
-  --pth weights/sunzhiyou.pth \
-  --index logs/sunzhiyou/added_ivf256.npy \
-  --id sunzhiyou --name 孙志有 --author 自训 \
+  --pth weights/example-voice.pth \
+  --index logs/example-voice/added_ivf256.npy \
+  --id example-voice --name 示例声库 --author 自训 \
   --out dist/
 ```
 
-产出 `dist/sunzhiyou.rvc.zip`，内含 `model.onnx`、`index.npy`、`voice.rvc.json`、`SHA256SUMS.txt`。
+产出 `dist/example-voice.rvc.zip`，内含 `model.onnx`、`index.npy`、`voice.rvc.json`、`SHA256SUMS.txt`。
 
 ## 要求
 

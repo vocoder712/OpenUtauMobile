@@ -5,7 +5,7 @@
 （rvc/modules/onnx/export.py 的 export_onnx，MIT），本脚本只做参数读取、索引转换和打包。
 
 用法：
-    python rvc2onnx.py --pth sunzhiyou.pth --index added_ivf.npy --name 孙志有 --out dist/
+    python rvc2onnx.py --pth example-voice.pth --index added_ivf.npy --name 示例声库 --out dist/
 
 依赖（在 PC 侧、非手机）：
     torch, onnx, onnxruntime（校验导出结果）, faiss-cpu（可选，只有 .index 才需要）

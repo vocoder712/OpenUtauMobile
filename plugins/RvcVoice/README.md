@@ -47,8 +47,8 @@ voice.rvc.zip
 
 ```json
 {
-  "id": "sunzhiyou",
-  "name": "孙志有",
+  "id": "example-voice",
+  "name": "示例声库",
   "author": "",
   "phonemizer": "OpenUtau.Plugin.Builtin.JapaneseCVVCPhonemizer",
   "model": "model.onnx",
