@@ -36,7 +36,7 @@ dotnet build plugins/RvcVoice/RvcVoice.csproj -c Release
 
 本 fork 的 APK 已经内置插件，直接「歌手」页点 `+`，选「RVC 声库包（voice.rvc.zip）」即可。
 
-若要在别的 OPUM 构建上单独安装：
+若要在别的 OPUM 构建上单独安装（本 fork 的 APK 已内置，别再手动装同一份 DLL，否则会出现两份契约程序集）：
 
 1. 把 `AmuCN.RvcVoice.dll` 放进设备的 `DataPath/Plugins`，或通过应用内「插件管理」安装。
 2. 重启应用。
