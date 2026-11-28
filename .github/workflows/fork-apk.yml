@@ -32,13 +32,8 @@ jobs:
       - name: Build plugin
         run: dotnet build plugins/RvcVoice/RvcVoice.csproj -c Release --nologo
 
-      - name: Upload plugin dll
-        uses: actions/upload-artifact@v7
-        with:
-          name: AmuCN.RvcVoice
-          path: plugins/RvcVoice/bin/Release/net10.0/AmuCN.RvcVoice.dll
-          if-no-files-found: error
-          compression-level: 9
+      - name: Report plugin output
+        run: ls -lh plugins/RvcVoice/bin/Release/net10.0/AmuCN.RvcVoice.dll
 
   android:
     name: Android arm64 APK (debug signed)
