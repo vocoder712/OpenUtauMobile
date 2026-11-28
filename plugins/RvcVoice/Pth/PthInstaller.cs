@@ -28,6 +28,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
     private sealed class Session(SingerInstallContext context) : ISingerInstallSession
     {
         private const string StepModel = "model";
+        private const string StepIndex = "index";
         private const string StepInfo = "info";
         private const string None = "none";
 
@@ -44,6 +45,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
         private string version = string.Empty;
         private string web = string.Empty;
         private string avatarPath = string.Empty;
+        private string indexPath = string.Empty;
         private string guideId = None;
         private bool accepted;
         private readonly List<(string Id, string Directory, string Label)> guides = new();
@@ -81,6 +83,15 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                     throw new SingerInstallException("amucn.rvcvoice.pth.not-accepted",
                         "需要确认对该模型的使用授权", fieldId: "accept");
                 }
+                step = StepIndex;
+            }
+            else if (step == StepIndex)
+            {
+                if (!string.IsNullOrWhiteSpace(indexPath) && !File.Exists(indexPath))
+                {
+                    throw new SingerInstallException("amucn.rvcvoice.pth.index-missing",
+                        "索引文件不存在，请重新选择或留空", fieldId: "index");
+                }
                 step = StepInfo;
             }
             else if (string.IsNullOrWhiteSpace(name))
@@ -94,10 +105,12 @@ internal sealed class PthInstaller : ISingerPackageInstaller
         public ValueTask<InstallView> BackAsync(long expectedRevision, CancellationToken cancellationToken)
         {
             EnsureRevision(expectedRevision);
-            if (step == StepInfo)
+            step = step switch
             {
-                step = StepModel;
-            }
+                StepInfo => StepIndex,
+                StepIndex => StepModel,
+                _ => StepModel,
+            };
             revision++;
             return ValueTask.FromResult(BuildView());
         }
@@ -170,6 +183,24 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 featureName = "feature.onnx";
             }
 
+            string indexName = string.Empty;
+            if (!string.IsNullOrWhiteSpace(indexPath) && File.Exists(indexPath))
+            {
+                progress.Report(new InstallProgress(InstallPhase.Preparing, "处理检索索引"));
+                if (indexPath.EndsWith(".npy", StringComparison.OrdinalIgnoreCase))
+                {
+                    indexName = "index.npy";
+                    File.Copy(indexPath, Path.Combine(publishDirectory, indexName), overwrite: true);
+                }
+                else
+                {
+                    FloatMatrix matrix = await Task.Run(() => FaissIndexReader.Load(indexPath), cancellationToken)
+                        .ConfigureAwait(false);
+                    indexName = "index.npy";
+                    FaissIndexReader.WriteNpy16(Path.Combine(publishDirectory, indexName), matrix);
+                }
+            }
+
             string avatarName = string.Empty;
             if (!string.IsNullOrWhiteSpace(avatarPath) && File.Exists(avatarPath))
             {
@@ -201,7 +232,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 Web = web,
                 Model = "model.onnx",
                 Feature = featureName,
-                Index = string.Empty,
+                Index = indexName,
                 SampleRate = model.SampleRate,
                 RvcVersion = model.Version,
                 F0 = model.HasF0,
@@ -258,6 +289,11 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             {
                 avatarPath = avatar.Value;
             }
+            if (submission.Values.TryGetValue("index", out PluginValue? indexValue) &&
+                indexValue is PluginValue.Path indexFile && !indexFile.IsDirectory)
+            {
+                indexPath = indexFile.Value;
+            }
             if (submission.Values.TryGetValue("guide", out PluginValue? guideValue) &&
                 guideValue is PluginValue.Selection selection && !string.IsNullOrEmpty(selection.Value))
             {
@@ -298,6 +334,8 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 }
             }
         }
+
+        private const string indexNoIndexHint = "支持 faiss 的 IVF-Flat .index（如 added_IVF760_Flat.index）或现成 .npy；装了会转成 float16 存进声库。";
 
         private InstallView BuildView()
         {
@@ -345,9 +383,24 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                     FileExtensions: ImmutableArray.Create(".png", ".jpg", ".jpeg", ".webp", ".bmp")),
             };
 
+            var indexContent = new List<InstallContent>
+            {
+                new(InstallContentKind.Information, "检索索引（可选）",
+                    "训练时配布的索引能让音色更贴近；支持 FAISS 的 .index 与 .npy，转换在手机内完成。"),
+                new(InstallContentKind.Information, "格式",
+                    indexNoIndexHint),
+            };
+            var indexFields = new List<PluginFieldDescriptor>
+            {
+                new("index", "索引文件", PluginFieldKind.File, null, "留空则不使用检索索引",
+                    FileExtensions: ImmutableArray.Create(".index", ".npy")),
+            };
+
             var steps = ImmutableArray.Create(
                 new InstallStep(StepModel, "确认模型", ImmutableArray.CreateRange(modelContent),
                     ImmutableArray.CreateRange(modelFields)),
+                new InstallStep(StepIndex, "检索索引", ImmutableArray.CreateRange(indexContent),
+                    ImmutableArray.CreateRange(indexFields)),
                 new InstallStep(StepInfo, "歌手信息", ImmutableArray<InstallContent>.Empty,
                     ImmutableArray.CreateRange(infoFields)));
 
@@ -372,8 +425,8 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 Revision: revision,
                 Steps: steps,
                 CurrentStepId: step,
-                CanGoBack: step == StepInfo,
-                CanGoNext: step == StepModel,
+                CanGoBack: step != StepModel,
+                CanGoNext: step != StepInfo,
                 CanPrepare: step == StepInfo,
                 Diagnostics: ImmutableArray.CreateRange(diagnostics));
         }
