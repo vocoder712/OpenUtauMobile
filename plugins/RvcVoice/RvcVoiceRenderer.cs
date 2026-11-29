@@ -104,7 +104,11 @@ namespace RvcVoice
         static IRenderer SourceFor(USinger? singer) =>
             singer is RvcVoiceSinger { HasGuide: true } ? Worldline() : SineRenderer.Instance;
 
-        static IRenderer Worldline() => Renderers.GetOrCreate(Renderers.WORLDLINE_R2);
+        /// <summary>
+        /// 引导音频用 WORLDline-R（R1，进程内 WORLD 合成）。
+        /// 不用 R2：R2 依赖声码器依赖包且已废弃，缺包时整句渲染直接失败。
+        /// </summary>
+        static IRenderer Worldline() => Renderers.GetOrCreate(Renderers.WORLDLINE_R);
 
         /// <summary>安全获取取消令牌；CTS 已释放时退化为不取消。</summary>
         static CancellationToken TokenOf(CancellationTokenSource source)
