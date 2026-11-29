@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
-using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Threading;
@@ -13,6 +12,7 @@ using IconPacks.Avalonia.PhosphorIcons;
 using NAudio.Wave;
 using OpenUtau.Core;
 using OpenUtau.Core.Format;
+using OpenUtau.Core.Pipeline;
 using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
@@ -272,7 +272,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
     /// <summary>查询当前分片中已完成渲染的乐句。</summary>
     internal bool IsPhraseRendered(UVoicePart part, RenderPhrase phrase) =>
-        _renderedPhrases.TryGetValue(part, out var phrases) && phrases.Contains(phrase);
+        _renderedPhrases.TryGetValue(part, out HashSet<RenderPhrase>? phrases) && phrases.Contains(phrase);
 
     public EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions = null)
         : this(navigator, projectOpenOptions, null)
@@ -705,8 +705,15 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 ResetTrackPhraseProgress(renderer.track);
                 break;
             case RemoveTrackCommand removeTrack when !isUndo:
-                foreach (var removed in removeTrack.removedParts.OfType<UVoicePart>())
+                foreach (UVoicePart removed in removeTrack.removedParts.OfType<UVoicePart>())
                     _renderedPhrases.Remove(removed);
+                RunOnUiThread(() =>
+                {
+                    if (SelectedParts.Any(removeTrack.removedParts.Contains))
+                    {
+                        ReplaceSelectedParts([.. SelectedParts.Where(part => !removeTrack.removedParts.Contains(part))]);
+                    }
+                });
                 break;
             case PartCommand partCommand:
                 UPart previousPart = partCommand is ReplacePartCommand replace && isUndo ? replace.newPart : partCommand.part;
@@ -757,7 +764,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// <summary>分句重建后，按上游规则沿用哈希一致的已渲染状态。</summary>
     private void RebuildPhraseProgress(UVoicePart part)
     {
-        if (_renderedPhrases.TryGetValue(part, out var previous) && previous.Count > 0)
+        if (_renderedPhrases.TryGetValue(part, out HashSet<RenderPhrase>? previous) && previous.Count > 0)
         {
             HashSet<ulong> hashes = [.. previous.Select(phrase => phrase.hash)];
             _renderedPhrases[part] = [.. part.renderPhrases.Where(phrase => hashes.Contains(phrase.hash))];
@@ -769,7 +776,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     private void UpdatePhraseRenderState(PhraseRenderStateNotification state)
     {
         if (!DocManager.Inst.Project.parts.Contains(state.Part)) return;
-        if (!_renderedPhrases.TryGetValue(state.Part, out var rendered))
+        if (!_renderedPhrases.TryGetValue(state.Part, out HashSet<RenderPhrase>? rendered))
         {
             if (!state.Rendered) return;
             _renderedPhrases[state.Part] = rendered = [];
@@ -789,7 +796,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// <summary>切换轨道的渲染输入后，清除该轨道各分片的旧渲染状态。</summary>
     private void ResetTrackPhraseProgress(UTrack track)
     {
-        foreach (var part in DocManager.Inst.Project.parts.OfType<UVoicePart>())
+        foreach (UVoicePart part in DocManager.Inst.Project.parts.OfType<UVoicePart>())
         {
             if (part.trackNo == track.TrackNo) _renderedPhrases.Remove(part);
         }
@@ -2429,7 +2436,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             return true;
         }
 
-        var revision = DocManager.Inst.Revision;
+        DocRevision revision = DocManager.Inst.Revision;
         byte actionRegister = await ShowExitEditorConfirmPopupAsync();
         if (!OwnsSaveDocument() || revision != DocManager.Inst.Revision) return false;
         switch ((ExitEditorActionRegister)actionRegister)
