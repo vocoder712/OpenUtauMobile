@@ -27,6 +27,32 @@ namespace RvcVoice
 
         static readonly ConcurrentDictionary<string, RvcVoicePipeline> cache = new();
 
+        // 内容编码器所有歌手共用，按路径+修改时间缓存 session，避免每句都重新加载 100 MB 模型。
+        static readonly ConcurrentDictionary<string, InferenceSession> featureSessions = new();
+
+        static string FeatureKey(string path)
+        {
+            var info = new FileInfo(path);
+            return $"{path}|{info.Length}|{info.LastWriteTimeUtc.Ticks}";
+        }
+
+        /// <summary>预热共享内容编码器；由发现阶段在后台调用，失败不影响功能。</summary>
+        internal static void PrewarmFeature(string? featurePath)
+        {
+            if (string.IsNullOrEmpty(featurePath))
+            {
+                return;
+            }
+            try
+            {
+                _ = featureSessions.GetOrAdd(FeatureKey(featurePath), _ => Onnx.getInferenceSession(featurePath));
+            }
+            catch (Exception exception)
+            {
+                Log.Warning(exception, "预热内容编码器失败 {Path}", featurePath);
+            }
+        }
+
         readonly InferenceSession generator;
         readonly InferenceSession contentVec;
         readonly FloatMatrix? index;
@@ -45,7 +71,7 @@ namespace RvcVoice
             samplesPerFrame = singer.SamplesPerFrame;
             featureRepeat = Math.Max((int)Math.Round(100.0 / singer.FeatureFps), 1);
             generator = Onnx.getInferenceSession(singer.ModelPath);
-            contentVec = Onnx.getInferenceSession(singer.FeaturePath!);
+            contentVec = featureSessions.GetOrAdd(FeatureKey(singer.FeaturePath!), _ => Onnx.getInferenceSession(singer.FeaturePath!));
             index = indexMatrix;
         }
 
@@ -320,7 +346,15 @@ namespace RvcVoice
         {
             if (chunkFrames <= 0 || frames <= chunkFrames)
             {
-                var single = RunGenerator(PadToChunk(features, frames, dimension, chunkFrames), chunkFrames > 0 ? chunkFrames : frames, dimension, f0, coarse);
+                // 定长模型必须喂满 chunkFrames 帧：特征、f0、量化音高三者要一起补齐，
+                // 否则张量长度和声明维度对不上（48 vs 256）。
+                int target = chunkFrames > 0 ? chunkFrames : frames;
+                var single = RunGenerator(
+                    PadToChunk(features, frames, dimension, chunkFrames),
+                    target,
+                    dimension,
+                    PadToChunkF0(f0, 0, target),
+                    PadToChunkCoarse(coarse, 0, target));
                 return TrimToFrames(single, frames);
             }
 

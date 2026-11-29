@@ -75,6 +75,11 @@ namespace RvcVoice
                 progress.Report(new SingerDiscoveryProgress($"已扫描 {scanned} 个候选目录"));
             }
 
+            // 发现完成后在后台预热共享内容编码器，省掉第一句的模型加载时间。
+            if (entries.Count > 0)
+            {
+                _ = Task.Run(() => RvcVoicePipeline.PrewarmFeature(RvcBundledAssets.FeaturePath()), cancellationToken);
+            }
             return ValueTask.FromResult(new SingerDiscoveryResult(entries.ToImmutable()));
         }
 
