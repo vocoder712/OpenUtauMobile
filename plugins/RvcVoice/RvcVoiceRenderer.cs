@@ -48,6 +48,7 @@ namespace RvcVoice
             if (pipeline == null)
             {
                 Log.Warning("RVC 声库 {Singer} 暂不可用：{Error}", singer.Name, error);
+                singer.ReportError("RVC 转换不可用：" + error);
                 return result;
             }
 
@@ -64,6 +65,7 @@ namespace RvcVoice
             {
                 // 单个乐句失败不阻断导出，保留源音频并记录原因。
                 Log.Error(exception, "RVC 转换失败 {Singer}", singer.Name);
+                singer.ReportError("RVC 转换失败：" + exception.Message);
             }
 
             return result;

@@ -178,10 +178,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 featureName = "feature.onnx";
                 File.Copy(featurePath, Path.Combine(publishDirectory, featureName), overwrite: true);
             }
-            else if (PthVoiceConverter.ExtractBundledFeature(Path.Combine(publishDirectory, "feature.onnx")))
-            {
-                featureName = "feature.onnx";
-            }
+            // 没有外部编码器时留空，渲染时用插件内置的共享模型（所有歌手共用一份，省空间）。
 
             string indexName = string.Empty;
             if (!string.IsNullOrWhiteSpace(indexPath) && File.Exists(indexPath))

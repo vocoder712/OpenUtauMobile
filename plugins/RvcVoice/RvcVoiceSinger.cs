@@ -35,6 +35,19 @@ namespace RvcVoice
         /// <summary>是否存在可用引导声库。</summary>
         internal bool HasGuide => Guides.Count > 0;
 
+        /// <summary>把渲染期错误记到歌手详情里，避免只在日志里静默降级。</summary>
+        internal void ReportError(string message)
+        {
+            if (errors.Count > 5 || errors.Contains(message))
+            {
+                return;
+            }
+            errors.Add(message);
+        }
+
+        /// <summary>清除之前的渲染错误。</summary>
+        internal void ClearErrors() => errors.Clear();
+
         /// <summary>
         /// 收集所有可用引导声库：宿主设置里按三种语言选定的、清单里声明的、以及包内自带的。
         /// 顺序决定优先级，渲染与查表时会依次尝试，避免单一语言设置选错导致音素全红。
@@ -299,7 +312,12 @@ namespace RvcVoice
                 string path = string.IsNullOrWhiteSpace(manifest.Feature)
                     ? Path.Combine(directory, "feature.onnx")
                     : Path.Combine(directory, manifest.Feature);
-                return File.Exists(path) ? path : null;
+                if (File.Exists(path))
+                {
+                    return path;
+                }
+                // 老声库或纯模型包没有自带编码器：回落到插件内置的共享模型。
+                return RvcBundledAssets.FeaturePath();
             }
         }
 
