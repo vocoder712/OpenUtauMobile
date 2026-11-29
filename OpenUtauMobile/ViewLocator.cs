@@ -21,6 +21,7 @@ public class ViewLocator : IDataTemplate
         [typeof(ExportLogsViewModel)] = static () => new ExportLogsView(),
         [typeof(ExpressionGraphEditorViewModel)] = static () => new ExpressionGraphEditorView(),
         [typeof(ExpressionGraphLibraryViewModel)] = static () => new ExpressionGraphLibraryView(),
+        [typeof(HelpViewModel)] = static () => new HelpView(),
         [typeof(HomeViewModel)] = static () => new HomeView(),
         [typeof(NeutrinoSingerSetupViewModel)] = static () => new NeutrinoSingerSetupView(),
         [typeof(OptionsViewModel)] = static () => new OptionsView(),
