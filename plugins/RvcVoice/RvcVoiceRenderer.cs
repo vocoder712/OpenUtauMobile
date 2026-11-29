@@ -51,7 +51,10 @@ namespace RvcVoice
             // 宿主可能在预渲染中途取消并释放 CTS，直接取 .Token 会抛 ObjectDisposedException；
             // 提前取一次令牌，之后只用令牌判断取消。
             CancellationToken token = TokenOf(cancellation);
-            token.ThrowIfCancellationRequested();
+            if (token.IsCancellationRequested)
+            {
+                return result;
+            }
 
             var pipeline = RvcVoicePipeline.TryGet(singer, out string? error);
             if (pipeline == null)
@@ -69,7 +72,9 @@ namespace RvcVoice
             }
             catch (OperationCanceledException)
             {
-                throw;
+                // 宿主取消预渲染属于正常流程；渲染器不能把取消抛出，
+                // 否则 RenderEngine 的 task.Wait() 会包成 AggregateException 弹「Failed to render」。
+                return result;
             }
             catch (Exception exception)
             {
