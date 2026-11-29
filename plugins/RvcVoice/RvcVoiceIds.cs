@@ -77,6 +77,9 @@ namespace RvcVoice
         /// <summary>模型采样率，32k / 40k / 48k。</summary>
         [JsonPropertyName("sampleRate")] public int SampleRate { get; set; }
 
+        /// <summary>选定的说话人编号（0 起）；单说话人模型为 0。</summary>
+        [JsonPropertyName("speaker")] public int Speaker { get; set; }
+
         /// <summary>RVC 版本标记，当前只支持 v2。</summary>
         [JsonPropertyName("rvcVersion")] public string RvcVersion { get; set; } = "v2";
 

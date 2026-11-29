@@ -55,10 +55,10 @@ internal static class PthVoiceConverter
     }
 
     /// <summary>把权重填进对应采样率的骨架，返回完整 ONNX。</summary>
-    internal static byte[] Convert(PthModelInfo info, out int filled, out List<string> missing)
+    internal static byte[] Convert(PthModelInfo info, out int filled, out List<string> missing, int speakerIndex = 0)
     {
         byte[] template = LoadTemplate(info.SampleRate);
-        OnnxFill.Result result = OnnxFill.Fill(template, info.Tensors);
+        OnnxFill.Result result = OnnxFill.Fill(template, info.Tensors, speakerIndex);
         filled = result.Filled;
         missing = result.Missing;
         if (missing.Count > 0)
@@ -66,7 +66,70 @@ internal static class PthVoiceConverter
             throw new SingerInstallException("amucn.rvcvoice.pth.map",
                 $"有 {missing.Count} 个权重对不上模板（{string.Join(", ", missing.Take(3))}），这个模型的架构可能不是标准 v2。");
         }
+        SelfCheck(result.Model, info);
         return result.Model;
+    }
+
+    /// <summary>安装前用 ONNX Runtime 跑一次推理，架构不匹配时当场报错，而不是渲染时静默退回原音。</summary>
+    private static void SelfCheck(byte[] model, PthModelInfo info)
+    {
+        try
+        {
+            using Microsoft.ML.OnnxRuntime.InferenceSession session = OpenUtau.Core.Onnx.getInferenceSession(model);
+            int frames = FramesPerChunk;
+            float[] phone = new float[frames * 768];
+            long[] pitch = new long[frames];
+            float[] pitchf = new float[frames];
+            for (int i = 0; i < frames; i++)
+            {
+                pitch[i] = 128;
+                pitchf[i] = 220f;
+            }
+            List<Microsoft.ML.OnnxRuntime.NamedOnnxValue> inputs = new();
+            foreach (string name in session.InputNames)
+            {
+                switch (name.ToLowerInvariant())
+                {
+                    case "phone":
+                    case "content":
+                    case "features":
+                        inputs.Add(Microsoft.ML.OnnxRuntime.NamedOnnxValue.CreateFromTensor(name,
+                            new Microsoft.ML.OnnxRuntime.Tensors.DenseTensor<float>(phone, new[] { 1, frames, 768 })));
+                        break;
+                    case "pitch":
+                        inputs.Add(Microsoft.ML.OnnxRuntime.NamedOnnxValue.CreateFromTensor(name,
+                            new Microsoft.ML.OnnxRuntime.Tensors.DenseTensor<long>(pitch, new[] { 1, frames })));
+                        break;
+                    case "pitchf":
+                        inputs.Add(Microsoft.ML.OnnxRuntime.NamedOnnxValue.CreateFromTensor(name,
+                            new Microsoft.ML.OnnxRuntime.Tensors.DenseTensor<float>(pitchf, new[] { 1, frames })));
+                        break;
+                    case "phone_lengths":
+                    case "lengths":
+                        inputs.Add(Microsoft.ML.OnnxRuntime.NamedOnnxValue.CreateFromTensor(name,
+                            new Microsoft.ML.OnnxRuntime.Tensors.DenseTensor<long>(new long[] { frames }, new[] { 1 })));
+                        break;
+                    case "ds":
+                    case "sid":
+                        inputs.Add(Microsoft.ML.OnnxRuntime.NamedOnnxValue.CreateFromTensor(name,
+                            new Microsoft.ML.OnnxRuntime.Tensors.DenseTensor<long>(new long[] { 0 }, new[] { 1 })));
+                        break;
+                    default:
+                        throw new InvalidOperationException("未适配的输入：" + name);
+                }
+            }
+            using var results = session.Run(inputs);
+            float[]? output = results.FirstOrDefault()?.AsTensor<float>().ToArray();
+            if (output == null || output.Length < frames)
+            {
+                throw new InvalidOperationException("输出为空");
+            }
+        }
+        catch (Exception exception)
+        {
+            throw new SingerInstallException("amucn.rvcvoice.pth.selfcheck",
+                "模型自检失败，可能不是标准的 v2 带 f0 模型：" + exception.Message, exception);
+        }
     }
 
     /// <summary>查找可用的 ContentVec/HuBERT；先看 .pth 同目录，再看已安装声库和共享目录。</summary>

@@ -123,7 +123,7 @@ public static class OnnxFill
         Fill(File.ReadAllBytes(templatePath), pth);
 
     /// <summary>就地把权重写进骨架字节，返回新的模型字节。</summary>
-    public static Result Fill(byte[] template, Dictionary<string, TorchTensor> pth)
+    public static Result Fill(byte[] template, Dictionary<string, TorchTensor> pth, int speakerIndex = 0)
     {
         List<ProtoField> model = Proto.Parse(template);
         // ModelProto.graph = 7（8 是 opset_import）
@@ -154,7 +154,7 @@ public static class OnnxFill
                     : [(long)Proto.VarintValue(item.Raw)])
                 .ToArray();
 
-            float[]? data = Resolve(pth, name, dims, out bool wasFolded, out bool wasTransposed);
+            float[]? data = Resolve(pth, name, dims, speakerIndex, out bool wasFolded, out bool wasTransposed);
             if (data == null)
             {
                 missing.Add(name);
@@ -206,7 +206,7 @@ public static class OnnxFill
     }
 
     /// <summary>按名字、折叠、转置、说话人裁剪的顺序找对应权重。</summary>
-    private static float[]? Resolve(Dictionary<string, TorchTensor> pth, string name, long[] dims,
+    private static float[]? Resolve(Dictionary<string, TorchTensor> pth, string name, long[] dims, int speakerIndex,
         out bool folded, out bool transposed)
     {
         folded = false;
@@ -244,9 +244,16 @@ public static class OnnxFill
                 }
             }
         }
-        // emb_g 被裁成 1 个说话人：取第 0 行。
+        // emb_g 被裁成 1 个说话人：把用户选的那一行写进去，ds 仍然传 0。
         if (key.EndsWith("emb_g.weight", StringComparison.Ordinal) && pth.TryGetValue(key, out TorchTensor? table))
         {
+            int columns = table.Shape.Length >= 2 ? (int)table.Shape[1] : (int)product;
+            int row = Math.Clamp(speakerIndex, 0, Math.Max((int)(table.Data.Length / Math.Max(columns, 1)) - 1, 0));
+            long offset = (long)row * columns;
+            if (offset + product <= table.Data.Length)
+            {
+                return table.Data.Skip((int)offset).Take((int)product).ToArray();
+            }
             return table.Data.Take((int)product).ToArray();
         }
         return null;

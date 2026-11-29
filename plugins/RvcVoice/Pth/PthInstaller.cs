@@ -47,6 +47,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
         private string avatarPath = string.Empty;
         private string indexPath = string.Empty;
         private string guideId = None;
+        private int speakerIndex;
         private bool accepted;
         private readonly List<(string Id, string Directory, string Label)> guides = new();
 
@@ -165,7 +166,8 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             string publishDirectory = context.Workspace.CreateDirectory(relative);
 
             progress.Report(new InstallProgress(InstallPhase.Preparing, "解析 .pth 并填充骨架"));
-            byte[] onnx = await Task.Run(() => PthVoiceConverter.Convert(model!, out _, out _), cancellationToken)
+            byte[] onnx = await Task.Run(
+                    () => PthVoiceConverter.Convert(model!, out _, out _, speakerIndex), cancellationToken)
                 .ConfigureAwait(false);
 
             progress.Report(new InstallProgress(InstallPhase.Publishing, "写入模型"));
@@ -223,6 +225,7 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             {
                 Id = singerDirectoryName!,
                 Name = name,
+                Speaker = speakerIndex,
                 Author = author,
                 Version = version,
                 Web = web,
@@ -284,6 +287,12 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                 avatarValue is PluginValue.Path avatar && !avatar.IsDirectory)
             {
                 avatarPath = avatar.Value;
+            }
+            if (submission.Values.TryGetValue("speaker", out PluginValue? speakerValue) &&
+                speakerValue is PluginValue.Selection speaker &&
+                int.TryParse(speaker.Value, out int parsedSpeaker))
+            {
+                speakerIndex = parsedSpeaker;
             }
             if (submission.Values.TryGetValue("index", out PluginValue? indexValue) &&
                 indexValue is PluginValue.Path indexFile && !indexFile.IsDirectory)
@@ -361,6 +370,24 @@ internal sealed class PthInstaller : ISingerPackageInstaller
                     DefaultValue: new PluginValue.Selection(guideId),
                     Options: ImmutableArray.CreateRange(options)));
             }
+            if (model is { Speakers: > 1 })
+            {
+                var speakerOptions = new List<PluginFieldOption>();
+                for (int i = 0; i < model.Speakers; i++)
+                {
+                    speakerOptions.Add(new PluginFieldOption(i.ToString(CultureInfo.InvariantCulture), $"说话人 {i}"));
+                }
+                modelFields.Add(new PluginFieldDescriptor(
+                    Id: "speaker",
+                    Label: "说话人",
+                    Kind: PluginFieldKind.Selection,
+                    IsRequired: true,
+                    DefaultValue: new PluginValue.Selection(
+                        Math.Clamp(speakerIndex, 0, model.Speakers - 1).ToString(CultureInfo.InvariantCulture)),
+                    Description: $"这个模型有 {model.Speakers} 个说话人，默认 0 号",
+                    Options: ImmutableArray.CreateRange(speakerOptions)));
+            }
+
             modelFields.Add(new PluginFieldDescriptor(
                 Id: "accept",
                 Label: "我已确认该模型允许被使用",
@@ -404,12 +431,6 @@ internal sealed class PthInstaller : ISingerPackageInstaller
             if (model != null && !model.HasF0)
             {
                 diagnostics.Add(new("amucn.rvcvoice.pth.no-f0", "只支持带 f0 的 v2 模型。"));
-            }
-            if (model != null && model.Speakers > 1)
-            {
-                diagnostics.Add(new("amucn.rvcvoice.pth.multi-speaker",
-                    $"该模型有 {model.Speakers} 个说话人，当前只用 0 号。",
-                    PluginDiagnosticSeverity.Information));
             }
             if (featurePath == null && !PthVoiceConverter.HasBundledFeature)
             {
