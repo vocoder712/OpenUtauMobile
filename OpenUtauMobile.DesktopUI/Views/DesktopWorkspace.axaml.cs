@@ -371,7 +371,7 @@ namespace OpenUtauMobile.DesktopUI.Views
             menu.Opening += (_, e) =>
             {
                 _input.CancelEditorInput();
-                // 移动端选区浮动工具栏的操作在桌面并入右键菜单，危险操作分隔后置于末尾。
+                // 移动端工具栏操作在桌面并入右键菜单，选区删除分隔后置于末尾。
                 IReadOnlyList<FloatingToolbarAction> selection = piano ? _editor.PianoRollViewModel.NoteToolbarActions : _editor.PartToolbarActions;
                 IReadOnlyList<ContextActionItem> actions = piano ? _editor.PianoRollViewModel.PianoRollContextActions : _editor.TrackContextActions;
                 List<Control> items = [];
@@ -392,21 +392,26 @@ namespace OpenUtauMobile.DesktopUI.Views
                         }).ToArray(),
                     });
                 }
-                items.AddRange(selection.Where(action => !action.IsDanger && !(piano && action.Text == shapeAction)).Select(SelectionMenuItem));
-                items.AddRange(actions.Where(action => action.Id != "batch-edits" && selection.All(item => item.Text != action.Tip))
-                    .Select(action => new MenuItem
+                items.AddRange(selection.Where(action => !action.IsDanger).Select(SelectionMenuItem));
+                List<MenuItem> danger = [.. selection.Where(action => action.IsDanger).Select(SelectionMenuItem)];
+                foreach (ContextActionItem action in actions.Where(action =>
+                             action.Id is not ("batch-edits" or "anchor-shape") && selection.All(item => item.Text != action.Tip)))
+                {
+                    MenuItem item = new()
                     {
                         Header = action.Tip,
                         Command = action.Command,
                         Icon = piano && action.Label == null
                             ? new PackIconPhosphorIcons { Kind = action.Icon, Width = 16, Height = 16 }
                             : null,
-                    }));
+                    };
+                    if (action.Id == "delete-anchors") danger.Add(item);
+                    else items.Add(item);
+                }
                 if (actions.Any(action => action.Id == "batch-edits"))
                     items.Add(DesktopBatchEditMenu.Create(() => _editor.PianoRollViewModel, () => !_editor.IsLoadingProject));
-                List<FloatingToolbarAction> danger = selection.Where(action => action.IsDanger).ToList();
                 if (danger.Count > 0 && items.Count > 0) items.Add(new Separator());
-                items.AddRange(danger.Select(SelectionMenuItem));
+                items.AddRange(danger);
                 menu.ItemsSource = items;
                 if (items.Count == 0) e.Cancel = true;
             };

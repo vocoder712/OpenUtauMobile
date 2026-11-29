@@ -75,7 +75,7 @@ public sealed class NoteSelectionToolbarBinding : IDisposable
         e.Handled = true;
     }
 
-    /// <summary>将当前选区的画布锚点转换到编辑页覆盖层，覆盖音符笔、多选和锚点模式。</summary>
+    /// <summary>将音符选区或新建占位框的画布锚点转换到编辑页覆盖层。</summary>
     private void UpdateNoteToolbarAnchor()
     {
         if (!_isPianoVisible() || _editor.IsLoadingProject ||

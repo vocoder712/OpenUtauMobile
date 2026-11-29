@@ -15,7 +15,7 @@ namespace OpenUtauMobile.ViewModels;
 
 public partial class PianoRollViewModel
 {
-    /// <summary>音符、锚点选区及新建占位框共用的浮动操作；属性及批量编辑歌词始终收纳。</summary>
+    /// <summary>音符选区及新建占位框共用的浮动操作；属性及批量编辑歌词始终收纳。</summary>
     [Reactive]
     public IReadOnlyList<FloatingToolbarAction> NoteToolbarActions { get; private set; } = [];
 
@@ -59,11 +59,6 @@ public partial class PianoRollViewModel
                     HoldCommand = ReactiveCommand.Create(ClearNotesClipboard)
                 }]
                 : [];
-            return;
-        }
-        if (EditMode == PianoRollEditMode.Anchor)
-        {
-            RebuildAnchorToolbarActions();
             return;
         }
         if (EditMode is not (PianoRollEditMode.Note or PianoRollEditMode.MultiSelect) || SelectedNotes.Count == 0)
@@ -131,54 +126,11 @@ public partial class PianoRollViewModel
         NoteToolbarActions = actions;
     }
 
-    /// <summary>锚点选区承载形状切换与删除，仅单独选择首锚点时提供吸附。</summary>
-    private void RebuildAnchorToolbarActions()
-    {
-        if (SelectedAnchors.Count == 0)
-        {
-            NoteToolbarActions = [];
-            return;
-        }
-        List<FloatingToolbarAction> actions =
-        [
-            new FloatingToolbarAction
-            {
-                Text = L.S("PianoRoll.Action.ControlPointShape"),
-                Icon = PackIconPhosphorIconsKind.BezierCurve,
-                Command = ReactiveCommand.Create(CyclePitchPointShape)
-            },
-            new FloatingToolbarAction
-            {
-                Text = L.S("Common.Delete"),
-                Icon = PackIconPhosphorIconsKind.Trash,
-                Command = ReactiveCommand.Create(DeleteSelectedAnchors),
-                IsDanger = true
-            }
-        ];
-        if (GetSingleSelectedFirstAnchorNote() is { } note)
-        {
-            actions.Add(new FloatingToolbarAction
-            {
-                Text = L.S("PianoRoll.Action.ToggleFirstAnchorSnap"),
-                Icon = note.pitch.snapFirst ? PackIconPhosphorIconsKind.MagnetFill : PackIconPhosphorIconsKind.Magnet,
-                Command = ReactiveCommand.Create(ToggleFirstAnchorSnap)
-            });
-        }
-        NoteToolbarActions = actions;
-    }
-
-    /// <summary>将当前选区的工具栏锚点映射为音符画布坐标，锚点模式使用最后选中的控制点。</summary>
+    /// <summary>将最后选中的音符或新建占位框映射为工具栏的画布锚点。</summary>
     public Rect? GetSelectionToolbarAnchorRect()
     {
         if (EditingVoicePart == null || NoteToolbarActions.Count == 0) return null;
         if (IsNoteCreationPreviewVisible) return NoteCreationPreviewRect;
-        if (EditMode == PianoRollEditMode.Anchor)
-        {
-            PitchPoint? anchor = SelectedAnchors.LastOrDefault();
-            if (anchor == null) return null;
-            UNote? owner = SelectedNotes.FirstOrDefault(candidate => candidate.pitch.data.Contains(anchor)) ?? FindNoteForPitchPoint(anchor);
-            return owner == null ? null : new Rect(GetPitchPointCanvasPoint(owner, anchor), default(Size));
-        }
         if (EditMode is not (PianoRollEditMode.Note or PianoRollEditMode.MultiSelect) || NoteToolbarAnchorNote is not { } note) return null;
         return new Rect(TickPitchToPoint(EditingVoicePart.position + note.position, note.AdjustedTone), TickToneToSize(note.duration, 1));
     }

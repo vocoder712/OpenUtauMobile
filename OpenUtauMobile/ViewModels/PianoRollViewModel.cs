@@ -2429,6 +2429,34 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 break;
 
             case PianoRollEditMode.Anchor:
+                if (EditingVoicePart != null && SelectedAnchors.Count > 0)
+                {
+                    items.Add(new ContextActionItem
+                    {
+                        Id = "anchor-shape",
+                        Icon = PackIconPhosphorIconsKind.BezierCurve,
+                        Tip = L.S("PianoRoll.Action.ControlPointShape"),
+                        Command = ReactiveCommand.Create(CyclePitchPointShape)
+                    });
+                    items.Add(new ContextActionItem
+                    {
+                        Id = "delete-anchors",
+                        Icon = PackIconPhosphorIconsKind.Trash,
+                        Tip = L.S("Common.Delete"),
+                        IsDanger = true,
+                        Command = ReactiveCommand.Create(DeleteSelectedAnchors)
+                    });
+                    if (GetSingleSelectedFirstAnchorNote() is { } note)
+                    {
+                        items.Add(new ContextActionItem
+                        {
+                            Icon = note.pitch.snapFirst ? PackIconPhosphorIconsKind.MagnetFill : PackIconPhosphorIconsKind.Magnet,
+                            Tip = L.S("PianoRoll.Action.ToggleFirstAnchorSnap"),
+                            Command = ReactiveCommand.Create(ToggleFirstAnchorSnap)
+                        });
+                    }
+                }
+
                 if (!IsDesktopTuning) break;
                 goto case PianoRollEditMode.Vibrato;
 
