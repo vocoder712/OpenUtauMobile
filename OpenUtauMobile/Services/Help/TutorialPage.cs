@@ -38,7 +38,7 @@ kbd { background: #22262d; border: 1px solid #2f343d; border-radius: 4px; paddin
 <div class="nav">
   <a href="#start">快速开始</a>
   <a href="#singer">歌手与声库</a>
-  <a href="#rvc">RVC 声子</a>
+  <a href="#rvc">RVC</a>
   <a href="#render">渲染与性能</a>
   <a href="#export">导出</a>
   <a href="#faq">常见问题</a>
@@ -48,10 +48,10 @@ kbd { background: #22262d; border: 1px solid #2f343d; border-radius: 4px; paddin
 <ol>
   <li>首页新建或打开工程（<span class="code">.ustx</span>）。</li>
   <li>在「歌手管理 → +」里装一个声库，装完它会出现在歌手列表。</li>
-  <li>新建轨道并在轨道头选择歌手，写音符和歌词。</li>
+  <li>新建轨道并在轨道头选择歌手，然后创建分片（双击轨道处的空白）写音符和歌词。</li>
   <li>点播放试听；调音曲线在钢琴卷帘里直接拖。</li>
 </ol>
-<p class="tip">长按轨道头可以进更多轨道设置；顶栏的图层图标能切换显示内容。</p>
+<p class="tip">点按轨道可以进更多轨道设置；顶栏的图层图标能切换显示内容。</p>
 
 <h2 id="singer">歌手与声库</h2>
 <div class="card">
@@ -60,12 +60,12 @@ kbd { background: #22262d; border: 1px solid #2f343d; border-radius: 4px; paddin
   <h3>DiffSinger / ENUNU</h3>
   <p>「+ → DiffSinger」选模型包；这类声库必须用 ONNX 模型，不支持原始训练权重。</p>
   <h3>音素器</h3>
-  <p>决定「歌词怎么变成音素」。选和声库录音方式一致的那个：日文 CVVC 声库用 <b>Japanese CVVC</b>，
-     中文声库用 <b>Chinese CVVC / CVV</b>，英文用 <b>Arpasing</b> 或 <b>VCCV</b>。
+  <p>决定「歌词怎么变成音素」。选和声库录音方式一致的那个：日文 CVVC 声库建议用 <b>“JA VCV&CVVC”</b>，
+     中文声库建议用 <b>ZH CVVC</b>
      选错的典型表现是音符变红、显示 <span class="code">error</span> 或没有声音。</p>
 </div>
 
-<h2 id="rvc">RVC 声子</h2>
+<h2 id="rvc">RVC</h2>
 <div class="card">
   <h3>两种安装方式</h3>
   <ol>
@@ -77,7 +77,7 @@ kbd { background: #22262d; border: 1px solid #2f343d; border-radius: 4px; paddin
   <p>RVC 只换音色，<b>歌词是引导声库唱出来的</b>。引导声库决定咬字与语言：</p>
   <p>设置 → <b>RVC相关</b> → 引导声库设置及其语言，分别指定中文 / 日文 / 英文的引导声库，
      对所有 RVC 歌手生效。查表时会按「清单同语言 → 中/日/英设置 → 包内自带」的顺序依次尝试。</p>
-  <p class="warn">没有引导声库时只能发元音；跨语言音素器暂不支持。</p>
+  <p class="warn">没有引导声库时只能发元音；跨语言音素器（AA to BB）暂不支持。</p>
   <h3>检索索引</h3>
   <p>训练时配布的 <span class="code">.index</span>（FAISS IVF-Flat）或现成 <span class="code">.npy</span> 都能装，
      手机上会转成 float16 存进声库，检索后音色更贴近。</p>
@@ -85,7 +85,7 @@ kbd { background: #22262d; border: 1px solid #2f343d; border-radius: 4px; paddin
 
 <h2 id="render">渲染与性能</h2>
 <ul>
-  <li>默认渲染器 <b>WORLDline-R2</b> 需要声码器依赖包，可在「依赖管理」里安装；HifiSampler 也依赖它。</li>
+  <li>默认渲染器 <b>WORLDline-R2</b> 这个需要声码器依赖包，可在「依赖管理」里安装。可以去GitHub上找openvpi下载（oudep格式）；HifiSampler 也依赖它。</li>
   <li>RVC 歌手每句要渲染两次（引导声库 + 转换），1 秒音频大约 2～3 秒计算，长句会明显变慢。</li>
   <li>结果按乐句缓存，只有改动过的乐句会重算；换模型或换引导声库后需要重新渲染。</li>
   <li>设置里可调 ONNX 运行后端与渲染线程数；发热或卡顿时优先减少线程。</li>
@@ -98,7 +98,7 @@ kbd { background: #22262d; border: 1px solid #2f343d; border-radius: 4px; paddin
 <div class="card">
   <h3>音符显示 error / 变红</h3>
   <p>音素器找不到别名。确认：音素器语言与声库一致；声库的 <span class="code">oto.ini</span> 里有对应别名；
-     装了 RVC 声子时，引导声库设置里选过同语言的声库。</p>
+     装了 RVC 声库时，引导声库设置里选过同语言的声库。</p>
   <h3>RVC 装好了，但还是引导声库的声音</h3>
   <p>说明转换没跑起来、退回了原音。打开「歌手详情」看错误提示；常见原因是缺内容编码器（旧声库），
      新版会在缺失时自动用 App 内置的那份。</p>
