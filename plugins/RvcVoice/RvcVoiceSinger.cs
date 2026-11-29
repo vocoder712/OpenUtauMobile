@@ -15,42 +15,106 @@ namespace RvcVoice
         readonly RvcVoiceManifest manifest;
         readonly string directory;
         readonly List<string> errors = new();
-        readonly Lazy<ClassicSinger?> guide;
+        readonly Lazy<IReadOnlyList<ClassicSinger>> guides;
 
         RvcVoiceSinger(string directory, RvcVoiceManifest manifest)
         {
             this.directory = directory;
             this.manifest = manifest;
-            guide = new Lazy<ClassicSinger?>(() => LoadGuide(directory, manifest), isThreadSafe: true);
+            guides = new Lazy<IReadOnlyList<ClassicSinger>>(() => LoadGuides(directory, manifest), isThreadSafe: true);
             found = true;
             loaded = true;
         }
 
-        /// <summary>引导声库：包内自带的 UTAU 声库，决定「唱什么词」。没有时退化为正弦源。</summary>
-        internal ClassicSinger? Guide => guide.Value;
+        /// <summary>按优先级排列的引导声库；第一个是主引导。</summary>
+        internal IReadOnlyList<ClassicSinger> Guides => guides.Value;
+
+        /// <summary>主引导声库。</summary>
+        internal ClassicSinger? Guide => Guides.Count > 0 ? Guides[0] : null;
 
         /// <summary>是否存在可用引导声库。</summary>
-        internal bool HasGuide => Guide != null;
+        internal bool HasGuide => Guides.Count > 0;
 
         /// <summary>
-        /// 加载包内引导声库；清单的 guide 指向子目录，留空表示声库根目录本身。
-        /// 失败不算致命错误：渲染器会退回正弦源。
+        /// 收集所有可用引导声库：宿主设置里按三种语言选定的、清单里声明的、以及包内自带的。
+        /// 顺序决定优先级，渲染与查表时会依次尝试，避免单一语言设置选错导致音素全红。
         /// </summary>
-        static ClassicSinger? LoadGuide(string directory, RvcVoiceManifest manifest)
+        static IReadOnlyList<ClassicSinger> LoadGuides(string directory, RvcVoiceManifest manifest)
         {
             string root = Path.GetFullPath(directory);
-            // 优先用宿主设置里按语言配置的全局引导声库，其次才是清单里的。
-            string configured = PreferenceGuide(manifest) ?? PickGuide(root, manifest) ?? string.Empty;
-            string candidate = string.IsNullOrWhiteSpace(configured)
-                ? root
-                : Path.GetFullPath(Path.IsPathRooted(configured) ? configured : Path.Combine(root, configured));
-            // 相对路径必须在声库目录内；绝对路径表示引用另一个已安装歌手。
-            bool insideRoot = candidate == root ||
-                candidate.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal);
-            if (!insideRoot && !Path.IsPathRooted(configured))
+            List<string> candidates = new();
+            string language = LanguageOfManifest(manifest);
+
+            // 先用与清单音素器同语言的设置，再补另外两种语言。
+            foreach (string item in new[]
             {
-                return null;
+                PreferenceFor(language),
+                Preferences.Default.RvcGuideChinese,
+                Preferences.Default.RvcGuideJapanese,
+                Preferences.Default.RvcGuideEnglish,
+            })
+            {
+                AddCandidate(candidates, item);
             }
+
+            foreach (string item in manifest.Guides ?? new List<string>())
+            {
+                AddCandidate(candidates, string.IsNullOrWhiteSpace(item)
+                    ? null
+                    : Path.IsPathRooted(item) ? item : Path.Combine(root, item));
+            }
+            if (!string.IsNullOrWhiteSpace(manifest.Guide))
+            {
+                AddCandidate(candidates, Path.IsPathRooted(manifest.Guide)
+                    ? manifest.Guide : Path.Combine(root, manifest.Guide));
+            }
+            AddCandidate(candidates, root);
+
+            List<ClassicSinger> result = new();
+            foreach (string candidate in candidates)
+            {
+                ClassicSinger? singer = TryLoad(candidate);
+                if (singer != null)
+                {
+                    result.Add(singer);
+                }
+            }
+            return result;
+        }
+
+        static void AddCandidate(List<string> candidates, string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return;
+            }
+            string full = Path.GetFullPath(path);
+            if (!candidates.Contains(full, StringComparer.Ordinal))
+            {
+                candidates.Add(full);
+            }
+        }
+
+        static string? PreferenceFor(string language) => language switch
+        {
+            "zh" => Preferences.Default.RvcGuideChinese,
+            "ja" => Preferences.Default.RvcGuideJapanese,
+            "en" => Preferences.Default.RvcGuideEnglish,
+            _ => null,
+        };
+
+        /// <summary>按清单音素器名判断语言；判断不出时返回空。</summary>
+        static string LanguageOfManifest(RvcVoiceManifest manifest)
+        {
+            string name = (manifest.Phonemizer ?? string.Empty).ToUpperInvariant();
+            if (name.Contains("ZH") || name.Contains("CHINESE")) return "zh";
+            if (name.Contains("JA") || name.Contains("JAPANESE")) return "ja";
+            if (name.Contains("EN") || name.Contains("ENGLISH")) return "en";
+            return string.Empty;
+        }
+
+        static ClassicSinger? TryLoad(string candidate)
+        {
             string characterTxt = Path.Combine(candidate, VoicebankLoader.kCharTxt);
             string otoIni = Path.Combine(candidate, VoicebankLoader.kOtoIni);
             if (!File.Exists(characterTxt) || !File.Exists(otoIni))
@@ -69,43 +133,6 @@ namespace RvcVoice
             {
                 return null;
             }
-        }
-
-        /// <summary>宿主设置里按语言指定的全局引导声库；不适用时返回 null。</summary>
-        static string? PreferenceGuide(RvcVoiceManifest manifest)
-        {
-            string text = (manifest.Phonemizer ?? string.Empty).ToUpperInvariant();
-            string path = text.Contains("CHINESE") || text.StartsWith("ZH") ? Preferences.Default.RvcGuideChinese
-                : text.Contains("JAPANESE") || text.StartsWith("JA") ? Preferences.Default.RvcGuideJapanese
-                : text.Contains("ENGLISH") || text.StartsWith("EN") ? Preferences.Default.RvcGuideEnglish
-                : string.Empty;
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                return null;
-            }
-            return File.Exists(Path.Combine(path, VoicebankLoader.kCharTxt)) &&
-                File.Exists(Path.Combine(path, VoicebankLoader.kOtoIni))
-                ? path
-                : null;
-        }
-
-        /// <summary>按清单顺序挑第一个含 character.txt 与 oto.ini 的引导声库。</summary>
-        static string? PickGuide(string root, RvcVoiceManifest manifest)
-        {
-            foreach (string item in manifest.Guides ?? new List<string>())
-            {
-                if (string.IsNullOrWhiteSpace(item))
-                {
-                    continue;
-                }
-                string path = Path.IsPathRooted(item) ? item : Path.Combine(root, item);
-                if (File.Exists(Path.Combine(path, VoicebankLoader.kCharTxt)) &&
-                    File.Exists(Path.Combine(path, VoicebankLoader.kOtoIni)))
-                {
-                    return path;
-                }
-            }
-            return string.IsNullOrWhiteSpace(manifest.Guide) ? null : manifest.Guide;
         }
 
         /// <summary>歌手 Id 记录在 ustx 中，必须稳定；优先用清单 id，缺失时退回目录名。</summary>
@@ -141,14 +168,37 @@ namespace RvcVoice
             }
         }
 
-        /// <summary>音素表与子库跟随引导声库，供音素器和调声界面使用。</summary>
-        public override IList<UOto> Otos => Guide?.Otos ?? base.Otos;
+        /// <summary>音素表取所有引导声库的并集，供音素器与自动补全使用。</summary>
+        public override IList<UOto> Otos
+        {
+            get
+            {
+                if (Guides.Count == 0)
+                {
+                    return base.Otos;
+                }
+                if (Guides.Count == 1)
+                {
+                    return Guides[0].Otos;
+                }
+                Dictionary<string, UOto> merged = new(StringComparer.Ordinal);
+                foreach (ClassicSinger singer in Guides)
+                {
+                    foreach (UOto oto in singer.Otos)
+                    {
+                        merged.TryAdd(oto.Alias, oto);
+                    }
+                }
+                return merged.Values.ToList();
+            }
+        }
 
         /// <summary>
         /// 子库跟随引导声库；没有引导声库时返回空表。
         /// 注意 USinger.Subbanks 默认是 null，宿主 UTrack.Validate 会直接 Select，必须给空集合。
         /// </summary>
-        public override IList<USubbank> Subbanks => Guide?.Subbanks ?? Array.Empty<USubbank>();
+        public override IList<USubbank> Subbanks =>
+            Guides.FirstOrDefault(singer => singer.Subbanks is { Count: > 0 })?.Subbanks ?? Array.Empty<USubbank>();
 
         /// <summary>多语言名称为空表，避免宿主排序时取到 null。</summary>
         public override Dictionary<string, string> LocalizedNames => new();
@@ -183,26 +233,48 @@ namespace RvcVoice
         /// 带音高映射的查表必须转给引导声库：中文 CVVC 这类声库靠 prefix.map
         /// 按音高范围加后缀（如 laiF），走默认实现会退化成纯别名而查不到。
         /// </summary>
-        public override bool TryGetMappedOto(string phoneme, int tone, out UOto oto) =>
-            Guide is { } guide ? guide.TryGetMappedOto(phoneme, tone, out oto) : base.TryGetMappedOto(phoneme, tone, out oto);
+        public override bool TryGetMappedOto(string phoneme, int tone, out UOto oto)
+        {
+            foreach (ClassicSinger guide in Guides)
+            {
+                if (guide.TryGetMappedOto(phoneme, tone, out oto))
+                {
+                    return true;
+                }
+            }
+            return base.TryGetMappedOto(phoneme, tone, out oto);
+        }
 
         /// <inheritdoc/>
-        public override bool TryGetMappedOto(string phoneme, int tone, string color, out UOto oto) =>
-            Guide is { } guide ? guide.TryGetMappedOto(phoneme, tone, color, out oto) : base.TryGetMappedOto(phoneme, tone, color, out oto);
+        public override bool TryGetMappedOto(string phoneme, int tone, string color, out UOto oto)
+        {
+            foreach (ClassicSinger guide in Guides)
+            {
+                if (guide.TryGetMappedOto(phoneme, tone, color, out oto))
+                {
+                    return true;
+                }
+            }
+            return base.TryGetMappedOto(phoneme, tone, color, out oto);
+        }
 
         /// <summary>歌词自动补全用引导声库的别名表。</summary>
         public override Dictionary<string, UOto> GetSuggestions(string text, bool isAlias) =>
             Guide?.GetSuggestions(text, isAlias) ?? base.GetSuggestions(text, isAlias);
 
         /// <summary>提前加载引导声库，避免首帧渲染时才解析 oto。</summary>
-        public override void EnsureLoaded() => _ = Guide;
+        public override void EnsureLoaded() => _ = Guides;
 
         /// <summary>释放引导声库持有的文件监视器；宿主卸载歌手时会调用。</summary>
         public void Dispose()
         {
-            if (guide.IsValueCreated)
+            if (!guides.IsValueCreated)
             {
-                guide.Value?.Dispose();
+                return;
+            }
+            foreach (ClassicSinger singer in guides.Value)
+            {
+                singer.Dispose();
             }
         }
 
@@ -252,9 +324,12 @@ namespace RvcVoice
         /// </summary>
         public override bool TryGetOto(string phoneme, out UOto oto)
         {
-            if (Guide is { } singer)
+            foreach (ClassicSinger singer in Guides)
             {
-                return singer.TryGetOto(phoneme, out oto);
+                if (singer.TryGetOto(phoneme, out oto))
+                {
+                    return true;
+                }
             }
             oto = UOto.OfDummy(phoneme);
             return true;

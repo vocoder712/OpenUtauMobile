@@ -1398,7 +1398,7 @@
                                         <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
                                             <TextBlock Classes="SettingItemTitle" Text="引导声库设置及其语言" />
                                             <TextBlock Classes="PlaceholderText" FontSize="12"
-                                                       Text="暂不支持跨语言音素器。适用于所有RVC歌手" />
+                                                       Text="暂不支持跨语言音素器。适用于所有RVC歌手（似乎只支持有character.yaml的utau声库？）" />
                                         </StackPanel>
 
                                         <TextBlock Classes="SettingItemTitle" FontSize="13" Text="中文" />
