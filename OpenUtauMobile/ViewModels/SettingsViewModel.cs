@@ -797,41 +797,26 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
             ?? target[0];
     }
 
-    /// <summary>取音素器的展示标签；失败时返回空。</summary>
-    private static string? TagOf(Type type)
+    /// <summary>按音素器类型名判断语言；跨语言音素器（xx to xx）返回空。</summary>
+    private static string? LanguageOf(USinger singer)
     {
-        try
-        {
-            return OpenUtau.Api.PhonemizerFactory.Get(type)?.Create().Tag;
-        }
-        catch (Exception)
+        string name = singer.DefaultPhonemizer ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        // 先排除跨语言：ENtoJA / KOtoJA 这类不参与归类。
+        if (name.Contains("toJA", StringComparison.Ordinal) || name.Contains("toEN", StringComparison.Ordinal) ||
+            name.Contains("toZH", StringComparison.Ordinal) || name.Contains("toKO", StringComparison.Ordinal))
         {
             return null;
         }
-    }
-
-    /// <summary>用音素器标签判断语言；"xx to xx" 这类跨语言音素器返回空。</summary>
-    private static string? LanguageOf(USinger singer)
-    {
-        string name = singer.DefaultPhonemizer;
-        if (string.IsNullOrWhiteSpace(name)) return null;
-        Type? type = Type.GetType(name);
-        if (type == null)
-        {
-            foreach (System.Reflection.Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                type = assembly.GetType(name);
-                if (type != null) break;
-            }
-        }
-        string tag = type != null
-            ? TagOf(type) ?? type.Name
-            : name;
-        string upper = tag.Trim().ToUpperInvariant();
-        if (upper.Contains(" TO ")) return null;
-        if (upper.StartsWith("DIFFS ZH") || upper.StartsWith("ZH")) return "zh";
-        if (upper.StartsWith("DIFFS JA") || upper.StartsWith("JA")) return "ja";
-        if (upper.StartsWith("DIFFS EN") || upper.StartsWith("EN")) return "en";
+        if (name.Contains("Chinese", StringComparison.Ordinal) ||
+            name.Contains("Pinyin", StringComparison.Ordinal)) return "zh";
+        if (name.Contains("Japanese", StringComparison.Ordinal) ||
+            name.Contains("Presamp", StringComparison.Ordinal)) return "ja";
+        if (name.Contains("English", StringComparison.Ordinal) ||
+            name.Contains("Arpasing", StringComparison.Ordinal) ||
+            name.Contains("XSampa", StringComparison.Ordinal) ||
+            name.Contains("CpV", StringComparison.Ordinal) ||
+            name.Contains("VCCV", StringComparison.Ordinal)) return "en";
         return null;
     }
 
