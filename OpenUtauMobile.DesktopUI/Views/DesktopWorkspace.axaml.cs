@@ -394,7 +394,14 @@ namespace OpenUtauMobile.DesktopUI.Views
                 }
                 items.AddRange(selection.Where(action => !action.IsDanger && !(piano && action.Text == shapeAction)).Select(SelectionMenuItem));
                 items.AddRange(actions.Where(action => action.Id != "batch-edits" && selection.All(item => item.Text != action.Tip))
-                    .Select(action => new MenuItem { Header = action.Tip, Command = action.Command }));
+                    .Select(action => new MenuItem
+                    {
+                        Header = action.Tip,
+                        Command = action.Command,
+                        Icon = piano && action.Label == null
+                            ? new PackIconPhosphorIcons { Kind = action.Icon, Width = 16, Height = 16 }
+                            : null,
+                    }));
                 if (actions.Any(action => action.Id == "batch-edits"))
                     items.Add(DesktopBatchEditMenu.Create(() => _editor.PianoRollViewModel, () => !_editor.IsLoadingProject));
                 List<FloatingToolbarAction> danger = selection.Where(action => action.IsDanger).ToList();
