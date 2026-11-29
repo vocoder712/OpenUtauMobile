@@ -92,7 +92,7 @@ namespace RvcVoice
         }
 
         /// <summary>把 44.1k 源音频转换成目标音色，输出长度与输入一致。</summary>
-        internal float[] Convert(float[] source, RenderPhrase phrase, Progress progress, CancellationTokenSource cancellation)
+        internal float[] Convert(float[] source, RenderPhrase phrase, Progress progress, CancellationToken cancellation)
         {
             lock (runLock)
             {
@@ -101,7 +101,7 @@ namespace RvcVoice
 
                 progress.Complete(0, "RVC: ContentVec");
                 float[] features = ExtractFeatures(resampled, out int frames, out int dimension);
-                cancellation.Token.ThrowIfCancellationRequested();
+                cancellation.ThrowIfCancellationRequested();
 
                 float[] blend = BlendWithPrimaryIndex(features, frames, dimension);
                 // ContentVec 是 50fps，generator 要 100fps：每帧重复 featureRepeat 次。
@@ -109,7 +109,7 @@ namespace RvcVoice
                 blend = RepeatFrames(blend, frames, frameCount, dimension);
                 float[] f0 = BuildF0(phrase, frameCount, targetLength);
                 long[] coarse = BuildCoarsePitch(f0);
-                cancellation.Token.ThrowIfCancellationRequested();
+                cancellation.ThrowIfCancellationRequested();
 
                 progress.Complete(0, "RVC: Generator");
                 float[] generated = RunGeneratorChunked(blend, frameCount, dimension, f0, coarse);

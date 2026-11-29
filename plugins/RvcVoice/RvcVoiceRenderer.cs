@@ -48,7 +48,10 @@ namespace RvcVoice
                 return result;
             }
 
-            cancellation.Token.ThrowIfCancellationRequested();
+            // 宿主可能在预渲染中途取消并释放 CTS，直接取 .Token 会抛 ObjectDisposedException；
+            // 提前取一次令牌，之后只用令牌判断取消。
+            CancellationToken token = TokenOf(cancellation);
+            token.ThrowIfCancellationRequested();
 
             var pipeline = RvcVoicePipeline.TryGet(singer, out string? error);
             if (pipeline == null)
@@ -62,7 +65,7 @@ namespace RvcVoice
             try
             {
                 progress.Complete(0, $"Track {trackNo + 1}: RVC 转换");
-                result.samples = pipeline.Convert(result.samples, phrase, progress, cancellation);
+                result.samples = pipeline.Convert(result.samples, phrase, progress, token);
             }
             catch (OperationCanceledException)
             {
@@ -97,6 +100,19 @@ namespace RvcVoice
             singer is RvcVoiceSinger { HasGuide: true } ? Worldline() : SineRenderer.Instance;
 
         static IRenderer Worldline() => Renderers.GetOrCreate(Renderers.WORLDLINE_R2);
+
+        /// <summary>安全获取取消令牌；CTS 已释放时退化为不取消。</summary>
+        static CancellationToken TokenOf(CancellationTokenSource source)
+        {
+            try
+            {
+                return source.Token;
+            }
+            catch (ObjectDisposedException)
+            {
+                return CancellationToken.None;
+            }
+        }
 
         /// <summary>把失败原因弹成界面警告，渲染线程里不做任何 UI 操作。</summary>
         static void Notify(string message)
