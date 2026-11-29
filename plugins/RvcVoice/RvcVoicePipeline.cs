@@ -95,6 +95,19 @@ namespace RvcVoice
             try
             {
                 FloatMatrix? matrix = singer.IndexPath != null ? NpyReader.Load(singer.IndexPath) : null;
+                // 手机端逐帧暴力检索很贵：行数过多时等距抽样，保住速度、轻微牺牲检索精度。
+                const int MaxIndexRows = 8000;
+                if (matrix != null && matrix.Rows > MaxIndexRows)
+                {
+                    var sampled = new float[MaxIndexRows * matrix.Columns];
+                    for (int row = 0; row < MaxIndexRows; row++)
+                    {
+                        int source = (int)((long)row * matrix.Rows / MaxIndexRows);
+                        Array.Copy(matrix.Data, (long)source * matrix.Columns, sampled, (long)row * matrix.Columns, matrix.Columns);
+                    }
+                    Log.Information("索引行数 {Rows} 过多，抽样到 {Max} 行", matrix.Rows, MaxIndexRows);
+                    matrix = new FloatMatrix(MaxIndexRows, matrix.Columns, sampled);
+                }
                 var pipeline = new RvcVoicePipeline(singer, matrix);
                 cache[cacheKey] = pipeline;
                 if (cache.Count > MaxCachedPipelines)
@@ -122,14 +135,17 @@ namespace RvcVoice
         {
             lock (runLock)
             {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
                 int targetLength = source.Length;
                 float[] resampled = AudioSampling.Resample(source, SourceSampleRate, FeatureSampleRate);
 
                 progress.Complete(0, "RVC: ContentVec");
                 float[] features = ExtractFeatures(resampled, out int frames, out int dimension);
                 cancellation.ThrowIfCancellationRequested();
+                long vecMs = watch.ElapsedMilliseconds;
 
                 float[] blend = BlendWithPrimaryIndex(features, frames, dimension);
+                long indexMs = watch.ElapsedMilliseconds - vecMs;
                 // ContentVec 是 50fps，generator 要 100fps：每帧重复 featureRepeat 次。
                 int frameCount = frames * featureRepeat;
                 blend = RepeatFrames(blend, frames, frameCount, dimension);
@@ -138,8 +154,12 @@ namespace RvcVoice
                 cancellation.ThrowIfCancellationRequested();
 
                 progress.Complete(0, "RVC: Generator");
-                float[] generated = RunGeneratorChunked(blend, frameCount, dimension, f0, coarse);
+                float[] generated = RunGeneratorChunked(blend, frameCount, dimension, f0, coarse, progress);
+                long genMs = watch.ElapsedMilliseconds - vecMs - indexMs;
                 float[] aligned = AudioSampling.Resample(generated, targetSampleRate, SourceSampleRate);
+                Log.Information("RVC 转换 {Position} 帧={Frames} 索引={Rows} vec={Vec}ms 检索={Index}ms 生成={Gen}ms 合计={Total}ms",
+                    phrase.position, frameCount, index?.Rows ?? 0, vecMs, indexMs, genMs, watch.ElapsedMilliseconds);
+                progress.Complete(0, $"RVC: 完成 {watch.ElapsedMilliseconds}ms（特征{vecMs} 检索{indexMs} 生成{genMs}）");
                 return AudioSampling.FitLength(aligned, targetLength);
             }
         }
@@ -342,7 +362,7 @@ namespace RvcVoice
         /// 定长模型的分块推理：窗口长度固定为 chunkFrames，块间留 overlapFrames 帧重叠，
         /// 用线性权重重叠相加，最后按总帧数裁掉多余样本。chunkFrames=0 时退化为单次推理。
         /// </summary>
-        float[] RunGeneratorChunked(float[] features, int frames, int dimension, float[] f0, long[] coarse)
+        float[] RunGeneratorChunked(float[] features, int frames, int dimension, float[] f0, long[] coarse, Progress? progress = null)
         {
             if (chunkFrames <= 0 || frames <= chunkFrames)
             {
@@ -366,8 +386,12 @@ namespace RvcVoice
             float[] accumulated = new float[totalSamples];
             float[] weights = new float[totalSamples];
 
+            int chunkIndex = 0;
+            int chunkTotal = Math.Max(1, (frames + hop - 1) / hop);
             for (int start = 0; start < frames; start += hop)
             {
+                chunkIndex++;
+                progress?.Complete(chunkIndex * 100 / chunkTotal, $"RVC: Generator {chunkIndex}/{chunkTotal}");
                 bool isFirst = start == 0;
                 int available = frames - start;
                 int takeFrames = Math.Min(chunkFrames, available);
