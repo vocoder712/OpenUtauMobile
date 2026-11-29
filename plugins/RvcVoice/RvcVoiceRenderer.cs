@@ -37,7 +37,13 @@ namespace RvcVoice
             var result = await source.Render(phrase, progress, trackNo, cancellation, isPreRender, renderEvents)
                 .ConfigureAwait(false);
 
-            if (phrase.singer is not RvcVoiceSinger singer || result.samples == null)
+            if (phrase.singer is not RvcVoiceSinger singer)
+            {
+                // 渲染器配到了非 RVC 歌手：直接把原因弹出来，避免静默出原音。
+                Notify("RVC 渲染器没拿到 RVC 歌手：" + (phrase.singer?.GetType().Name ?? "null"));
+                return result;
+            }
+            if (result.samples == null)
             {
                 return result;
             }
@@ -49,6 +55,7 @@ namespace RvcVoice
             {
                 Log.Warning("RVC 声库 {Singer} 暂不可用：{Error}", singer.Name, error);
                 singer.ReportError("RVC 转换不可用：" + error);
+                Notify("RVC 转换不可用：" + error);
                 return result;
             }
 
@@ -66,6 +73,7 @@ namespace RvcVoice
                 // 单个乐句失败不阻断导出，保留源音频并记录原因。
                 Log.Error(exception, "RVC 转换失败 {Singer}", singer.Name);
                 singer.ReportError("RVC 转换失败：" + exception.Message);
+                Notify("RVC 转换失败：" + exception.Message);
             }
 
             return result;
@@ -89,5 +97,19 @@ namespace RvcVoice
             singer is RvcVoiceSinger { HasGuide: true } ? Worldline() : SineRenderer.Instance;
 
         static IRenderer Worldline() => Renderers.GetOrCreate(Renderers.WORLDLINE_R2);
+
+        /// <summary>把失败原因弹成界面警告，渲染线程里不做任何 UI 操作。</summary>
+        static void Notify(string message)
+        {
+            try
+            {
+                DocManager.Inst.ExecuteCmd(new WarningNotification(
+                    "amucn.rvc.render", "RVC 渲染问题", "{0}", message));
+            }
+            catch (Exception)
+            {
+                // 通知失败不影响渲染
+            }
+        }
     }
 }
