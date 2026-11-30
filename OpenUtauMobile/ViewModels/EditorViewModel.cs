@@ -68,7 +68,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     private readonly ProjectOpenOptions _projectOpenOptions;
     private bool _loadStarted;
     private UProject? _loadedProject;
-    private PreparedProject? _preparedProject;
+    private UProject? _preparedProject;
     private bool _disposed;
     private readonly TaskCompletionSource<bool> _projectLoadCompletion =
         new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -279,7 +279,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     {
     }
 
-    internal EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions, PreparedProject? preparedProject) : base(navigator)
+    internal EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions, UProject? preparedProject) : base(navigator)
     {
         _projectOpenOptions = projectOpenOptions ?? new ProjectOpenOptions();
         _preparedProject = preparedProject;
@@ -528,9 +528,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
     internal Task<bool> ProjectLoadCompletion => _projectLoadCompletion.Task;
 
-    internal sealed record PreparedProject(UProject Project, bool RepairedPhonemizers);
-
-    internal static async Task<PreparedProject> PrepareProjectAsync(ProjectOpenOptions openOptions)
+    internal static async Task<UProject> PrepareProjectAsync(ProjectOpenOptions openOptions)
     {
         UProject? project = await Task.Run(() => string.IsNullOrEmpty(openOptions.Path)
             ? Ustx.Create()
@@ -547,9 +545,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 project.Saved = false;
                 break;
         }
-        bool repairedPhonemizers = NotePhonemizerResolver.Normalize(project);
+        NotePhonemizerResolver.Normalize(project);
         ExternalSingerPluginService.NormalizeProject(project);
-        return new PreparedProject(project, repairedPhonemizers);
+        return project;
     }
 
     private async Task AutoSaveProjectAsync()
@@ -570,12 +568,12 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         try
         {
             // 后台只读取，回到 UI 线程并确认页面仍有效后才提交工程。
-            PreparedProject prepared = _preparedProject ?? await PrepareProjectAsync(openOptions);
+            UProject project = _preparedProject ?? await PrepareProjectAsync(openOptions);
             _preparedProject = null;
             if (_disposed || Navigator.CurrentViewModel != this) return;
-            UProject project = prepared.Project;
             DocManager.Inst.ExecuteCmd(new LoadProjectNotification(project));
-            if (prepared.RepairedPhonemizers) DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
+            // 读取时提交的音素化结果可能在工程切换前返回。切换后重新提交请求。
+            DocManager.Inst.ExecuteCmd(new ValidateProjectNotification());
             DocManager.Inst.Recovered = false;
             DocManager.Inst.ExecuteCmd(new SeekPlayPosTickNotification(0));
             _loadedProject = project;
