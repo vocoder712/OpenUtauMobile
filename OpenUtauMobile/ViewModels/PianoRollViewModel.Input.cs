@@ -1,12 +1,16 @@
 using System;
 using Avalonia;
 using OpenUtau.Core;
+using ReactiveUI.Fody.Helpers;
 
 namespace OpenUtauMobile.ViewModels;
 
 public partial class PianoRollViewModel
 {
     private bool _viewportInputActive;
+
+    /// <summary>当前视口输入已经实际改变横向缩放比例。</summary>
+    [Reactive] public bool IsHorizontalZooming { get; private set; }
     /// <summary>
     /// 右键临时进入橡皮擦
     /// </summary>
@@ -73,7 +77,7 @@ public partial class PianoRollViewModel
         double anchorX = UseDesktopMouseInput ? anchor.X : PlayMarkerScreenX;
         double tick = TickOffset + anchorX / TickWidth;
         double key = KeyOffset + anchor.Y / KeyHeight;
-        TickWidth = Math.Clamp(TickWidth * scaleX, ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax);
+        ApplyHorizontalZoom(Math.Clamp(TickWidth * scaleX, ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax));
         KeyHeight = Math.Clamp(KeyHeight * scaleY, ViewConstants.NoteHeightMin, ViewConstants.NoteHeightMax);
         TickOffset = tick - anchorX / TickWidth;
         KeyOffset = key - anchor.Y / KeyHeight;
@@ -90,6 +94,15 @@ public partial class PianoRollViewModel
     public void EndViewportInput(bool hadZoomInput, bool interrupted)
     {
         _viewportInputActive = false;
+        IsHorizontalZooming = false;
         if (!interrupted) SyncPlayPosFromViewportCenter();
+    }
+
+    /// <summary>在第一次横向缩放前通知绘图层保留当前比例的缓存。</summary>
+    private void ApplyHorizontalZoom(double tickWidth)
+    {
+        if (tickWidth == TickWidth) return;
+        IsHorizontalZooming = true;
+        TickWidth = tickWidth;
     }
 }

@@ -264,7 +264,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
     /// <summary>
     /// 参数面板高度
     /// </summary>
-    [Reactive] public double PhonemePanelHeight { get; set; } = 128;
+    [Reactive] public double PhonemePanelHeight { get; set; } = 96;
     /// <summary>
     /// 正在编辑的表情
     /// </summary>
@@ -2269,6 +2269,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
 
     private void OnGesturePinchEnd()
     {
+        IsHorizontalZooming = false;
         SyncPlayPosFromViewportCenter();
     }
 
@@ -2289,7 +2290,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         double newTickWidth = Math.Clamp(TickWidth * scaleX,
             ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax);
         TickOffset = centerTick - center.X / newTickWidth;
-        TickWidth = newTickWidth;
+        ApplyHorizontalZoom(newTickWidth);
 
         // Y 轴：保持 center Tone 不变
         double centerTone = PointYToPitch(center.Y);
