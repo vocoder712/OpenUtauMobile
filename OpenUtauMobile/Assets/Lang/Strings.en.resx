@@ -1218,6 +1218,24 @@
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>Select Phonemizer</value>
   </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>German</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>English</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>Spanish</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>Finnish</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>Filipino</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>French</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>Italian</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>Japanese</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>Korean</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>Polish</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>Portuguese</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>Russian</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>Thai</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>Turkish</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>Ukrainian</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>Vietnamese</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>Chinese</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>Cantonese</value></data>
   <data name="Picker.Renderer.Title" xml:space="preserve">
     <value>Select Renderer</value>
   </data>

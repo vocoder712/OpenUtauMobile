@@ -1218,6 +1218,24 @@
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>选择音素器</value>
   </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>德语</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>英语</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>西班牙语</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>芬兰语</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>菲律宾语</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>法语</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>意大利语</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>日语</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>韩语</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>波兰语</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>葡萄牙语</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>俄语</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>泰语</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>土耳其语</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>乌克兰语</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>越南语</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>中文</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>粤语</value></data>
   <data name="Picker.Renderer.Title" xml:space="preserve">
     <value>选择渲染器</value>
   </data>

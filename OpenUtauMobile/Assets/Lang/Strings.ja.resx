@@ -1218,6 +1218,24 @@
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>音素変換器を選択</value>
   </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>ドイツ語</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>英語</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>スペイン語</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>フィンランド語</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>フィリピン語</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>フランス語</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>イタリア語</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>日本語</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>韓国語</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>ポーランド語</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>ポルトガル語</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>ロシア語</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>タイ語</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>トルコ語</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>ウクライナ語</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>ベトナム語</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>中国語</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>広東語</value></data>
   <data name="Picker.Renderer.Title" xml:space="preserve">
     <value>レンダラーを選択</value>
   </data>

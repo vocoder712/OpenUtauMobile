@@ -1141,6 +1141,24 @@
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>Вибрати фонемайзер</value>
   </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>Німецька</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>Англійська</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>Іспанська</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>Фінська</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>Філіппінська</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>Французька</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>Італійська</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>Японська</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>Корейська</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>Польська</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>Португальська</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>Російська</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>Тайська</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>Турецька</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>Українська</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>В’єтнамська</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>Китайська</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>Кантонська</value></data>
   <data name="Picker.Renderer.Title" xml:space="preserve">
     <value>Вибрати рендерер</value>
   </data>
