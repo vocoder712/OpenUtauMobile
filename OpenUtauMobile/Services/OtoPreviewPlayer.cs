@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using NAudio.Wave;
+using OpenUtau.Audio;
 using OpenUtau.Core;
 using OpenUtau.Core.Format;
 using OpenUtau.Core.Ustx;
