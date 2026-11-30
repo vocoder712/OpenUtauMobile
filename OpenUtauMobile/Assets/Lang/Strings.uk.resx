@@ -2735,4 +2735,17 @@ Applying replaces the source of this input.</value></data>
   <data name="PluginDetails.ContractVersion" xml:space="preserve"><value>Версія контракту</value></data>
   <data name="PluginDetails.Phonemizer" xml:space="preserve"><value>Фонемайзер</value></data>
   <data name="PluginDetails.BatchEdit" xml:space="preserve"><value>Засіб пакетного редагування</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>Мова відображення імен співаків</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>Оригінальне ім’я</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>Гучність</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>Висока частота</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>Низька частота</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>Пропускати заглушені доріжки під час рендерингу</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>Інтервал об’єднання фраз</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>Автоматичне об’єднання</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>Глибина рендерингу</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>Кеш тензорів</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>Зберігати деталі співу в невідредагованих ділянках</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>Приховувати мовні префікси в редакторі фонем</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>Запам’ятовувати файли цих форматів у списку нещодавніх</value></data>
 </root>

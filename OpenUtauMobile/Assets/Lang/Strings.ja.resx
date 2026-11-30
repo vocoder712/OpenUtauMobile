@@ -2776,4 +2776,17 @@ Applying replaces the source of this input.</value></data>
   <data name="PluginDetails.ContractVersion" xml:space="preserve"><value>契約バージョン</value></data>
   <data name="PluginDetails.Phonemizer" xml:space="preserve"><value>音素変換器</value></data>
   <data name="PluginDetails.BatchEdit" xml:space="preserve"><value>一括編集ツール</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>歌手名の表示言語</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>元の名前</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>音量</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>高音の周波数</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>低音の周波数</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>レンダリング時にミュート中のトラックをスキップ</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>フレーズ結合間隔</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>自動結合</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>レンダリング深度</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>テンソルキャッシュ</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>未編集部分の歌唱の細部を保持</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>音素エディターで言語プレフィックスを隠す</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>最近開いたファイルに記録する形式</value></data>
 </root>

@@ -6,15 +6,31 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using OpenUtau.Core;
+using OpenUtau.Core.DiffSinger;
 using OpenUtau.Core.Ustx;
+using OpenUtau.Core.Util;
 using OpenUtauMobile.Helpers;
 using OpenUtauMobile.ViewModels;
 
 namespace OpenUtauMobile.Controls
 {
-    /// <summary>两种音素画布共用别名与重置命令；工具栏也可供触摸操作。</summary>
+    /// <summary>两种音素画布共用的别名显示与编辑操作。</summary>
     public static class PhonemeCanvasActions
     {
+        /// <summary>取得显示别名，按偏好省略当前音素器的语言前缀。</summary>
+        internal static string GetAliasLabel(UVoicePart? part, UPhoneme phoneme)
+        {
+            string alias = string.IsNullOrEmpty(phoneme.phonemeMapped) ? phoneme.phoneme : phoneme.phonemeMapped;
+            int separator = alias.IndexOf('/');
+            if (Preferences.Default.DiffSingerLangCodeHide && separator > 0 && part != null &&
+                DocManager.Inst.Project.tracks[part.trackNo].Phonemizer is DiffSingerBasePhonemizer phonemizer &&
+                alias.AsSpan(0, separator).SequenceEqual(phonemizer.GetLangCode()))
+            {
+                return alias[(separator + 1)..];
+            }
+            return alias;
+        }
+
         public static void Attach(Control canvas, Func<UVoicePart?> part, Func<Point, UPhoneme?> hit)
         {
             UPhoneme? target = null;

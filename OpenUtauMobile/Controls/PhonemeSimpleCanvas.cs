@@ -90,7 +90,7 @@ public class PhonemeSimpleCanvas : Control, ICmdSubscriber
         double margin = Math.Min(ChipMargin, Math.Max(1, totalWidth * .15));
         double width = Math.Max(2, totalWidth - margin * 2);
         left += margin;
-        string text = !string.IsNullOrEmpty(phoneme.phonemeMapped) ? phoneme.phonemeMapped : phoneme.phoneme;
+        string text = PhonemeCanvasActions.GetAliasLabel(Part, phoneme);
         TextLayout layout = TextLayoutCache.Get(text, ThemeResources.GetBrush("Sem.Color.OnSurface"), 12, phoneme.phoneme != phoneme.rawPhoneme);
         double top = 14 + (Math.Max(16, Bounds.Height - 20) - layout.Height) / 2;
         double textLeft = left + (layout.Width <= width - 4 ? (width - layout.Width) / 2 : 2);
@@ -262,7 +262,7 @@ public class PhonemeSimpleCanvas : Control, ICmdSubscriber
             context.DrawRectangle(fillBrush, borderPen, blockRect, 4, 4);
 
             // 2. 绘制音素文字
-            string displayText = !string.IsNullOrEmpty(phoneme.phonemeMapped) ? phoneme.phonemeMapped : phoneme.phoneme;
+            string displayText = PhonemeCanvasActions.GetAliasLabel(Part, phoneme);
             if (!string.IsNullOrEmpty(displayText) && chipWidth > 8.0)
             {
                 bool isCustom = phoneme.phoneme != phoneme.rawPhoneme;
@@ -343,7 +343,7 @@ public class PhonemeSimpleCanvas : Control, ICmdSubscriber
             e.Handled = true;
             DocManager.Inst.StartUndoGroup();
 
-            string phonemeName = !string.IsNullOrEmpty(hitBoundaryPhoneme.phonemeMapped) ? hitBoundaryPhoneme.phonemeMapped : hitBoundaryPhoneme.phoneme;
+            string phonemeName = PhonemeCanvasActions.GetAliasLabel(Part, hitBoundaryPhoneme);
             double offsetMs = DocManager.Inst.Project != null
                 ? DocManager.Inst.Project.timeAxis.TickPosToMsPos(Part.position + hitBoundaryPhoneme.rawPosition + _dragInitialOffset)
                   - DocManager.Inst.Project.timeAxis.TickPosToMsPos(Part.position + hitBoundaryPhoneme.rawPosition)
@@ -403,7 +403,7 @@ public class PhonemeSimpleCanvas : Control, ICmdSubscriber
             InvalidateVisual();
         }
 
-        string phonemeName = !string.IsNullOrEmpty(_draggingPhoneme.phonemeMapped) ? _draggingPhoneme.phonemeMapped : _draggingPhoneme.phoneme;
+        string phonemeName = PhonemeCanvasActions.GetAliasLabel(Part, _draggingPhoneme);
         double offsetMs = DocManager.Inst.Project != null
             ? DocManager.Inst.Project.timeAxis.TickPosToMsPos(Part.position + _draggingPhoneme.rawPosition + newOffset)
               - DocManager.Inst.Project.timeAxis.TickPosToMsPos(Part.position + _draggingPhoneme.rawPosition)

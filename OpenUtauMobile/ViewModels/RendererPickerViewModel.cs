@@ -39,7 +39,7 @@ public class RendererPickerViewModel : PopupViewModelBase, ICmdSubscriber, IDisp
     private bool _disposed;
 
     public string TrackName => _track.TrackName;
-    public string SingerName => _singer?.Name ?? string.Empty;
+    public string SingerName => _singer?.LocalizedName ?? string.Empty;
     public string OriginalRenderer => _original.renderer ?? string.Empty;
     public ObservableCollectionExtended<string> Renderers { get; } = [];
     [Reactive] public IReadOnlyList<string> Resamplers { get; private set; } = [];

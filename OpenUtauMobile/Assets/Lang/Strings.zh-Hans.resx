@@ -2782,4 +2782,17 @@
   <data name="PluginDetails.ContractVersion" xml:space="preserve"><value>契约版本</value></data>
   <data name="PluginDetails.Phonemizer" xml:space="preserve"><value>音素器</value></data>
   <data name="PluginDetails.BatchEdit" xml:space="preserve"><value>批量编辑工具</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>歌手名称显示语言</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>原始名称</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>音量</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>高频</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>低频</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>渲染时跳过静音的轨道</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>乐句合并间隔</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>自动合并</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>渲染深度</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>张量缓存</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>保留未编辑区域的演唱细节</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>在音素编辑器中隐藏语言前缀</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>在最近打开中记住以下文件格式</value></data>
 </root>

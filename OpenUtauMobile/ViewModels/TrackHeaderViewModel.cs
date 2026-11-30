@@ -460,8 +460,8 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
             RefreshMixFields();
 
             USinger? singer = _track.Singer;
-            SingerName = singer?.Name ?? string.Empty; // 为什么 Core 项目里面乱写null啊啊啊啊！！！~~~
-            SingerAvatarName = singer?.LocalizedName ?? string.Empty;
+            SingerName = singer?.LocalizedName ?? string.Empty;
+            SingerAvatarName = SingerName;
             SingerType = singer?.SingerType ?? USingerType.Classic;
             HasSinger = singer != null;
             PhonemizerTag = _track.Phonemizer?.Tag ?? string.Empty;

@@ -104,7 +104,7 @@ public sealed class TrackSettingsPopupViewModel : PopupViewModelBase, IDisposabl
         draftRenderSettings = originalRenderSettings.Clone();
         DraftSinger = originalSinger;
         HasSinger = originalSinger is { Found: true };
-        DraftSingerName = originalSinger?.Name ?? L.S("TrackSettings.NoSinger");
+        DraftSingerName = originalSinger?.LocalizedName ?? L.S("TrackSettings.NoSinger");
         DraftPhonemizerName = originalPhonemizer?.Tag ?? string.Empty;
         DraftRenderer = draftRenderSettings.renderer ?? string.Empty;
         DraftResampler = draftRenderSettings.resampler ?? string.Empty;
@@ -128,7 +128,7 @@ public sealed class TrackSettingsPopupViewModel : PopupViewModelBase, IDisposabl
         {
             DraftSinger = singer;
             HasSinger = singer.Found;
-            DraftSingerName = singer.Name;
+            DraftSingerName = singer.LocalizedName;
             if (ReferenceEquals(singer, originalSinger))
             {
                 draftRenderSettings = originalRenderSettings.Clone();

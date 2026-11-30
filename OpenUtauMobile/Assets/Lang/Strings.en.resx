@@ -2782,4 +2782,17 @@ Applying replaces the source of this input.</value></data>
   <data name="PluginDetails.ContractVersion" xml:space="preserve"><value>Contract version</value></data>
   <data name="PluginDetails.Phonemizer" xml:space="preserve"><value>Phonemizer</value></data>
   <data name="PluginDetails.BatchEdit" xml:space="preserve"><value>Batch editing tool</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>Singer name display language</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>Original name</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>High frequency</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>Low frequency</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>Skip muted tracks when rendering</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>Phrase merge interval</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>Auto merge</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>Rendering depth</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>Tensor cache</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>Preserve singing details in unedited regions</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>Hide language prefixes in the phoneme editor</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>Remember these file types in Recent</value></data>
 </root>
