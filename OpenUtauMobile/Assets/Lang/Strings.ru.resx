@@ -2368,6 +2368,7 @@
   <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>Фонемайзер «{0}» недоступен.</value></data>
   <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>Нет доступных фонемайзеров.</value></data>
   <data name="SingerManagement.NoResults" xml:space="preserve"><value>Нет банков, соответствующих запросу.</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>Все</value></data>
   <data name="ExpressionGraph.Title" xml:space="preserve"><value>Expression graphs</value></data>
   <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>Графы выражений проекта</value></data>
   <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>All renderers</value></data>

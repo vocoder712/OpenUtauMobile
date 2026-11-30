@@ -5,7 +5,9 @@ using System.Linq;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using OpenUtau.Core.Ustx;
+using OpenUtauMobile.Services.SingerPlugins;
 
 namespace OpenUtauMobile.Controls;
 
@@ -48,7 +50,7 @@ public partial class SingerList : UserControl
         if (change.Property == SingersProperty)
         {
             SubscribeToSingers();
-            RefreshSearch();
+            RefreshFilters();
         }
     }
 
@@ -57,7 +59,7 @@ public partial class SingerList : UserControl
         base.OnAttachedToVisualTree(e);
         _attached = true;
         SubscribeToSingers();
-        RefreshSearch();
+        RefreshFilters();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -80,18 +82,62 @@ public partial class SingerList : UserControl
         }
     }
 
-    private void OnSingersChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshSearch();
+    private void OnSingersChanged(object? sender, NotifyCollectionChangedEventArgs e) => RefreshFilters();
 
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e) => RefreshSearch();
 
+    private void OnFilterClicked(object? sender, RoutedEventArgs e) => RefreshSearch();
+
+    /// <summary>从完整歌手列表生成可用筛选项，并保留仍可用的选择。</summary>
+    private void RefreshFilters()
+    {
+        IEnumerable<USinger> singers = Singers ?? [];
+        SingerFavoritesFilter.IsVisible = singers.Any(singer => singer.IsFavourite);
+
+        var registeredTypes = SingerPluginService.Registry.Snapshot.TypesByBridge;
+        USingerType[] types = [.. singers.Select(singer => singer.SingerType)
+            .Distinct().Where(registeredTypes.ContainsKey).Order()];
+        RadioButton[] typeChips = [.. SingerFilters.Children.OfType<RadioButton>().Where(chip => chip.Tag is USingerType)];
+        if (!types.SequenceEqual(typeChips.Select(chip => (USingerType)chip.Tag!)))
+        {
+            object? selectedType = typeChips.FirstOrDefault(chip => chip.IsChecked == true)?.Tag;
+            foreach (RadioButton chip in typeChips)
+            {
+                SingerFilters.Children.Remove(chip);
+            }
+            foreach (USingerType type in types)
+            {
+                RadioButton chip = new() { Tag = type, Content = SingerTypePresentation.Name(type) };
+                chip.Click += OnFilterClicked;
+                SingerFilters.Children.Add(chip);
+                if (Equals(selectedType, type))
+                {
+                    chip.IsChecked = true;
+                }
+            }
+        }
+
+        if (!SingerFilters.Children.OfType<RadioButton>().Any(chip => chip.IsVisible && chip.IsChecked == true))
+        {
+            SingerAllFilter.IsChecked = true;
+        }
+        RefreshSearch();
+    }
+
+    /// <summary>同时应用当前单选筛选项和搜索词。</summary>
     private void RefreshSearch()
     {
+        bool favoritesOnly = SingerFavoritesFilter.IsChecked == true;
+        object? selectedType = SingerFilters.Children.OfType<RadioButton>()
+            .FirstOrDefault(chip => chip.IsChecked == true)?.Tag;
         string query = SingerSearch.Text ?? string.Empty;
         // 与桌面一致，按本地化名称、标识和作者进行不区分大小写的匹配。
-        USinger[] filtered = (Singers ?? []).Where(singer =>
+        USinger[] filtered = [.. (Singers ?? []).Where(singer =>
+            (!favoritesOnly || singer.IsFavourite) &&
+            (selectedType is not USingerType type || singer.SingerType == type) &&
             (singer.LocalizedName + " " + singer.Id + " " + singer.Author)
-                .Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+                .Contains(query, StringComparison.CurrentCultureIgnoreCase))];
         SingerItemsControl.ItemsSource = filtered;
-        SingerEmptyMessage.IsVisible = query.Length > 0 && filtered.Length == 0;
+        SingerEmptyMessage.IsVisible = (query.Length > 0 || SingerAllFilter.IsChecked != true) && filtered.Length == 0;
     }
 }

@@ -2409,6 +2409,7 @@
   <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>音素変換器「{0}」は利用できません。</value></data>
   <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>利用できる音素変換器がありません。</value></data>
   <data name="SingerManagement.NoResults" xml:space="preserve"><value>検索に一致するシンガーがありません。</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>すべて</value></data>
   <data name="ExpressionGraph.Title" xml:space="preserve"><value>Expression graphs</value></data>
   <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>プロジェクト表情グラフ管理</value></data>
   <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>All renderers</value></data>

@@ -2413,6 +2413,7 @@
   <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>Unavailable phonemizer: {0}</value></data>
   <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>No phonemizers are available.</value></data>
   <data name="SingerManagement.NoResults" xml:space="preserve"><value>No singers match your search.</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>All</value></data>
   <data name="ExpressionGraph.Title" xml:space="preserve"><value>Expression graphs</value></data>
   <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>Project expression graphs</value></data>
   <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>All renderers</value></data>

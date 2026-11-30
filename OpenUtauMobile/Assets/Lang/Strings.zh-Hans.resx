@@ -2413,6 +2413,7 @@
   <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>音素器不可用：{0}</value></data>
   <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>没有可用的音素器。</value></data>
   <data name="SingerManagement.NoResults" xml:space="preserve"><value>没有匹配的歌手。</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>全部</value></data>
   <data name="ExpressionGraph.Title" xml:space="preserve"><value>表情图</value></data>
   <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>工程表情图管理</value></data>
   <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>全部渲染器</value></data>

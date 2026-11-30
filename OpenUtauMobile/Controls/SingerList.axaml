@@ -19,15 +19,27 @@
         <conv:StringToInitialConverter x:Key="StringToInitial" />
     </UserControl.Resources>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <Border Padding="16,16,16,0">
             <TextBox x:Name="SingerSearch" PlaceholderText="{DynamicResource Desktop.Search}"
                      AutomationProperties.Name="{DynamicResource Desktop.Search}" TextChanged="OnSearchTextChanged" />
         </Border>
-        <TextBlock x:Name="SingerEmptyMessage" Grid.Row="1" IsVisible="False" Margin="16"
+        <!-- 筛选栏固定在搜索框下方，窄窗口可横向滚动查看更多类型。 -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <Border Padding="16,0">
+                <StackPanel x:Name="SingerFilters" Orientation="Horizontal"
+                            Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                    <RadioButton x:Name="SingerAllFilter" Content="{DynamicResource SingerManagement.FilterAll}"
+                                 IsChecked="True" Click="OnFilterClicked" />
+                    <RadioButton x:Name="SingerFavoritesFilter" Content="{DynamicResource Desktop.Favorite}"
+                                 IsVisible="False" Click="OnFilterClicked" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+        <TextBlock x:Name="SingerEmptyMessage" Grid.Row="2" IsVisible="False" Margin="16"
                    Text="{DynamicResource SingerManagement.NoResults}" TextWrapping="Wrap"
                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       ClipToBounds="False">
             <Border Padding="16,16,16,24">
