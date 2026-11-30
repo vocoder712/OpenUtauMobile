@@ -1136,6 +1136,8 @@
   <data name="Picker.Singer.Title" xml:space="preserve">
     <value>Вибрати банк</value>
   </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>Очистити банк</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>Банк для доріжки «{0}» очищено.</value></data>
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>Вибрати фонемайзер</value>
   </data>
@@ -2368,6 +2370,7 @@
   <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>Фонемайзер «{0}» недоступний.</value></data>
   <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>Немає доступних фонемайзерів.</value></data>
   <data name="SingerManagement.NoResults" xml:space="preserve"><value>Немає банків, що відповідають запиту.</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>Усі</value></data>
   <data name="ExpressionGraph.Title" xml:space="preserve"><value>Expression graphs</value></data>
   <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>Графи виразів проєкту</value></data>
   <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>All renderers</value></data>

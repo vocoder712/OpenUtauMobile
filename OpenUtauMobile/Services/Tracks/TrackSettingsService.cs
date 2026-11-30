@@ -37,8 +37,9 @@ public sealed class TrackSettingsService
                 {
                     case TrackSettingsAction.PickSinger:
                     {
-                        USinger? singer = await TrackHeaderService.Inst.PickSingerAsync(viewModel.DraftSinger);
-                        if (singer != null)
+                        SingerPickerResult? result = await TrackHeaderService.Inst.PickSingerAsync(viewModel.DraftSinger);
+                        if (result == null || DocManager.Inst.HasOpenUndoGroup || viewModel.IsStale) break;
+                        if (result.Singer is { } singer)
                         {
                             try
                             {
@@ -53,6 +54,11 @@ public sealed class TrackSettingsService
                                 Serilog.Log.Error(exception, "Failed to prepare track settings singer");
                                 viewModel.Error = exception.Message;
                             }
+                        }
+                        else
+                        {
+                            TrackHeaderService.ClearSinger(viewModel.Project, track);
+                            viewModel.SyncClearedSinger();
                         }
                         break;
                     }

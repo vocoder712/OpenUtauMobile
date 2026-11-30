@@ -129,14 +129,22 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
         USinger? originalSinger = _track.Singer;
         URenderSettings originalSettings = _track.RendererSettings.Clone();
         string? originalGraph = _track.ExpressionGraph;
-        USinger? singer = await TrackHeaderService.Inst.PickSingerAsync(originalSinger);
-        if (singer == null || !pickerOwner.IsCurrent || ReferenceEquals(singer, originalSinger)
+        SingerPickerResult? result = await TrackHeaderService.Inst.PickSingerAsync(originalSinger);
+        if (result == null || _disposed || !pickerOwner.IsCurrent
             || !ReferenceEquals(project, DocManager.Inst.Project) || !project.tracks.Contains(_track)
             || !ReferenceEquals(originalSinger, _track.Singer) || originalGraph != _track.ExpressionGraph
             || originalSettings.renderer != _track.RendererSettings.renderer
             || originalSettings.resampler != _track.RendererSettings.resampler
             || originalSettings.wavtool != _track.RendererSettings.wavtool || DocManager.Inst.HasOpenUndoGroup) return;
-        await SetSingerAsync(singer);
+        if (result.Singer is { } singer)
+        {
+            await SetSingerAsync(singer);
+        }
+        else
+        {
+            TrackHeaderService.ClearSinger(project, _track);
+            Refresh();
+        }
     }
 
     /// <summary>切换歌手，并在同一撤销事务中校验轨道的表情图。</summary>
