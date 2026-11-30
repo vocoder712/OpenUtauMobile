@@ -19,6 +19,13 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
     public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenWebCommand { get; }
+
+    /// <summary>打开 Oto 参数编辑页；只有经典歌手（UTAU 声库）支持。</summary>
+    public ReactiveCommand<Unit, Unit> EditOtoCommand { get; }
+
+    /// <summary>是否显示 Oto 编辑入口。</summary>
+    public bool HasOtoEditor => _singer is OpenUtau.Classic.ClassicSinger;
+
     public event Action<USinger>? SingerUninstalled;
 
     private USinger _singer;
@@ -70,6 +77,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         // Create OpenWebCommand - enabled only when HasWeb is true
         IObservable<bool> canOpenWeb = this.WhenAnyValue(x => x.HasWeb);
         OpenWebCommand = ReactiveCommand.CreateFromTask(OnOpenWebAsync, canOpenWeb);
+        EditOtoCommand = ReactiveCommand.Create(OnEditOto, this.WhenAnyValue(x => x.HasOtoEditor));
 
         IsFavorite = _singer.IsFavourite;
 
@@ -86,7 +94,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         _favoriteSubscription.Dispose();
         AvatarBitmap?.Dispose();
         AvatarBitmap = null;
-        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose();
+        BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose(); EditOtoCommand.Dispose();
     }
 
     /// <summary>重新进入详情时换用刷新后的实例；已删除的歌手返回管理页。</summary>
@@ -131,6 +139,11 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     private string GetSingerTypeDisplay()
     {
         return Services.SingerPlugins.SingerTypePresentation.Name(_singer.SingerType);
+    }
+
+    private void OnEditOto()
+    {
+        Navigator.Navigate(new OtoEditorViewModel(Navigator, _singer));
     }
 
     private void OnBack()

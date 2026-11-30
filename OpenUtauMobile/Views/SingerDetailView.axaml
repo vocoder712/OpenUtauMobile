@@ -125,7 +125,7 @@
                         </Border>
 
                         <!-- 鈹€鈹€ Quick Actions 鈹€鈹€ -->
-                        <Grid ColumnDefinitions="*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
                             <!-- Open Web -->
                             <Button Grid.Column="0"
                                     Classes="tonal" HorizontalAlignment="Stretch"
@@ -138,6 +138,21 @@
                                           Fill="{Binding $parent[Button].Foreground}"
                                           Data="{StaticResource IconWeb}" />
                                     <TextBlock Text="{DynamicResource SingerDetail.OpenWeb}"
+                                               VerticalAlignment="Center"
+                                               FontSize="{x:Static semantic:TypographyTokens.BodyMSize}" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Oto 参数编辑：仅经典歌手（UTAU 声库）可见 -->
+                            <Button Grid.Column="1"
+                                    Classes="tonal" HorizontalAlignment="Stretch"
+                                    Command="{Binding EditOtoCommand}"
+                                    IsVisible="{Binding HasOtoEditor}">
+                                <StackPanel Orientation="Horizontal" Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                    <iconPacks:PhosphorIcons Kind="Sliders"
+                                                             Width="{x:Static semantic:IconTokens.Compact}"
+                                                             Height="{x:Static semantic:IconTokens.Compact}" />
+                                    <TextBlock Text="编辑 Oto"
                                                VerticalAlignment="Center"
                                                FontSize="{x:Static semantic:TypographyTokens.BodyMSize}" />
                                 </StackPanel>

@@ -23,6 +23,7 @@ public class ViewLocator : IDataTemplate
         [typeof(ExpressionGraphLibraryViewModel)] = static () => new ExpressionGraphLibraryView(),
         [typeof(HomeViewModel)] = static () => new HomeView(),
         [typeof(NeutrinoSingerSetupViewModel)] = static () => new NeutrinoSingerSetupView(),
+        [typeof(OtoEditorViewModel)] = static () => new OtoEditorView(),
         [typeof(OptionsViewModel)] = static () => new OptionsView(),
         [typeof(PluginDetailsViewModel)] = static () => new PluginDetailsView(),
         [typeof(PluginManagerViewModel)] = static () => new PluginManagerView(),
