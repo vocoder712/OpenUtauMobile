@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:localTokens="clr-namespace:OpenUtauMobile.Views.Tokens"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
@@ -52,246 +52,279 @@
 
     <!-- 页级覆盖层容纳浮动操作，允许越过卷帘边界，裁剪范围限定为编辑页。 -->
     <Grid x:Name="EditorPageLayer" ClipToBounds="True">
-    <DockPanel>
-        <!-- 顶栏沿用全局规格；中间组在返回与页级操作之间居中。 -->
-        <Border DockPanel.Dock="Top" Classes="TopBar">
-            <Grid x:Name="TopToolbarGrid" ColumnDefinitions="Auto,3*,Auto,0,Auto">
-                <Button Classes="TopBarBtn" Command="{Binding BackCommand}"
-                    ToolTip.Tip="{DynamicResource Common.Back}" AutomationProperties.Name="{DynamicResource Common.Back}"
-                    Content="{iconPacks:PhosphorIcons ArrowLeft}" />
-                <!-- 各组分别占用有限视口，窄屏可独立滑动到组内的任意操作。 -->
-                <Grid x:Name="CenteredToolbar" Grid.Column="1" ColumnDefinitions="*,Auto,*,Auto,0"
-                    HorizontalAlignment="Center" MaxWidth="273" IsEnabled="{Binding !IsLoadingProject}">
-                    <ScrollViewer x:Name="ToggleGroupViewport" MaxWidth="144"
-                        HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <ToggleButton x:Name="MetronomeButton" Classes="TopBarBtn" IsChecked="{Binding IsMetronomeEnabled, Mode=TwoWay}"
-                                ToolTip.Tip="{DynamicResource Editor.Metronome}" AutomationProperties.Name="{DynamicResource Editor.Metronome}"
-                                Content="{iconPacks:PhosphorIcons Metronome}" />
-                            <ToggleButton x:Name="RepeatButton" Classes="TopBarBtn" IsChecked="{Binding IsRepeatEnabled, Mode=TwoWay}"
-                                ToolTip.Tip="{DynamicResource Editor.Repeat}" AutomationProperties.Name="{DynamicResource Editor.Repeat}"
-                                Content="{iconPacks:PhosphorIcons Repeat}" />
-                            <ToggleButton x:Name="OpenMixerButton" Classes="TopBarBtn" Click="OnOpenMixerClick"
-                                ToolTip.Tip="{DynamicResource Mixer.Title}" AutomationProperties.Name="{DynamicResource Mixer.Title}"
-                                Content="{iconPacks:PhosphorIcons SlidersHorizontal}" />
+        <DockPanel>
+            <!-- 顶栏沿用全局规格；中间组在返回与页级操作之间居中。 -->
+            <Border DockPanel.Dock="Top" Classes="TopBar">
+                <Grid x:Name="TopToolbarGrid" ColumnDefinitions="Auto,3*,Auto,0,Auto">
+                    <Button Classes="TopBarBtn" Command="{Binding BackCommand}"
+                            ToolTip.Tip="{DynamicResource Common.Back}"
+                            AutomationProperties.Name="{DynamicResource Common.Back}"
+                            Content="{iconPacks:PhosphorIcons ArrowLeft}" />
+                    <!-- 各组分别占用有限视口，窄屏可独立滑动到组内的任意操作。 -->
+                    <Grid x:Name="CenteredToolbar" Grid.Column="1" ColumnDefinitions="*,Auto,*,Auto,0"
+                          HorizontalAlignment="Center" MaxWidth="273" IsEnabled="{Binding !IsLoadingProject}">
+                        <ScrollViewer x:Name="ToggleGroupViewport" MaxWidth="144"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ToggleButton x:Name="MetronomeButton" Classes="TopBarBtn"
+                                              IsChecked="{Binding IsMetronomeEnabled, Mode=TwoWay}"
+                                              ToolTip.Tip="{DynamicResource Editor.Metronome}"
+                                              AutomationProperties.Name="{DynamicResource Editor.Metronome}"
+                                              Content="{iconPacks:PhosphorIcons Metronome}" />
+                                <ToggleButton x:Name="RepeatButton" Classes="TopBarBtn"
+                                              IsChecked="{Binding IsRepeatEnabled, Mode=TwoWay}"
+                                              ToolTip.Tip="{DynamicResource Editor.Repeat}"
+                                              AutomationProperties.Name="{DynamicResource Editor.Repeat}"
+                                              Content="{iconPacks:PhosphorIcons Repeat}" />
+                                <ToggleButton x:Name="OpenMixerButton" Classes="TopBarBtn" Click="OnOpenMixerClick"
+                                              ToolTip.Tip="{DynamicResource Mixer.Title}"
+                                              AutomationProperties.Name="{DynamicResource Mixer.Title}"
+                                              Content="{iconPacks:PhosphorIcons SlidersHorizontal}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border Grid.Column="1" Classes="EditorToolbarDivider" />
+                        <ScrollViewer x:Name="QuantizeTimeGroupViewport" Grid.Column="2" MaxWidth="112"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ComboBox x:Name="QuantizeSelector" Width="112" VerticalAlignment="Center"
+                                          ItemsSource="{x:Static local:ViewConstants.SnapDivOptions}"
+                                          SelectedItem="{Binding SnapDiv, Mode=TwoWay}"
+                                          ToolTip.Tip="{DynamicResource Editor.Quantize}"
+                                          AutomationProperties.Name="{DynamicResource Editor.Quantize}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="x:Int32">
+                                            <TextBlock
+                                                Text="{Binding Converter={StaticResource SnapDivToLabelConverter}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Border x:Name="PlaybackTimeDisplay" Width="64" Padding="8,4" IsVisible="False"
+                                        VerticalAlignment="Center">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock x:Name="PlaybackMinutesDisplay"
+                                                   Text="{Binding PlaybackMinutesSeconds}" FontFamily="monospace"
+                                                   FontSize="{x:Static semantic:TypographyTokens.LabelMSize}"
+                                                   FontWeight="Bold" LineHeight="16"
+                                                   Foreground="{DynamicResource Sem.Color.OnSurface}" />
+                                        <TextBlock x:Name="PlaybackFractionDisplay" Text="{Binding PlaybackFraction}"
+                                                   FontFamily="monospace"
+                                                   FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                                                   FontWeight="Medium" LineHeight="16"
+                                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Border x:Name="PlaybackGroupDivider" Grid.Column="3" Classes="EditorToolbarDivider"
+                                IsVisible="False" />
+                        <ScrollViewer x:Name="LandscapeTransportViewport" Grid.Column="4" MaxWidth="144"
+                                      IsVisible="False"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="LandscapeTransportHost" Orientation="Horizontal" IsVisible="False"
+                                        VerticalAlignment="Center">
+                                <Button x:Name="LandscapeRecordButton" Classes="TopBarBtn"
+                                        Command="{Binding RecordCommand}"
+                                        ToolTip.Tip="{DynamicResource Editor.Record}"
+                                        AutomationProperties.Name="{DynamicResource Editor.Record}"
+                                        Content="{iconPacks:PhosphorIcons Record}" />
+                                <Button Classes="TopBarBtn" Command="{Binding StopCommand}"
+                                        ToolTip.Tip="{DynamicResource Editor.Stop}"
+                                        AutomationProperties.Name="{DynamicResource Editor.Stop}"
+                                        Content="{iconPacks:PhosphorIcons Stop}" />
+                                <Button Classes="icon filled" Command="{Binding PlayPauseCommand}"
+                                        ToolTip.Tip="{DynamicResource Editor.PlayPause}"
+                                        AutomationProperties.Name="{DynamicResource Editor.PlayPause}">
+                                    <Panel>
+                                        <iconPacks:PackIconPhosphorIcons Kind="Play" IsVisible="{Binding !IsPlaying}" />
+                                        <iconPacks:PackIconPhosphorIcons Kind="Pause" IsVisible="{Binding IsPlaying}" />
+                                    </Panel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                    <Border x:Name="ProjectActionsDivider" Grid.Column="2" Classes="EditorToolbarDivider"
+                            IsVisible="False" />
+                    <ScrollViewer x:Name="LandscapeProjectActionsViewport" Grid.Column="3" MaxWidth="144"
+                                  IsVisible="False"
+                                  HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="LandscapeProjectActions" Orientation="Horizontal" IsVisible="False"
+                                    IsEnabled="{Binding !IsLoadingProject}" VerticalAlignment="Center">
+                            <Button Classes="TopBarBtn" Command="{Binding SaveCommand}"
+                                    ToolTip.Tip="{DynamicResource Editor.Save}"
+                                    AutomationProperties.Name="{DynamicResource Editor.Save}"
+                                    Content="{iconPacks:PhosphorIcons FloppyDisk}" />
+                            <Button Classes="TopBarBtn" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
+                                    ToolTip.Tip="{DynamicResource Editor.Undo}"
+                                    AutomationProperties.Name="{DynamicResource Editor.Undo}"
+                                    Content="{iconPacks:PhosphorIcons ArrowCounterClockwise}" />
+                            <Button Classes="TopBarBtn" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
+                                    ToolTip.Tip="{DynamicResource Editor.Redo}"
+                                    AutomationProperties.Name="{DynamicResource Editor.Redo}"
+                                    Content="{iconPacks:PhosphorIcons ArrowClockwise}" />
                         </StackPanel>
                     </ScrollViewer>
-                    <Border Grid.Column="1" Classes="EditorToolbarDivider" />
-                    <ScrollViewer x:Name="QuantizeTimeGroupViewport" Grid.Column="2" MaxWidth="112"
-                        HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <ComboBox x:Name="QuantizeSelector" Width="112" VerticalAlignment="Center"
-                                ItemsSource="{x:Static local:ViewConstants.SnapDivOptions}"
-                                SelectedItem="{Binding SnapDiv, Mode=TwoWay}"
-                                ToolTip.Tip="{DynamicResource Editor.Quantize}" AutomationProperties.Name="{DynamicResource Editor.Quantize}">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="x:Int32">
-                                        <TextBlock Text="{Binding Converter={StaticResource SnapDivToLabelConverter}}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                            <Border x:Name="PlaybackTimeDisplay" Width="64" Padding="8,4" IsVisible="False" VerticalAlignment="Center">
-                                <StackPanel HorizontalAlignment="Center">
-                                    <TextBlock x:Name="PlaybackMinutesDisplay" Text="{Binding PlaybackMinutesSeconds}" FontFamily="monospace"
-                                        FontSize="{x:Static semantic:TypographyTokens.LabelMSize}" FontWeight="Bold" LineHeight="16"
-                                        Foreground="{DynamicResource Sem.Color.OnSurface}" />
-                                    <TextBlock x:Name="PlaybackFractionDisplay" Text="{Binding PlaybackFraction}" FontFamily="monospace"
-                                        FontSize="{x:Static semantic:TypographyTokens.LabelSSize}" FontWeight="Medium" LineHeight="16"
-                                        Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-                    <Border x:Name="PlaybackGroupDivider" Grid.Column="3" Classes="EditorToolbarDivider" IsVisible="False" />
-                    <ScrollViewer x:Name="LandscapeTransportViewport" Grid.Column="4" MaxWidth="144" IsVisible="False"
-                        HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="LandscapeTransportHost" Orientation="Horizontal" IsVisible="False" VerticalAlignment="Center">
-                            <Button x:Name="LandscapeRecordButton" Classes="TopBarBtn" Command="{Binding RecordCommand}"
-                                ToolTip.Tip="{DynamicResource Editor.Record}" AutomationProperties.Name="{DynamicResource Editor.Record}"
-                                Content="{iconPacks:PhosphorIcons Record}" />
-                            <Button Classes="TopBarBtn" Command="{Binding StopCommand}"
-                                ToolTip.Tip="{DynamicResource Editor.Stop}" AutomationProperties.Name="{DynamicResource Editor.Stop}"
-                                Content="{iconPacks:PhosphorIcons Stop}" />
-                            <Button Classes="icon filled" Command="{Binding PlayPauseCommand}"
-                                ToolTip.Tip="{DynamicResource Editor.PlayPause}" AutomationProperties.Name="{DynamicResource Editor.PlayPause}">
-                                <Panel>
-                                    <iconPacks:PackIconPhosphorIcons Kind="Play" IsVisible="{Binding !IsPlaying}" />
-                                    <iconPacks:PackIconPhosphorIcons Kind="Pause" IsVisible="{Binding IsPlaying}" />
-                                </Panel>
-                            </Button>
-                        </StackPanel>
-                    </ScrollViewer>
+                    <Button Grid.Column="4" Classes="TopBarBtn" Command="{Binding ShowMorePopupCommand}"
+                            IsEnabled="{Binding !IsLoadingProject}" ToolTip.Tip="{DynamicResource Editor.More}"
+                            AutomationProperties.Name="{DynamicResource Editor.More}"
+                            Content="{iconPacks:PhosphorIcons DotsThreeVertical}" />
                 </Grid>
-                <Border x:Name="ProjectActionsDivider" Grid.Column="2" Classes="EditorToolbarDivider" IsVisible="False" />
-                <ScrollViewer x:Name="LandscapeProjectActionsViewport" Grid.Column="3" MaxWidth="144" IsVisible="False"
-                    HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                    <StackPanel x:Name="LandscapeProjectActions" Orientation="Horizontal" IsVisible="False"
-                        IsEnabled="{Binding !IsLoadingProject}" VerticalAlignment="Center">
-                        <Button Classes="TopBarBtn" Command="{Binding SaveCommand}"
-                            ToolTip.Tip="{DynamicResource Editor.Save}" AutomationProperties.Name="{DynamicResource Editor.Save}"
-                            Content="{iconPacks:PhosphorIcons FloppyDisk}" />
-                        <Button Classes="TopBarBtn" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}"
-                            ToolTip.Tip="{DynamicResource Editor.Undo}" AutomationProperties.Name="{DynamicResource Editor.Undo}"
-                            Content="{iconPacks:PhosphorIcons ArrowCounterClockwise}" />
-                        <Button Classes="TopBarBtn" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}"
-                            ToolTip.Tip="{DynamicResource Editor.Redo}" AutomationProperties.Name="{DynamicResource Editor.Redo}"
-                            Content="{iconPacks:PhosphorIcons ArrowClockwise}" />
-                    </StackPanel>
-                </ScrollViewer>
-                <Button Grid.Column="4" Classes="TopBarBtn" Command="{Binding ShowMorePopupCommand}"
-                    IsEnabled="{Binding !IsLoadingProject}" ToolTip.Tip="{DynamicResource Editor.More}"
-                    AutomationProperties.Name="{DynamicResource Editor.More}"
-                    Content="{iconPacks:PhosphorIcons DotsThreeVertical}" />
-            </Grid>
-        </Border>
-
-        <!-- 状态行常驻底部，进度开始或结束时不改变画布尺寸。 -->
-        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
-                BorderBrush="{DynamicResource Sem.Color.OutlineVariant}" BorderThickness="0,1,0,0">
-            <Panel x:Name="ProgressPanel" Height="28" ClipToBounds="True">
-                <Rectangle Fill="{DynamicResource Sem.Color.Success}" Opacity="0.15" HorizontalAlignment="Left">
-                    <Rectangle.Width>
-                        <MultiBinding Converter="{StaticResource ProgressToWidthConverter}">
-                            <Binding Path="ProgressValue" />
-                            <Binding Path="Bounds.Width" ElementName="ProgressPanel" />
-                        </MultiBinding>
-                    </Rectangle.Width>
-                    <Rectangle.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Width" Duration="{x:Static foundation:MotionTokens.DurationLargeMove}" Easing="QuadraticEaseOut" />
-                        </Transitions>
-                    </Rectangle.Transitions>
-                </Rectangle>
-                <Grid x:Name="ProjectStatusText" ColumnDefinitions="2*,3*" ColumnSpacing="8" Margin="16,0">
-                    <TextBlock Text="{Binding ProjectPath, Converter={StaticResource PathToFileName}}"
-                               ToolTip.Tip="{Binding ProjectPath}" TextTrimming="CharacterEllipsis"
-                               FontSize="{x:Static semantic:TypographyTokens.LabelSSize}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding DisplayProgressMessage}" ToolTip.Tip="{Binding DisplayProgressMessage}"
-                               TextTrimming="CharacterEllipsis" TextAlignment="Right"
-                               FontSize="{x:Static semantic:TypographyTokens.LabelSSize}" VerticalAlignment="Center"
-                               Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                </Grid>
-                <!-- 音素化可能长时间等待模型或远程结果，持续动画保持任务状态可见。 -->
-                <ProgressBar IsVisible="{Binding IsPhonemizing}" IsIndeterminate="True"
-                             Height="2" MinHeight="0" VerticalAlignment="Bottom" IsHitTestVisible="False" />
-            </Panel>
-        </Border>
-        <!-- 竖屏高频操作靠近拇指，横屏时同组操作由顶栏呈现。 -->
-        <Border x:Name="PortraitTransportHost" DockPanel.Dock="Bottom"
-                Height="{x:Static localTokens:EditorTokens.ToolbarExtent}" Padding="4"
-                Background="{DynamicResource Sem.Color.SurfaceContainer}"
-                BorderBrush="{DynamicResource Sem.Color.OutlineVariant}" BorderThickness="0,1,0,0">
-            <c:EditorTransportControls MaxWidth="480" />
-        </Border>
-        <!-- 主编辑区，分为走带编曲（上）和钢琴卷帘（下）两大部分
-             第二列用于支持响应式布局 -->
-        <Grid x:Name="EditorGrid" RowDefinitions="200,*" ColumnDefinitions="*,0"
-              IsEnabled="{Binding !IsLoadingProject}">
-            <!-- 走带编曲 -->
-            <c:ArrangementSurface x:Name="Arrangement" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" />
-
-            <!-- 同层编辑区：钢琴卷帘与混音面板互斥挂载。 -->
-            <Panel x:Name="DetailAreaHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" ClipToBounds="True">
-            <c:PianoRollSurface x:Name="PianoSurface" />
-            </Panel>
-
-            <!-- 分割线与拖拽手柄叠加层（仅手柄可命中） -->
-            <Canvas x:Name="SplitOverlay"
-                    Grid.Row="0"
-                    Grid.RowSpan="2"
-                    Grid.Column="0"
-                    Grid.ColumnSpan="2"
-                    ZIndex="350"
-                    ClipToBounds="True">
-                <Border x:Name="SplitGuideLine"
-                        Width="{x:Static local:ViewConstants.EditorSplitLineThickness}"
-                        Height="{x:Static local:ViewConstants.EditorSplitLineThickness}"
-                        Background="{DynamicResource Sem.Color.OutlineVariant}"
-                        IsHitTestVisible="False" />
-
-                <Grid x:Name="SplitDragHandle"
-                      Width="{x:Static local:ViewConstants.EditorSplitHandleWidth}"
-                      Height="{x:Static local:ViewConstants.EditorSplitHandleHeight}"
-                        RenderTransformOrigin="0.5,0.5"
-                      ToolTip.Tip="拖拽调整编辑区布局"
-                      IsHitTestVisible="True">
-                    <Path
-                        Data="M 0,12
-                       C 0,12 3,12 6,6
-                       C 9,0 12,0 12,0
-                       H 36
-                       C 36,0 39,0 42,6
-                       C 45,12 48,12 48,12
-                       C 48,12 45,12 42,18
-                       C 39,24 36,24 36,24
-                       H 12
-                       C 12,24 9,24 6,18
-                       C 3,12 0,12 0,12
-                       Z"
-                        Fill="{DynamicResource Sem.Color.Surface}"
-                        Stroke="{DynamicResource Sem.Color.Outline}"
-                        StrokeThickness="1"
-                        Stretch="Fill" />
-                    <StackPanel Orientation="Vertical"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Spacing="{x:Static foundation:LayoutTokens.SpaceXS}"
-                                IsHitTestVisible="False">
-                        <Rectangle Width="12" Height="2" RadiusX="1" RadiusY="1"
-                                   Fill="{DynamicResource Sem.Color.OnSurfaceVariant}" Opacity="0.58" />
-                        <Rectangle Width="12" Height="2" RadiusX="1" RadiusY="1"
-                                   Fill="{DynamicResource Sem.Color.OnSurfaceVariant}" Opacity="0.58" />
-                    </StackPanel>
-                </Grid>
-            </Canvas>
-
-            <!-- 渲染等待提示（全局悬浮） -->
-            <Border Grid.Row="0" Grid.RowSpan="2"
-                    Grid.Column="0" Grid.ColumnSpan="2"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Top"
-                    Margin="0,48,0,0"
-                    Background="{DynamicResource Sem.Color.Surface}"
-                    BorderBrush="{DynamicResource Sem.Color.OutlineVariant}"
-                    BorderThickness="1"
-                    CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
-                    IsVisible="{Binding IsWaitingRender}"
-                    IsHitTestVisible="False"
-                    ZIndex="1000" Padding="12,8">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="{x:Static localTokens:EditorTokens.RenderShadowBlur}" Color="{DynamicResource Sem.Value.Shadow}" Opacity="{x:Static localTokens:EditorTokens.RenderShadowOpacity}"
-                                      OffsetX="0" OffsetY="{x:Static localTokens:EditorTokens.RenderShadowOffset}" />
-                </Border.Effect>
-                <StackPanel Orientation="Horizontal" Spacing="{x:Static foundation:LayoutTokens.SpaceS}" VerticalAlignment="Center">
-                    <TextBlock Text="●" Foreground="{DynamicResource Sem.Color.Warning}" FontSize="10"
-                               VerticalAlignment="Center" />
-                    <TextBlock Text="{DynamicResource Editor.Rendering}"
-                               Foreground="{DynamicResource Sem.Color.OnSurface}"
-                               FontSize="12"
-                               VerticalAlignment="Center" />
-                </StackPanel>
             </Border>
 
-            <!-- 放大镜控件，置于最顶层，绝对布局于左上角 -->
-            <!-- 将其放在 EditorGrid 的最后，这样它会覆盖在 TrackArea 和 PianoRoll 之上 -->
-            <c:MagnifierControl
-                x:Name="PitchMagnifier"
-                Grid.Row="0" Grid.RowSpan="2"
-                Grid.Column="0" Grid.ColumnSpan="2"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                LensSize="200,200"
-                CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
-                Background="{DynamicResource Sem.Color.SurfaceContainer}"
-                BorderBrush="{DynamicResource Sem.Color.OutlineVariant}"
-                ShadowColor="{DynamicResource Sem.Value.Shadow}"
-                IsHitTestVisible="False"
-                Focusable="False"
-                IsVisible="False"
-                ZIndex="200"
-                Margin="12" />
-        </Grid>
-    </DockPanel>
+            <!-- 状态行常驻底部，进度开始或结束时不改变画布尺寸。 -->
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
+                    BorderBrush="{DynamicResource Sem.Color.OutlineVariant}" BorderThickness="0,1,0,0">
+                <Panel x:Name="ProgressPanel" Height="28" ClipToBounds="True">
+                    <Rectangle Fill="{DynamicResource Sem.Color.Success}" Opacity="0.15" HorizontalAlignment="Left">
+                        <Rectangle.Width>
+                            <MultiBinding Converter="{StaticResource ProgressToWidthConverter}">
+                                <Binding Path="ProgressValue" />
+                                <Binding Path="Bounds.Width" ElementName="ProgressPanel" />
+                            </MultiBinding>
+                        </Rectangle.Width>
+                        <Rectangle.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Width"
+                                                  Duration="{x:Static foundation:MotionTokens.DurationLargeMove}"
+                                                  Easing="QuadraticEaseOut" />
+                            </Transitions>
+                        </Rectangle.Transitions>
+                    </Rectangle>
+                    <Grid x:Name="ProjectStatusText" ColumnDefinitions="2*,3*" ColumnSpacing="8" Margin="16,0">
+                        <TextBlock Text="{Binding ProjectPath, Converter={StaticResource PathToFileName}}"
+                                   ToolTip.Tip="{Binding ProjectPath}" TextTrimming="CharacterEllipsis"
+                                   FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding DisplayProgressMessage}"
+                                   ToolTip.Tip="{Binding DisplayProgressMessage}"
+                                   TextTrimming="CharacterEllipsis" TextAlignment="Right"
+                                   FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                    </Grid>
+                    <!-- 音素化可能长时间等待模型或远程结果，持续动画保持任务状态可见。 -->
+                    <ProgressBar IsVisible="{Binding IsPhonemizing}" IsIndeterminate="True"
+                                 Height="2" MinHeight="0" VerticalAlignment="Bottom" IsHitTestVisible="False" />
+                </Panel>
+            </Border>
+            <!-- 竖屏高频操作靠近拇指，横屏时同组操作由顶栏呈现。 -->
+            <Border x:Name="PortraitTransportHost" DockPanel.Dock="Bottom"
+                    Height="{x:Static localTokens:EditorTokens.ToolbarExtent}" Padding="4"
+                    Background="{DynamicResource Sem.Color.SurfaceContainer}"
+                    BorderBrush="{DynamicResource Sem.Color.OutlineVariant}" BorderThickness="0,1,0,0">
+                <c:EditorTransportControls MaxWidth="480" />
+            </Border>
+            <!-- 主编辑区，分为走带编曲（上）和钢琴卷帘（下）两大部分
+             第二列用于支持响应式布局 -->
+            <Grid x:Name="EditorGrid" RowDefinitions="200,*" ColumnDefinitions="*,0"
+                  IsEnabled="{Binding !IsLoadingProject}">
+                <!-- 走带编曲 -->
+                <c:ArrangementSurface x:Name="Arrangement" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" />
+
+                <!-- 同层编辑区：钢琴卷帘与混音面板互斥挂载。 -->
+                <Panel x:Name="DetailAreaHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" ClipToBounds="True">
+                    <c:PianoRollSurface x:Name="PianoSurface" />
+                </Panel>
+
+                <!-- 分割线与拖拽手柄叠加层（仅手柄可命中） -->
+                <Canvas x:Name="SplitOverlay"
+                        Grid.Row="0"
+                        Grid.RowSpan="2"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        ZIndex="350"
+                        ClipToBounds="True">
+                    <Border x:Name="SplitGuideLine"
+                            Width="{x:Static local:ViewConstants.EditorSplitLineThickness}"
+                            Height="{x:Static local:ViewConstants.EditorSplitLineThickness}"
+                            Background="{DynamicResource Sem.Color.OutlineVariant}"
+                            IsHitTestVisible="False" />
+
+                    <Grid x:Name="SplitDragHandle"
+                          Width="{x:Static local:ViewConstants.EditorSplitHandleWidth}"
+                          Height="{x:Static local:ViewConstants.EditorSplitHandleHeight}"
+                          RenderTransformOrigin="0.5,0.5"
+                          ToolTip.Tip="拖拽调整编辑区布局"
+                          IsHitTestVisible="True">
+                        <Path
+                            Data="M 0,12
+                                   C 0,12 3,12 6,6
+                                   C 9,0 12,0 12,0
+                                   H 36
+                                   C 36,0 39,0 42,6
+                                   C 45,12 48,12 48,12
+                                   C 48,12 45,12 42,18
+                                   C 39,24 36,24 36,24
+                                   H 12
+                                   C 12,24 9,24 6,18
+                                   C 3,12 0,12 0,12
+                                   Z"
+                            Fill="{DynamicResource Sem.Color.Surface}"
+                            Stroke="{DynamicResource Sem.Color.Outline}"
+                            StrokeThickness="1"
+                            Stretch="Fill" />
+                        <StackPanel Orientation="Vertical"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}"
+                                    IsHitTestVisible="False">
+                            <Rectangle Width="12" Height="2" RadiusX="1" RadiusY="1"
+                                       Fill="{DynamicResource Sem.Color.OnSurfaceVariant}" Opacity="0.58" />
+                            <Rectangle Width="12" Height="2" RadiusX="1" RadiusY="1"
+                                       Fill="{DynamicResource Sem.Color.OnSurfaceVariant}" Opacity="0.58" />
+                        </StackPanel>
+                    </Grid>
+                </Canvas>
+
+                <!-- 渲染等待提示（全局悬浮） -->
+                <Border Grid.Row="0" Grid.RowSpan="2"
+                        Grid.Column="0" Grid.ColumnSpan="2"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="0,48,0,0"
+                        Background="{DynamicResource Sem.Color.Surface}"
+                        BorderBrush="{DynamicResource Sem.Color.OutlineVariant}"
+                        BorderThickness="1"
+                        CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
+                        IsVisible="{Binding IsWaitingRender}"
+                        IsHitTestVisible="False"
+                        ZIndex="1000" Padding="12,8">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="{x:Static localTokens:EditorTokens.RenderShadowBlur}"
+                                          Color="{DynamicResource Sem.Value.Shadow}"
+                                          Opacity="{x:Static localTokens:EditorTokens.RenderShadowOpacity}"
+                                          OffsetX="0" OffsetY="{x:Static localTokens:EditorTokens.RenderShadowOffset}" />
+                    </Border.Effect>
+                    <StackPanel Orientation="Horizontal" Spacing="{x:Static foundation:LayoutTokens.SpaceS}"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="●" Foreground="{DynamicResource Sem.Color.Warning}" FontSize="10"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource Editor.Rendering}"
+                                   Foreground="{DynamicResource Sem.Color.OnSurface}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- 放大镜控件，置于最顶层，绝对布局于左上角 -->
+                <!-- 将其放在 EditorGrid 的最后，这样它会覆盖在 TrackArea 和 PianoRoll 之上 -->
+                <c:MagnifierControl
+                    x:Name="PitchMagnifier"
+                    Grid.Row="0" Grid.RowSpan="2"
+                    Grid.Column="0" Grid.ColumnSpan="2"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    LensSize="200,200"
+                    CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
+                    Background="{DynamicResource Sem.Color.SurfaceContainer}"
+                    BorderBrush="{DynamicResource Sem.Color.OutlineVariant}"
+                    ShadowColor="{DynamicResource Sem.Value.Shadow}"
+                    IsHitTestVisible="False"
+                    Focusable="False"
+                    IsVisible="False"
+                    ZIndex="200"
+                    Margin="12" />
+            </Grid>
+        </DockPanel>
         <!-- 选区工具栏高于编辑页所有内容，空白区域不阻断画布输入。 -->
         <themeControls:FloatingToolbar x:Name="PartToolbar" ZIndex="2000" IconOnly="True"
                                        AnchorHorizontalAlignment="Left"

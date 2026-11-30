@@ -6,6 +6,7 @@ using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using OpenUtauMobile.Services.Projects;
+using ReactiveUI.Fody.Helpers;
 using Serilog;
 
 namespace OpenUtauMobile.ViewModels;
@@ -17,6 +18,7 @@ public partial class EditorViewModel
 {
     private bool _viewportInputActive;
     private Task<bool>? _manualSaveTask;
+    [Reactive] public bool IsHorizontalZooming { get; private set; }
     public bool CanNavigateViewport => _inputState is TrackInputState.Idle or TrackInputState.Panning;
     public bool SupportsVerticalZoom => false;
 
@@ -39,14 +41,27 @@ public partial class EditorViewModel
     public void ZoomViewport(double scaleX, double scaleY, Point anchor)
     {
         double tick = TickOffset + anchor.X / TickWidth;
-        TickWidth = Math.Clamp(TickWidth * scaleX, ViewConstants.TickWidthMin, ViewConstants.TickWidthMax);
+        ApplyHorizontalZoom(scaleX);
         TickOffset = tick - anchor.X / TickWidth;
         InvalidateMaxOffsets();
         ApplyViewportLimits();
         RequestInvalidateVisual?.Invoke();
     }
 
-    public void EndViewportInput(bool hadZoomInput, bool interrupted) => _viewportInputActive = false;
+    public void EndViewportInput(bool hadZoomInput, bool interrupted)
+    {
+        _viewportInputActive = false;
+        IsHorizontalZooming = false;
+    }
+
+    /// <summary>在首个横向缩放变化前保留当前波形缓存。</summary>
+    private void ApplyHorizontalZoom(double scale)
+    {
+        double width = Math.Clamp(TickWidth * scale, ViewConstants.TickWidthMin, ViewConstants.TickWidthMax);
+        if (width == TickWidth) return;
+        IsHorizontalZooming = true;
+        TickWidth = width;
+    }
 
     /// <summary>重复请求等待同一保存事务，失败不会放行保存并退出。</summary>
     public Task<bool> SaveFromInputAsync(bool saveAs) =>

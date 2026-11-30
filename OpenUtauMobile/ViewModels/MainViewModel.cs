@@ -41,7 +41,7 @@ public class MainViewModel : ViewModelBase
         try
         {
             EditorViewModel? editor = ActiveEditor;
-            EditorViewModel.PreparedProject preparedProject;
+            UProject preparedProject;
             try
             {
                 preparedProject = await EditorViewModel.PrepareProjectAsync(options);
@@ -284,7 +284,7 @@ public class MainViewModel : ViewModelBase
                 return;
             }
             ProjectOpenOptions options = new(request.LocalPath, ProjectOpenKind.ExternalCopy, request.DeleteSourceAfterRead);
-            EditorViewModel.PreparedProject prepared = await EditorViewModel.PrepareProjectAsync(options);
+            UProject prepared = await EditorViewModel.PrepareProjectAsync(options);
             if (CurrentViewModel != source || !await ConfirmCloseAsync() || CurrentViewModel != source) return;
 
             // 连同覆盖在编辑器上的工具页一起移除，避免两个编辑器共用同一工程。

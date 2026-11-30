@@ -1,12 +1,9 @@
 using System;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using Avalonia.Threading;
 using OpenUtau.Core;
 using OpenUtau.Core.Format;
@@ -17,6 +14,7 @@ using OpenUtauMobile.ViewModels;
 
 namespace OpenUtauMobile.Controls;
 
+/// <summary>钢琴卷帘音频模式中的波形及编辑范围。</summary>
 public class WaveCanvas : Control, ICmdSubscriber
 {
     // 波形数据
@@ -49,64 +47,50 @@ public class WaveCanvas : Control, ICmdSubscriber
         set => SetValue(TickOffsetProperty, value);
     }
 
-    private PianoRollViewModel? ViewModel { get; set; }
+    public static readonly StyledProperty<IBrush?> WaveformFillProperty =
+        AvaloniaProperty.Register<WaveCanvas, IBrush?>(nameof(WaveformFill));
 
-    /// <summary>
-    /// 波形缓存。
-    /// 视口变化时标记为脏，下帧重绘。
-    /// </summary>
-    private sealed class WaveCache : IDisposable
+    public static readonly StyledProperty<bool> IsHorizontalZoomingProperty =
+        AvaloniaProperty.Register<WaveCanvas, bool>(nameof(IsHorizontalZooming));
+
+    public IBrush? WaveformFill
     {
-        public WriteableBitmap? Bitmap;
-
-        // 与 Bitmap 同尺寸的 int[] 像素缓冲，复用以减少 GC 压力
-        public int[] PixelData = [];
-        public bool IsDirty = true;
-
-        public int PartPosition;
-        public int PartDuration;
-
-        public void Dispose()
-        {
-            Bitmap?.Dispose();
-            Bitmap = null;
-        }
+        get => GetValue(WaveformFillProperty);
+        set => SetValue(WaveformFillProperty, value);
     }
 
-    private WaveCache? _waveCache;
+    public bool IsHorizontalZooming
+    {
+        get => GetValue(IsHorizontalZoomingProperty);
+        set => SetValue(IsHorizontalZoomingProperty, value);
+    }
+
+    private PianoRollViewModel? ViewModel => DataContext as PianoRollViewModel;
+    private readonly WavePartEnvelopeCache _waveforms;
     private Task<WavePeaks>? _pendingPeaks;
+    private bool _attached;
 
     static WaveCanvas()
     {
-        AffectsRender<WaveCanvas>(
-            WavePartProperty,
-            TickWidthProperty,
-            TickOffsetProperty);
+        AffectsRender<WaveCanvas>(WavePartProperty, TickWidthProperty, TickOffsetProperty,
+            WaveformFillProperty, IsHorizontalZoomingProperty);
     }
+
+    public WaveCanvas() => _waveforms = new WavePartEnvelopeCache(this);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-
-        // 视口参数变化时标记波形缓存为脏
-        if (change.Property == TickOffsetProperty ||
-            change.Property == TickWidthProperty)
-        {
-            if (_waveCache != null)
-                _waveCache.IsDirty = true;
-        }
-
-        if (change.Property == WavePartProperty)
-        {
-            if (_waveCache != null)
-                _waveCache.IsDirty = true;
-            ObservePeaks();
-        }
+        if (change.Property != WavePartProperty || !_attached) return;
+        _waveforms.Clear();
+        _pendingPeaks = null;
+        ObservePeaks();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        _attached = true;
         DocManager.Inst.AddSubscriber(this);
         ObservePeaks();
     }
@@ -114,30 +98,25 @@ public class WaveCanvas : Control, ICmdSubscriber
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
+        _attached = false;
         DocManager.Inst.RemoveSubscriber(this);
         _pendingPeaks = null;
+        _waveforms.Clear();
     }
 
-    /// <summary>
-    /// 波形峰值在后台完成后，请求 UI 线程重绘当前分片。
-    /// </summary>
+    /// <summary>当前分片的波形加载完成后重新绘制。</summary>
     private void ObservePeaks()
     {
         UWavePart? part = WavePart;
         Task<WavePeaks>? peaks = part?.Peaks;
-        if (peaks == null || peaks.IsCompleted || ReferenceEquals(peaks, _pendingPeaks))
-            return;
+        if (peaks == null || peaks.IsCompleted || ReferenceEquals(peaks, _pendingPeaks)) return;
 
         _pendingPeaks = peaks;
-        peaks.ContinueWith(_ => Dispatcher.UIThread.Post(() =>
+        peaks.ContinueWith(task => Dispatcher.UIThread.Post(() =>
         {
-            if (!ReferenceEquals(_pendingPeaks, peaks) || !ReferenceEquals(WavePart, part))
-                return;
-
+            if (!ReferenceEquals(_pendingPeaks, task) || !ReferenceEquals(WavePart, part)) return;
             _pendingPeaks = null;
-            if (_waveCache != null)
-                _waveCache.IsDirty = true;
-            InvalidateVisual();
+            if (ReferenceEquals(part?.Peaks, task) && task.IsCompletedSuccessfully) InvalidateVisual();
         }), TaskScheduler.Default);
     }
 
@@ -145,243 +124,42 @@ public class WaveCanvas : Control, ICmdSubscriber
     {
         base.Render(context);
 
-        // 绘制透明背景以启用指针事件
+        // 透明背景保留指针命中区域。
         context.DrawRectangle(Brushes.Transparent, null, new Rect(Bounds.Size));
-        DrawBound(context);
+        UWavePart? part = WavePart;
+        double x = part == null ? 0 : (part.position - TickOffset) * TickWidth;
+        double width = part == null ? 0 : part.Duration * TickWidth;
+        DrawBound(context, part, x, x + width);
 
-        if (WavePart == null || ViewModel == null) return;
-
-        // Peaks 尚未加载完成时直接返回
-        if (!WavePart.Peaks.IsCompletedSuccessfully) return;
-        if (WavePart.Peaks.Result is null) return;
-
-        _waveCache ??= new WaveCache();
-
-        if (!_waveCache.IsDirty && (_waveCache.PartPosition != WavePart.position || _waveCache.PartDuration != WavePart.Duration))
-            _waveCache.IsDirty = true;
-
-        if (_waveCache.IsDirty)
-        {
-            RedrawWaveCache(WavePart);
-            _waveCache.IsDirty = false;
-        }
-
-        if (_waveCache.Bitmap == null) return;
-
-        // 与 PartsCanvas 对齐的 srcRect/dstRect 计算
-        // 位图 x=0 对应视口左边缘（TickOffset）
-        double partXInView = (WavePart.position - TickOffset) * TickWidth;
-
-        // srcRect: 位图中绘制了波形的区域
-        // - 左边缘：max(0, partXInView)（part 起点在视口内的像素位置，或 0 如果 part 从视口左侧开始）
-        // - 右边缘：min(bitmapWidth, partXInView + partWidth)
-        double partEndXInView = partXInView + WavePart.Duration * TickWidth;
-        int srcLeft = (int)Math.Max(0, partXInView);
-        int srcRight = (int)Math.Min(_waveCache.Bitmap.PixelSize.Width,
-            Math.Min(partEndXInView, Bounds.Width));
-
-        if (srcRight <= srcLeft) return;
-
-        Rect srcRect = new(srcLeft, 0, srcRight - srcLeft, _waveCache.Bitmap.PixelSize.Height);
-        Rect dstRect = new(srcLeft, 0, srcRight - srcLeft, Bounds.Height);
-
-        context.DrawImage(_waveCache.Bitmap, srcRect, dstRect);
+        if (part == null || WaveformFill is not { } fill) return;
+        ObservePeaks();
+        _waveforms.BeginFrame(TickWidth, IsHorizontalZooming);
+        _waveforms.Draw(context, part, DocManager.Inst.Project.timeAxis,
+            new Rect(x, 0, width, Bounds.Height), Bounds.Width, fill);
+        _waveforms.EndFrame();
     }
 
-    // TODO: 颜色有问题，看不见
-    private void DrawBound(DrawingContext context)
+    /// <summary>标记分片左右两侧的不可编辑范围。</summary>
+    private void DrawBound(DrawingContext context, UWavePart? part, double start, double end)
     {
-        if (ViewModel == null) return;
-        if (WavePart == null)
+        IBrush brush = ThemeResources.GetBrush("Sem.Color.GlassOverlay");
+        if (part == null)
         {
-            context.DrawRectangle(ThemeResources.GetBrush("Sem.Color.GlassOverlay"), null, new Rect(Bounds.Size));
+            context.DrawRectangle(brush, null, new Rect(Bounds.Size));
             return;
         }
 
-        // 绘制遮罩：Part 的 position 左侧和 End 右侧区域不可编辑
-        double partStartX = ViewModel.TickToPointX(WavePart.position);
-        double partEndX = ViewModel.TickToPointX(WavePart.End);
-        if (partStartX > 0)
+        if (start > 0)
         {
-            double maskWidth = Math.Min(partStartX, Bounds.Width);
             using (context.PushOpacity(0.5))
-            {
-                context.DrawRectangle(ThemeResources.GetBrush("Sem.Color.GlassOverlay"), null,
-                    new Rect(0, 0, maskWidth, Bounds.Height));
-            }
+                context.DrawRectangle(brush, null, new Rect(0, 0, Math.Min(start, Bounds.Width), Bounds.Height));
         }
-
-        if (partEndX < Bounds.Width)
+        if (end < Bounds.Width)
         {
-            double maskLeft = Math.Max(partEndX, 0);
+            double left = Math.Max(end, 0);
             using (context.PushOpacity(0.5))
-            {
-                context.DrawRectangle(ThemeResources.GetBrush("Sem.Color.GlassOverlay"), null,
-                    new Rect(maskLeft, 0, Bounds.Width - maskLeft, Bounds.Height));
-            }
+                context.DrawRectangle(brush, null, new Rect(left, 0, Bounds.Width - left, Bounds.Height));
         }
-    }
-
-    /// <summary>
-    /// 取得或创建 <see cref="WaveCache"/>。
-    /// 位图宽度基于当前视口宽度和缓冲，支持任意Duration和TickWidth。
-    /// 按128px步进扩容以平衡性能和内存。
-    /// </summary>
-    private WaveCache GetOrCreateWaveCache()
-    {
-        _waveCache ??= new WaveCache();
-
-        // 位图需要容纳视口宽度加上缓冲，以支持平滑滚动
-        // 缓冲大小 = 视口宽度的50%，最少256px
-        double bufferWidth = Math.Max(256, Bounds.Width * 0.5);
-        int neededW = 128 * ((int)((Bounds.Width + bufferWidth) / 128) + 1);
-        int neededH = Math.Max(1, (int)Bounds.Height);
-
-        if (_waveCache.Bitmap == null ||
-            _waveCache.Bitmap.PixelSize.Width < neededW ||
-            _waveCache.Bitmap.PixelSize.Height != neededH)
-        {
-            _waveCache.Dispose();
-            PixelSize size = new(neededW, neededH);
-            _waveCache.Bitmap = new WriteableBitmap(size, new Vector(96, 96),
-                PixelFormat.Rgba8888, AlphaFormat.Unpremul);
-            _waveCache.PixelData = new int[size.Width * size.Height];
-        }
-
-        return _waveCache;
-    }
-
-    /// <summary>
-    /// 将 Peaks 数据写入波形缓存的位图。
-    /// <para>
-    /// - 位图坐标系以**视口左边缘**为 x=0（而非 part.position）
-    /// - 位图 x 与绝对 tick 的关系：posTick = TickOffset + x / TickWidth
-    /// - 只绘制 part 在视口内可见的部分，其余列保持透明
-    /// </para>
-    /// 支持单声道（振幅居中）和双声道（上下各占一半）。
-    /// </summary>
-    private void RedrawWaveCache(UWavePart part)
-    {
-        if (!part.Peaks.IsCompletedSuccessfully || ReferenceEquals(part.Peaks.Result, null))
-            return;
-
-        WavePeaks peaks = part.Peaks.Result;
-        _ = GetOrCreateWaveCache(); // 确保位图已创建
-
-        WriteableBitmap bitmap = _waveCache!.Bitmap!;
-        int[] data = _waveCache!.PixelData;
-        int bmpW = bitmap.PixelSize.Width;
-        int bmpH = bitmap.PixelSize.Height;
-
-        Array.Clear(data, 0, data.Length);
-
-        TimeAxis timeAxis = DocManager.Inst.Project.timeAxis;
-        double offsetMs = timeAxis.TickPosToMsPos(part.position);
-
-        // 振幅到像素的缩放系数（上下各留 2px 内边距）
-        double monoChnlAmp = (bmpH - 4.0) / 2.0; // 单声道：全高居中
-        double stereoChnlAmp = (bmpH - 6.0) / 4.0; // 双声道：各占上下一半
-
-        // 计算绘制起始列
-        // 位图 x=0 对应视口左边缘（TickOffset）
-        int x = 0;
-        if (TickOffset <= part.position)
-        {
-            // Part 起点在视口内或右侧：从 part 起点对应的位图列开始
-            x = (int)(TickWidth * (part.position - TickOffset));
-        }
-
-        // 初始 tick 与样本索引
-        int posTick = (int)(TickOffset + x / TickWidth);
-        double posMs = timeAxis.TickPosToMsPos(posTick);
-        int sampleIndex = Math.Clamp(
-            (int)(peaks.SampleRate * (posMs - offsetMs) * 0.001),
-            0, peaks.Frames);
-
-        float[] lastSMin = new float[peaks.Channels];
-        float[] lastSMax = new float[peaks.Channels];
-        bool hasPeak = false;
-
-        while (x < bmpW)
-        {
-            // 超出 part 范围则停止
-            if (posTick >= part.position + part.Duration)
-                break;
-
-            int nextPosTick = (int)(TickOffset + (x + 1) / TickWidth);
-            double nextPosMs = timeAxis.TickPosToMsPos(nextPosTick);
-            int nextSampleIndex = Math.Clamp(
-                (int)(peaks.SampleRate * (nextPosMs - offsetMs) * 0.001),
-                0, peaks.Frames);
-
-            if (nextSampleIndex > sampleIndex)
-            {
-                hasPeak = true;
-                for (int ch = 0; ch < peaks.Channels; ch++)
-                {
-                    peaks.MinMax(ch, sampleIndex, nextSampleIndex, out float sMin, out float sMax);
-                    lastSMin[ch] = Math.Clamp(sMin, -1, 1);
-                    lastSMax[ch] = Math.Clamp(sMax, -1, 1);
-                }
-            }
-            else if (!hasPeak && posTick >= part.position && sampleIndex < peaks.Frames)
-            {
-                hasPeak = true;
-                for (int ch = 0; ch < peaks.Channels; ch++)
-                {
-                    peaks.MinMax(ch, sampleIndex, sampleIndex + 1, out float sMin, out float sMax);
-                    lastSMin[ch] = Math.Clamp(sMin, -1, 1);
-                    lastSMax[ch] = Math.Clamp(sMax, -1, 1);
-                }
-            }
-
-            if (hasPeak)
-            {
-                for (int ch = 0; ch < peaks.Channels; ch++)
-                {
-                    double ySpan = peaks.Channels == 1 ? monoChnlAmp : stereoChnlAmp;
-                    double yOffset = ch == 1 ? monoChnlAmp : 0.0;
-
-                    int y1 = (int)(ySpan * (1.0 - lastSMin[ch]) + yOffset) + 2;
-                    int y2 = (int)(ySpan * (1.0 - lastSMax[ch]) + yOffset) + 2;
-                    DrawPeak(data, bmpW, bmpH, x, y1, y2);
-                }
-            }
-
-            x++;
-            posTick = nextPosTick;
-            sampleIndex = nextSampleIndex;
-        }
-
-        using ILockedFramebuffer frameBuffer = bitmap.Lock();
-        Marshal.Copy(data, 0, frameBuffer.Address, data.Length);
-
-        _waveCache.PartPosition = part.position;
-        _waveCache.PartDuration = part.Duration;
-    }
-
-    /// <summary>
-    /// 在像素缓冲 <paramref name="data"/> 的第 <paramref name="x"/> 列，
-    /// 从 y1 到 y2 写入白色像素（越界自动夹紧）。
-    /// </summary>
-    private static void DrawPeak(int[] data, int width, int height, int x, int y1, int y2)
-    {
-        const int white = unchecked((int)0xFFFFFFFF);
-        if (y1 > y2) (y1, y2) = (y2, y1);
-        y1 = Math.Clamp(y1, 0, height - 1);
-        y2 = Math.Clamp(y2, 0, height - 1);
-        for (int y = y1; y <= y2; y++)
-            data[x + width * y] = white;
-    }
-
-    protected override void OnDataContextChanged(EventArgs e)
-    {
-        base.OnDataContextChanged(e);
-        if (DataContext is not PianoRollViewModel vm) return;
-
-        ViewModel?.RequestInvalidateVisual -= InvalidateVisual;
-        ViewModel = vm;
-        ViewModel.RequestInvalidateVisual += InvalidateVisual;
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -408,14 +186,11 @@ public class WaveCanvas : Control, ICmdSubscriber
         ViewModel?.Gesture.OnPointerCancelled(e, this);
     }
 
+    /// <summary>音频分片或工程时轴更新时请求重绘，由缓存判断哪些数据失效。</summary>
     public void OnNext(UCommand cmd, bool isUndo)
     {
-        switch (cmd)
-        {
-            case PartCommand:
-                _waveCache?.IsDirty = true;
-                InvalidateVisual();
-                break;
-        }
+        if (cmd is ProjectCommand or LoadProjectNotification ||
+            cmd is PartCommand partCommand && ReferenceEquals(partCommand.part, WavePart))
+            InvalidateVisual();
     }
 }
