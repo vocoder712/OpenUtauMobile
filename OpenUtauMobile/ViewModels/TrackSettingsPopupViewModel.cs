@@ -37,10 +37,10 @@ public sealed class TrackSettingsPopupViewModel : PopupViewModelBase, IDisposabl
 {
     private readonly UProject project;
     private readonly UTrack track;
-    private readonly TrackPreparationOwner owner;
-    private readonly URenderSettings originalRenderSettings;
+    private TrackPreparationOwner owner;
+    private URenderSettings originalRenderSettings;
     private readonly string? originalExpressionGraph;
-    private readonly USinger? originalSinger;
+    private USinger? originalSinger;
     private readonly Phonemizer originalPhonemizer;
     private readonly UExpressionDescriptor[] originalTrackExpressions;
     private Phonemizer draftPhonemizer;
@@ -151,6 +151,24 @@ public sealed class TrackSettingsPopupViewModel : PopupViewModelBase, IDisposabl
             changingSelection = false;
             UpdateDirtyState();
         }
+    }
+
+    /// <summary>同步已经提交的歌手清空，以便继续编辑这条轨道的其余设置。</summary>
+    internal void SyncClearedSinger()
+    {
+        owner = new(project, track);
+        originalSinger = null;
+        originalRenderSettings = track.RendererSettings.Clone();
+        draftRenderSettings = originalRenderSettings.Clone();
+        classicDraftInitialized = false;
+        DraftSinger = null;
+        DraftSingerName = L.S("TrackSettings.NoSinger");
+        HasSinger = false;
+        DraftRenderer = draftRenderSettings.renderer ?? string.Empty;
+        DraftResampler = draftRenderSettings.resampler ?? string.Empty;
+        DraftWavtool = draftRenderSettings.wavtool ?? string.Empty;
+        UpdateDirtyState();
+        RebuildRendererChoices(false);
     }
 
     public void SetPhonemizer(Phonemizer phonemizer)

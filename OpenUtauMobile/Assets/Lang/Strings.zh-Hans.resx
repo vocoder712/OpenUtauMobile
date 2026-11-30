@@ -1213,6 +1213,8 @@
   <data name="Picker.Singer.Title" xml:space="preserve">
     <value>选择歌手</value>
   </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>清空歌手</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>清空了轨道 {0} 的歌手。</value></data>
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>选择音素器</value>
   </data>

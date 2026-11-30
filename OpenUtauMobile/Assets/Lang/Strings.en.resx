@@ -1213,6 +1213,8 @@
   <data name="Picker.Singer.Title" xml:space="preserve">
     <value>Select Singer</value>
   </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>Clear singer</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>Cleared the singer for track {0}.</value></data>
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>Select Phonemizer</value>
   </data>

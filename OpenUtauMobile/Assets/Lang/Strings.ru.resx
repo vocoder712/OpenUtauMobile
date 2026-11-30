@@ -1136,6 +1136,8 @@
   <data name="Picker.Singer.Title" xml:space="preserve">
     <value>Выбрать банк</value>
   </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>Очистить банк</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>Банк для дорожки «{0}» очищен.</value></data>
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>Выбрать фонемайзер</value>
   </data>

@@ -6,17 +6,21 @@
     xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
     xmlns:c="clr-namespace:OpenUtauMobile.Controls"
     xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
-    xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
+    xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
     mc:Ignorable="d"
     x:Class="OpenUtauMobile.Controls.SingerPickerPopup"
     d:DataContext="{d:DesignInstance Type=vm:SingerPickerViewModel, IsDesignTimeCreatable=False}"
     x:DataType="vm:SingerPickerViewModel"
     Classes="PopupDialogRoot DialogHeightList">
     <c:DialogShell CloseCommand="{Binding CancelCommand}" Header="{DynamicResource Picker.Singer.Title}">
-        <DockPanel>
-            <!-- 标题栏 -->
-            <!-- 歌手列表 -->
-            <c:SingerList Singers="{Binding Singers}" SelectSingerCommand="{Binding SelectSingerCommand}" />
-        </DockPanel>
+        <c:DialogShell.HeaderAction>
+            <Button Classes="icon DialogHeaderAction" Command="{Binding ClearSingerCommand}"
+                    ToolTip.Tip="{DynamicResource Picker.Singer.Clear}"
+                    AutomationProperties.Name="{DynamicResource Picker.Singer.Clear}">
+                <iconPacks:PackIconPhosphorIcons Kind="ArrowCounterClockwise"
+                    Width="{x:Static semantic:IconTokens.Standard}" Height="{x:Static semantic:IconTokens.Standard}" />
+            </Button>
+        </c:DialogShell.HeaderAction>
+        <c:SingerList Singers="{Binding Singers}" SelectSingerCommand="{Binding SelectSingerCommand}" />
     </c:DialogShell>
 </UserControl>

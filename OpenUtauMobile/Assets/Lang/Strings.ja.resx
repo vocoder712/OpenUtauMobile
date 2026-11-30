@@ -1213,6 +1213,8 @@
   <data name="Picker.Singer.Title" xml:space="preserve">
     <value>シンガーを選択</value>
   </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>シンガーをクリア</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>トラック「{0}」のシンガーをクリアしました。</value></data>
   <data name="Picker.Phonemizer.Title" xml:space="preserve">
     <value>音素変換器を選択</value>
   </data>
