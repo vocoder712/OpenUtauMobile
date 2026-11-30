@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,6 +11,7 @@ using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.ViewModels;
+using static OpenUtauMobile.Controls.WaveformEnvelope;
 
 namespace OpenUtauMobile.Controls;
 
@@ -22,9 +22,7 @@ public sealed partial class PhraseWaveformCanvas : Control, ICmdSubscriber
     private const double AmplitudeScale = 30; // 波形振幅1.0f高度，单位像素。
     private const int FadeTicks = 120; // 波形淡入淡出区间，单位tick。
     private const int SampleRate = 44100;
-    private const int TileColumns = 256;
     private const int ColdTileLimit = 96;
-    private const double BuildBudgetMs = 4;
 
     public static readonly StyledProperty<ISolidColorBrush?> BaseBrushProperty =
         AvaloniaProperty.Register<PhraseWaveformCanvas, ISolidColorBrush?>(nameof(BaseBrush));
@@ -352,14 +350,6 @@ public sealed partial class PhraseWaveformCanvas : Control, ICmdSubscriber
     {
         _frameQueued = false;
         if (_ready) InvalidateVisual();
-    }
-
-    private static bool HasBuildBudget(ref long start, ref bool deferred)
-    {
-        if (start == 0) start = Stopwatch.GetTimestamp();
-        if (Stopwatch.GetElapsedTime(start).TotalMilliseconds < BuildBudgetMs) return true;
-        deferred = true;
-        return false;
     }
 
     private readonly record struct PhraseRange(int Index, int First, int Last, int Start, int End, RenderPhrase Phrase,

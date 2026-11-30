@@ -1687,12 +1687,15 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         InterruptPanMotionIfRunning();
 
         double centerTick = CanvasXToTick(center.X);
-        TickWidth *= scaleX;
+        ApplyHorizontalZoom(scaleX);
         TickOffset = centerTick - center.X / TickWidth;
         TickOffset -= panDelta.X / TickWidth;
         InvalidateMaxOffsets(); // 更新视口限制缓存
         ApplyViewportLimits(); // 施加视口限制
     }
+
+    /// <summary>捏合结束后按最终横向缩放比例刷新波形缓存。</summary>
+    public void OnGesturePinchEnd() => IsHorizontalZooming = false;
 
     /// <summary>
     /// 双指点击

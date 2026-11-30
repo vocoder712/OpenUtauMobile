@@ -1,16 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using System.Runtime.InteropServices;
-using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Avalonia.Media.TextFormatting;
-using Avalonia.Platform;
+using Avalonia.Threading;
 using DynamicData.Binding;
 using OpenUtau.Core;
 using OpenUtau.Core.Format;
@@ -48,6 +45,12 @@ public partial class PartsCanvas : Control, ICmdSubscriber
     public static readonly StyledProperty<double> TrackOffsetProperty =
         AvaloniaProperty.Register<PartsCanvas, double>(nameof(TrackOffset));
 
+    public static readonly StyledProperty<IBrush?> WaveformFillProperty =
+        AvaloniaProperty.Register<PartsCanvas, IBrush?>(nameof(WaveformFill));
+
+    public static readonly StyledProperty<bool> IsHorizontalZoomingProperty =
+        AvaloniaProperty.Register<PartsCanvas, bool>(nameof(IsHorizontalZooming));
+
     // 选中的 Parts 列表
     public static readonly StyledProperty<ObservableCollectionExtended<UPart>> SelectedPartsProperty =
         AvaloniaProperty.Register<PartsCanvas, ObservableCollectionExtended<UPart>>(nameof(SelectedParts));
@@ -78,6 +81,18 @@ public partial class PartsCanvas : Control, ICmdSubscriber
     {
         get => GetValue(TrackOffsetProperty);
         set => SetValue(TrackOffsetProperty, value);
+    }
+
+    public IBrush? WaveformFill
+    {
+        get => GetValue(WaveformFillProperty);
+        set => SetValue(WaveformFillProperty, value);
+    }
+
+    public bool IsHorizontalZooming
+    {
+        get => GetValue(IsHorizontalZoomingProperty);
+        set => SetValue(IsHorizontalZoomingProperty, value);
     }
 
     public ObservableCollectionExtended<UPart> SelectedParts
@@ -116,31 +131,8 @@ public partial class PartsCanvas : Control, ICmdSubscriber
     private readonly Dictionary<UVoicePart, ToneRangeEntry>
         _toneRangeCache = []; // 缓存 UVoicePart 的音符 tone 范围，避免每帧扫描所有音符计算范围
 
-    /// <summary>
-    /// UWavePart 的波形位图缓存。
-    /// 视口（TickOffset / TickWidth / TrackHeight）变化时标记为脏，下帧重绘。
-    /// </summary>
-    private sealed class WaveCache : IDisposable
-    {
-        public WriteableBitmap? Bitmap;
-
-        // 与 Bitmap 同尺寸的 int[] 像素缓冲，复用以减少 GC 压力
-        public int[] PixelData = [];
-        public bool IsDirty = true;
-
-        public int PartPosition;
-        public int PartDuration;
-        public int PeakColor;
-
-        public void Dispose()
-        {
-            Bitmap?.Dispose();
-            Bitmap = null;
-        }
-    }
-
-    private readonly Dictionary<UWavePart, WaveCache> _waveCache = [];
-    private readonly HashSet<UWavePart> _pendingPeakLoads = [];
+    private readonly WavePartEnvelopeCache _waveforms;
+    private readonly Dictionary<UWavePart, Task<WavePeaks>> _pendingPeakLoads = [];
 
     /// <summary>每个选中分片只缓存当前宽度的省略文本，避免滚动时反复排版或积累历史宽度。</summary>
     private sealed record SelectedLabelEntry(string Text, IBrush Brush, double MaxWidth, TextLayout Layout);
@@ -174,14 +166,18 @@ public partial class PartsCanvas : Control, ICmdSubscriber
         // 以下属性变化时触发重绘
         AffectsRender<PartsCanvas>(
             TickWidthProperty, TrackHeightProperty,
-            TickOffsetProperty, TrackOffsetProperty, SelectedPartsProperty);
+            TickOffsetProperty, TrackOffsetProperty, SelectedPartsProperty,
+            WaveformFillProperty, IsHorizontalZoomingProperty);
     }
+
+    public PartsCanvas() => _waveforms = new WavePartEnvelopeCache(this);
 
     #region 生命周期
 
     protected override void OnDataContextChanged(EventArgs e)
     {
         EndDesktopPointer(true);
+        _gesture.Cancel();
         base.OnDataContextChanged(e);
 
         // 订阅只在可见树中有效；导航重建视图不能留下指向旧画布的事件。
@@ -205,6 +201,7 @@ public partial class PartsCanvas : Control, ICmdSubscriber
             _gesture.DragUpdate = null;
             _gesture.DragEnd = null;
             _gesture.PinchUpdate = null;
+            _gesture.PinchEnd = null;
             _gesture.TwoFingerTap = _gesture.ThreeFingerTap = null;
             return;
         }
@@ -216,6 +213,7 @@ public partial class PartsCanvas : Control, ICmdSubscriber
         _gesture.DragEnd = (end, _, ts) => vm.OnGestureDragEnd(end, ts);
         _gesture.PinchUpdate = (scaleX, scaleY, center, panDelta) =>
             vm.OnGesturePinchUpdate(scaleX, scaleY, center, panDelta);
+        _gesture.PinchEnd = vm.OnGesturePinchEnd;
         _gesture.TwoFingerTap = () => vm.OnTwoFingerTap();
         _gesture.ThreeFingerTap = () => vm.OnThreeFingerTap();
     }
@@ -245,13 +243,13 @@ public partial class PartsCanvas : Control, ICmdSubscriber
             SelectedParts.CollectionChanged -= OnCollectionChanged;
             SelectedParts.CollectionChanged += OnCollectionChanged;
         }
-        foreach (UPart part in DocManager.Inst.Project.parts) RegisterPeaksCallback(part);
         InvalidateVisual();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         EndDesktopPointer(true);
+        _gesture.Cancel();
         _isAttached = false;
         if (_boundViewModel != null)
         {
@@ -261,8 +259,7 @@ public partial class PartsCanvas : Control, ICmdSubscriber
         if (SelectedParts != null) SelectedParts.CollectionChanged -= OnCollectionChanged;
         base.OnDetachedFromVisualTree(e);
         DocManager.Inst.RemoveSubscriber(this);
-        foreach (WaveCache c in _waveCache.Values) c.Dispose();
-        _waveCache.Clear();
+        _waveforms.Clear();
         _pendingPeakLoads.Clear();
         ClearSelectedLabelCache();
         _toneRangeCache.Clear();
@@ -287,14 +284,6 @@ public partial class PartsCanvas : Control, ICmdSubscriber
 
             InvalidateVisual();
         }
-
-        // 视口参数变化时将所有波形缓存标记为脏
-        if (change.Property == TickOffsetProperty ||
-            change.Property == TickWidthProperty ||
-            change.Property == TrackHeightProperty)
-        {
-            foreach (WaveCache c in _waveCache.Values) c.IsDirty = true;
-        }
     }
 
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -306,38 +295,32 @@ public partial class PartsCanvas : Control, ICmdSubscriber
             {
                 if (item is UVoicePart vp)
                     _toneRangeCache.Remove(vp);
-                if (item is UWavePart wp && _waveCache.Remove(wp, out WaveCache? cache))
-                    cache.Dispose();
             }
         }
-
-        if (e.NewItems != null)
-            foreach (object? item in e.NewItems)
-                RegisterPeaksCallback(item);
-
         InvalidateVisual();
     }
 
-    /// <summary>
-    /// 为尚未加载完成的 UWavePart 注册 Peaks Task 回调，
-    /// 加载成功后在 UI 线程标记缓存脏并触发重绘。
-    /// </summary>
-    private void RegisterPeaksCallback(object? item)
+    /// <summary>只为进入视口的音频分片等待当前波形任务。</summary>
+    private void RegisterPeaksCallback(UWavePart part)
     {
-        if (item is not UWavePart wp) return;
-        if (wp.Peaks.IsCompleted) return;
-        if (!_pendingPeakLoads.Add(wp)) return;
-
-        wp.Peaks.ContinueWith(_ =>
+        Task<WavePeaks> peaks = part.Peaks;
+        if (peaks.IsCompleted ||
+            _pendingPeakLoads.TryGetValue(part, out Task<WavePeaks>? pending) && ReferenceEquals(peaks, pending))
+            return;
+        _pendingPeakLoads[part] = peaks;
+        peaks.ContinueWith(task => Dispatcher.UIThread.Post(() =>
         {
-            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            {
-                _pendingPeakLoads.Remove(wp);
-                if (_waveCache.TryGetValue(wp, out WaveCache? cache))
-                    cache.IsDirty = true;
-                InvalidateVisual();
-            });
-        }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            if (!_pendingPeakLoads.TryGetValue(part, out Task<WavePeaks>? current) ||
+                !ReferenceEquals(current, task)) return;
+            _pendingPeakLoads.Remove(part);
+            if (ReferenceEquals(part.Peaks, task) && task.IsCompletedSuccessfully) InvalidateVisual();
+        }), TaskScheduler.Default);
+    }
+
+    private void ForgetWavePart(UWavePart part)
+    {
+        _waveforms.Remove(part);
+        _pendingPeakLoads.Remove(part);
     }
 
     #endregion
@@ -354,25 +337,27 @@ public partial class PartsCanvas : Control, ICmdSubscriber
         {
             case LoadProjectNotification:
                 ClearSelectedLabelCache();
-                foreach (UPart part in DocManager.Inst.Project.parts)
-                    RegisterPeaksCallback(part);
+                _waveforms.Clear();
+                _pendingPeakLoads.Clear();
+                InvalidateVisual();
+                break;
+            case RemoveTrackCommand removeTrack when !isUndo:
+                foreach (UPart removed in removeTrack.removedParts)
+                    if (removed is UWavePart removedWave) ForgetWavePart(removedWave);
                 InvalidateVisual();
                 break;
             case TrackCommand:
+            case ProjectCommand:
             case PhonemizedNotification:
                 InvalidateVisual();
                 break;
-            case PartCommand { part: UWavePart wp }:
-                RegisterPeaksCallback(wp);
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                {
-                    if (_waveCache.TryGetValue(wp, out WaveCache? wc))
-                        wc.IsDirty = true;
-                    InvalidateVisual();
-                });
+            case PartCommand { part: UWavePart wave } partCommand:
+                if (partCommand is RemovePartCommand && !isUndo || partCommand is AddPartCommand && isUndo)
+                    ForgetWavePart(wave);
+                InvalidateVisual();
                 break;
             case NoteCommand noteCmd:
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                Dispatcher.UIThread.Post(() =>
                 {
                     _toneRangeCache.Remove(noteCmd.Part);
                     InvalidateVisual();
@@ -388,7 +373,9 @@ public partial class PartsCanvas : Control, ICmdSubscriber
     public override void Render(DrawingContext context)
     {
         base.Render(context);
-        List<UPart> parts = DocManager.Inst.Project.parts;
+        UProject project = DocManager.Inst.Project;
+        List<UPart> parts = project.parts;
+        _waveforms.BeginFrame(TickWidth, IsHorizontalZooming);
         // 透明矩形确保控件能接收指针事件
         context.DrawRectangle(Brushes.Transparent, null, new Rect(Bounds.Size));
 
@@ -407,7 +394,7 @@ public partial class PartsCanvas : Control, ICmdSubscriber
             PartLayout layout = PartLayout.Calculate(x, y, width, height, selected);
             Rect rect = layout.Body;
             if (rect.Width <= 0 || rect.Height <= 0) continue;
-            SolidColorBrush brush = TrackPalette.GetTrackColor(DocManager.Inst.Project.tracks[part.trackNo].TrackColor)
+            SolidColorBrush brush = TrackPalette.GetTrackColor(project.tracks[part.trackNo].TrackColor)
                 .AccentColor;
 
             // 1. 背景色块 + 边框
@@ -433,14 +420,18 @@ public partial class PartsCanvas : Control, ICmdSubscriber
                     case UVoicePart { notes.Count: > 0 } voicePart:
                         DrawNotePreview(context, voicePart, rect);
                         break;
-                    case UWavePart wavePart:
-                        DrawWaveformCached(context, wavePart, rect);
+                    case UWavePart wavePart when rect.Bottom > 0 && rect.Top < Bounds.Height &&
+                                                     WaveformFill is { } fill:
+                        RegisterPeaksCallback(wavePart);
+                        _waveforms.Draw(context, wavePart, project.timeAxis, rect, Bounds.Width, fill);
                         break;
                 }
 
                 if (!selected) DrawPartLabel(context, part, rect, brush);
             }
         }
+        _waveforms.EndFrame();
+
         // 选中标签和调整手柄统一置于分片内容之上。
         foreach (UPart part in parts)
         {
@@ -677,221 +668,6 @@ public partial class PartsCanvas : Control, ICmdSubscriber
         }
     }
 
-    // ── 波形缩略图（UWavePart）
-
-    /// <summary>
-    /// 绘制 UWavePart 的波形缩略图。
-    /// </summary>
-    private void DrawWaveformCached(DrawingContext context, UWavePart part, Rect rect)
-    {
-        // 快速剪枝：检查 rect 是否在视口范围内完全可见
-        // 若 rect 完全在视口外，直接返回，避免后续缓存查询和绘制操作
-        if (rect.Right <= 0 || rect.Left >= Bounds.Width) return;
-        if (rect.Bottom <= 0 || rect.Top >= Bounds.Height) return;
-
-        if (!part.Peaks.IsCompletedSuccessfully)
-        {
-            RegisterPeaksCallback(part);
-            return;
-        }
-        // Peaks.Result 注解为 non-null，但 Load() 存在 Task.FromResult<>(null) 路径
-        if (ReferenceEquals(part.Peaks.Result, null)) return;
-
-        WaveCache cache = GetOrCreateWaveCache(part);
-        int peakColor = PackRgba8888(ThemeResources.GetColor("Sem.Color.OnSurfaceVariant"));
-
-        // 检测 part 属性变更（拖拽/裁剪等），自动标记脏
-        if (!cache.IsDirty &&
-            (cache.PartPosition != part.position ||
-             cache.PartDuration != part.Duration ||
-             cache.PeakColor != peakColor))
-        {
-            cache.IsDirty = true;
-        }
-
-        if (cache.IsDirty)
-        {
-            RedrawWaveCache(cache, part, peakColor);
-            cache.IsDirty = false;
-        }
-
-        if (cache.Bitmap == null) return;
-
-        double partXInView = (part.position - TickOffset) * TickWidth;
-        int srcLeft = (int)Math.Max(0, partXInView);
-        int srcRight = (int)Math.Min(cache.Bitmap.PixelSize.Width,
-            Math.Min(rect.Right, Bounds.Width));
-        if (srcRight <= srcLeft) return;
-
-        Rect srcRect = new(srcLeft, 0, srcRight - srcLeft, cache.Bitmap.PixelSize.Height);
-        Rect dstRect = new(srcLeft, rect.Y, srcRight - srcLeft, rect.Height);
-
-        using (context.PushClip(new RoundedRect(rect, PartCornerRadius)))
-        {
-            context.DrawImage(cache.Bitmap, srcRect, dstRect);
-        }
-    }
-
-    /// <summary>
-    /// 取得或创建 <see cref="WaveCache"/>。
-    /// 位图宽度基于视口宽度（而非 part 宽度），按 128px 步进扩容，高度等于 TrackHeight；尺寸不足时重建。
-    /// </summary>
-    private WaveCache GetOrCreateWaveCache(UWavePart part)
-    {
-        if (!_waveCache.TryGetValue(part, out WaveCache? cache))
-        {
-            cache = new WaveCache();
-            _waveCache[part] = cache;
-        }
-
-        int neededW = 128 * ((int)(Bounds.Width / 128) + 1);
-        int neededH = Math.Max(1, (int)TrackHeight);
-
-        if (cache.Bitmap == null ||
-            cache.Bitmap.PixelSize.Width < neededW ||
-            cache.Bitmap.PixelSize.Height != neededH)
-        {
-            cache.Dispose();
-            PixelSize size = new(neededW, neededH);
-            cache.Bitmap = new WriteableBitmap(size, new Vector(96, 96),
-                PixelFormat.Rgba8888,
-                AlphaFormat.Unpremul);
-            cache.PixelData = new int[size.Width * size.Height];
-            cache.IsDirty = true;
-        }
-
-        return cache;
-    }
-
-    /// <summary>
-    /// 将 Peaks 数据写入 <see cref="WaveCache.Bitmap"/>。
-    /// </summary>
-    private void RedrawWaveCache(WaveCache cache, UWavePart part, int peakColor)
-    {
-        WavePeaks peaks = part.Peaks.Result;
-        WriteableBitmap bitmap = cache.Bitmap!;
-        int[] data = cache.PixelData;
-        int bmpW = bitmap.PixelSize.Width;
-        int bmpH = bitmap.PixelSize.Height;
-        int channelCount = peaks.Channels;
-
-        Array.Clear(data, 0, data.Length);
-
-        TimeAxis timeAxis = DocManager.Inst.Project.timeAxis;
-        double partStartMs = timeAxis.TickPosToMsPos(part.position);
-        double skipMs = part.GetSkipMs(DocManager.Inst.Project);
-
-        // 振幅到像素的缩放系数（上下各留 2px 内边距）
-        double monoChnlAmp = (bmpH - 4.0) / 2.0; // 单声道：全高居中
-        double stereoChnlAmp = (bmpH - 6.0) / 4.0; // 双声道：各占上下一半
-
-        // 计算绘制起始列（与桌面版 DrawWaveform 对齐）
-        // 位图 x=0 对应视口左边缘（TickOffset）
-        int x = 0;
-        if (TickOffset <= part.position)
-            x = (int)(TickWidth * (part.position - TickOffset));
-
-        // 初始 tick 与样本索引
-        int posTick = (int)(TickOffset + x / TickWidth);
-        double posMs = timeAxis.TickPosToMsPos(posTick);
-        int sampleIndex = Math.Clamp(
-            (int)(peaks.SampleRate * (skipMs + posMs - partStartMs) * 0.001),
-            0, peaks.Frames);
-
-        float[] lastSMin = new float[channelCount];
-        float[] lastSMax = new float[channelCount];
-        bool hasPeak = false;
-
-        while (x < bmpW)
-        {
-            // 超出 part 范围则停止
-            if (posTick >= part.position + part.Duration)
-                break;
-
-            int nextPosTick = (int)(TickOffset + (x + 1) / TickWidth);
-            double nextPosMs = timeAxis.TickPosToMsPos(nextPosTick);
-            int nextSampleIndex = Math.Clamp(
-                (int)(peaks.SampleRate * (skipMs + nextPosMs - partStartMs) * 0.001),
-                0, peaks.Frames);
-
-            if (nextSampleIndex > sampleIndex)
-            {
-                hasPeak = true;
-                for (int ch = 0; ch < channelCount; ch++)
-                {
-                    peaks.MinMax(ch, sampleIndex, nextSampleIndex, out float sMin, out float sMax);
-                    lastSMin[ch] = Math.Clamp(sMin, -1, 1);
-                    lastSMax[ch] = Math.Clamp(sMax, -1, 1);
-                }
-            }
-            else if (!hasPeak && posTick >= part.position && sampleIndex < peaks.Frames)
-            {
-                hasPeak = true;
-                for (int ch = 0; ch < channelCount; ch++)
-                {
-                    peaks.MinMax(ch, sampleIndex, sampleIndex + 1, out float sMin, out float sMax);
-                    lastSMin[ch] = Math.Clamp(sMin, -1, 1);
-                    lastSMax[ch] = Math.Clamp(sMax, -1, 1);
-                }
-            }
-
-            if (hasPeak)
-            {
-                for (int ch = 0; ch < channelCount; ch++)
-                {
-                    double ySpan = channelCount == 1 ? monoChnlAmp : stereoChnlAmp;
-                    double yOffset = ch == 1 ? monoChnlAmp : 0.0;
-
-                    int y1 = (int)(ySpan * (1.0 - lastSMin[ch]) + yOffset) + 2;
-                    int y2 = (int)(ySpan * (1.0 - lastSMax[ch]) + yOffset) + 2;
-                    DrawPeak(data, bmpW, bmpH, x, y1, y2, peakColor);
-                }
-            }
-
-            x++;
-            posTick = nextPosTick;
-            posMs = nextPosMs;
-            sampleIndex = nextSampleIndex;
-        }
-
-        using ILockedFramebuffer frameBuffer = bitmap.Lock();
-        Marshal.Copy(data, 0, frameBuffer.Address, data.Length);
-
-        cache.PartPosition = part.position;
-        cache.PartDuration = part.Duration;
-        cache.PeakColor = peakColor;
-    }
-
-    /// <summary>
-    /// 在像素缓冲 <paramref name="data"/> 的第 <paramref name="x"/> 列，
-    /// 从 y1 到 y2 写入主题颜色像素。
-    /// </summary>
-    private static void DrawPeak(int[] data, int width, int height, int x, int y1, int y2, int peakColor)
-    {
-        if (y1 > y2)
-        {
-            (y1, y2) = (y2, y1);
-        }
-
-        y1 = Math.Clamp(y1, 0, height - 1);
-        y2 = Math.Clamp(y2, 0, height - 1);
-        for (int y = y1; y <= y2; y++)
-        {
-            data[x + width * y] = peakColor;
-        }
-    }
-
-    /// <summary>
-    /// 将 Avalonia 颜色转换为 Rgba8888 位图使用的本机整数布局。
-    /// </summary>
-    private static int PackRgba8888(Color color)
-    {
-        uint packed = ((uint)color.A << 24) |
-                      ((uint)color.B << 16) |
-                      ((uint)color.G << 8) |
-                      color.R;
-        return unchecked((int)packed);
-    }
 
     #endregion
 

@@ -6,6 +6,7 @@ using Avalonia.Media;
 using OpenUtau.Core;
 using OpenUtau.Core.Pipeline;
 using OpenUtauMobile.ViewModels;
+using static OpenUtauMobile.Controls.WaveformEnvelope;
 
 namespace OpenUtauMobile.Controls;
 
@@ -18,7 +19,6 @@ public sealed partial class PhraseWaveformCanvas
 
     private readonly record struct NoteShape(int Start, int End, int Tone);
     private readonly record struct WaveGroup(int Start, int End, int Tone);
-    private readonly record struct Peak(float Min, float Max);
     private readonly record struct TileKey(int Phrase, long Column);
 
     private sealed class WaveTile(int audioVersion, Peak[] peaks, Peak range)
@@ -238,31 +238,8 @@ public sealed partial class PhraseWaveformCanvas
     {
         StreamGeometry geometry = new();
         using (StreamGeometryContext path = geometry.Open())
-        {
-            Peak first = ColumnPeak(tile.Peaks, start);
-            Peak last = ColumnPeak(tile.Peaks, end);
-            int firstCenter = (int)Math.Floor(start + 0.5);
-            int pastLastCenter = (int)Math.Ceiling(end - 0.5);
-            path.BeginFigure(new Point(start, -first.Max * AmplitudeScale), true);
-            for (int i = firstCenter; i < pastLastCenter; i++)
-                path.LineTo(new Point(i + 0.5, -tile.Peaks[i + 1].Max * AmplitudeScale));
-            path.LineTo(new Point(end, -last.Max * AmplitudeScale));
-            path.LineTo(new Point(end, -last.Min * AmplitudeScale));
-            for (int i = pastLastCenter - 1; i >= firstCenter; i--)
-                path.LineTo(new Point(i + 0.5, -tile.Peaks[i + 1].Min * AmplitudeScale));
-            path.LineTo(new Point(start, -first.Min * AmplitudeScale));
-            path.EndFigure(true);
-        }
+            AppendFigure(path, tile.Peaks, start, end, AmplitudeScale);
         return new WavePath(geometry, start, end);
-
-        static Peak ColumnPeak(Peak[] peaks, double x)
-        {
-            int i = (int)Math.Floor(x - 0.5);
-            float t = (float)(x - 0.5 - i);
-            Peak a = peaks[i + 1];
-            Peak b = peaks[i + 2];
-            return new Peak(a.Min + (b.Min - a.Min) * t, a.Max + (b.Max - a.Max) * t);
-        }
     }
 
     private IBrush GetFill(WavePath path, WaveGroup group, long tileIndex)
