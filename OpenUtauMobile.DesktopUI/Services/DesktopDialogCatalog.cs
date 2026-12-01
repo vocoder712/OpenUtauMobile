@@ -37,7 +37,6 @@ namespace OpenUtauMobile.DesktopUI.Services
                 [typeof(SingerPickerPopup)] = StandardProfile,
                 [typeof(PhonemizerPickerPopup)] = StandardProfile,
                 [typeof(RendererPickerPopup)] = StandardProfile,
-                [typeof(TrackSettingsPopup)] = StandardProfile,
                 [typeof(ExpressionGraphSettingsPopup)] = StandardProfile,
                 [typeof(ExpressionGraphRendererPickerPopup)] = StandardProfile,
                 [typeof(GraphItemPickerPopup)] = StandardProfile,

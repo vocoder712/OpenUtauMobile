@@ -80,14 +80,6 @@ namespace OpenUtau.Core.Neutrino
             }
         }
 
-        public override void EnsureAvatarLoaded()
-        {
-            if (avatarData == null)
-            {
-                LoadAvatarData();
-            }
-        }
-
         public override void Reload()
         {
             if (!Found)

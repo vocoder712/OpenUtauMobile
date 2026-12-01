@@ -33,7 +33,7 @@
                     <TextBlock Grid.Column="1"
                                Classes="TopBarTitle"
                                Text="{DynamicResource SingerManagement.Title}" />
-                    <!-- 手动重新扫描歌手目录，与返回页面时使用相同刷新入口。 -->
+                    <!-- 手动重新扫描歌手目录。 -->
                     <Button Grid.Column="2" Classes="TopBarBtn" Command="{Binding RefreshCommand}"
                             ToolTip.Tip="{DynamicResource Common.Refresh}"
                             Content="{iconPacks:PhosphorIcons ArrowsClockwise}" />

@@ -23,6 +23,7 @@ public class LoadingPopupViewModel : PopupViewModelBase, IProgress<double>
     private int _isClosed;
     private int _isCancellationRequested;
     private readonly Action? _requestCancellation;
+    private readonly bool _cancelOnBack;
 
     /// <summary>当前后台操作说明</summary>
     [Reactive]
@@ -49,10 +50,12 @@ public class LoadingPopupViewModel : PopupViewModelBase, IProgress<double>
     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
 
     /// <param name="message">后台操作说明</param>
-    public LoadingPopupViewModel(string message)
+    public LoadingPopupViewModel(string message, Action? requestCancellation = null)
     {
         Message = NormalizeMessage(message);
         IsIndeterminate = true;
+        _requestCancellation = requestCancellation;
+        _cancelOnBack = requestCancellation != null;
         CancelCommand = ReactiveCommand.Create(RequestCancellation);
     }
 
@@ -140,9 +143,10 @@ public class LoadingPopupViewModel : PopupViewModelBase, IProgress<double>
         RunOnUiThread(() => RaiseClose(null), allowAfterClose: true);
     }
 
-    /// <summary>后台操作期间忽略返回请求</summary>
+    /// <summary>可取消的不定进度操作将返回键视为取消。</summary>
     public override void RequestBack()
     {
+        if (_cancelOnBack) RequestCancellation();
     }
 
     private void RequestCancellation()

@@ -69,20 +69,6 @@ namespace OpenUtau.Classic {
             Reload();
         }
 
-        public override void EnsureAvatarLoaded() {
-            if (avatarData != null) {
-                return;
-            }
-            if (Avatar != null && File.Exists(Avatar)) {
-                try {
-                    avatarData = File.ReadAllBytes(Avatar);
-                } catch (Exception e) {
-                    avatarData = null;
-                    Log.Error(e, "Failed to load avatar data.");
-                }
-            }
-        }
-
         public override void Reload() {
             if (!Found) {
                 return;
@@ -102,8 +88,22 @@ namespace OpenUtau.Classic {
         }
 
         void Load() {
-            avatarData = null;
-            EnsureAvatarLoaded();
+            if (Avatar != null && File.Exists(Avatar)) {
+                try {
+                    using (var stream = new FileStream(Avatar, FileMode.Open, FileAccess.Read)) {
+                        using (var memoryStream = new MemoryStream()) {
+                            stream.CopyTo(memoryStream);
+                            avatarData = memoryStream.ToArray();
+                        }
+                    }
+                } catch (Exception e) {
+                    avatarData = null;
+                    Log.Error(e, "Failed to load avatar data.");
+                }
+            } else {
+                avatarData = null;
+                Log.Error("Avatar can't be found");
+            }
 
             var d = new OtoData();
             d.subbanks.AddRange(voicebank.Subbanks

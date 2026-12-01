@@ -26,7 +26,6 @@ namespace OpenUtauMobile.ViewModels
     {
         private const string moreId = "host:more-installers";
         private bool selecting;
-        private readonly SemaphoreSlim refreshGate = new(1, 1);
         private readonly CancellationTokenSource lifetime = new();
         private bool disposed;
         public ReactiveCommand<Unit, Unit> BackCommand { get; }
@@ -65,28 +64,17 @@ namespace OpenUtauMobile.ViewModels
         public static bool IsInstallPackagePath(string path) => Installers().Any(installer =>
             installer.Extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)));
 
-        public override void OnNavigatedTo() => _ = ReloadSingersAsync();
-
-        /// <summary>每次返回均排队重新扫描；手动刷新复用同一入口，不只重放旧快照。</summary>
+        /// <summary>手动重扫目录，发布后由变更通知更新列表。</summary>
         private async Task ReloadSingersAsync()
         {
+            IsRefreshing = true;
             try
             {
-                await refreshGate.WaitAsync(lifetime.Token);
-                try
-                {
-                    IsRefreshing = true;
-                    await SingerDiscoveryService.Instance.RefreshAsync(lifetime.Token);
-                    if (!disposed) RefreshSnapshot();
-                }
-                finally
-                {
-                    IsRefreshing = false;
-                    refreshGate.Release();
-                }
+                await SingerDiscoveryService.Instance.RefreshAsync(lifetime.Token);
             }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
             catch (Exception exception) { if (!disposed) ShowError(exception); }
+            finally { IsRefreshing = false; }
         }
 
         private void RefreshSnapshot()

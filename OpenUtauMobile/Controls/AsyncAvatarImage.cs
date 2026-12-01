@@ -1,88 +1,57 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media.Imaging;
+using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Services;
 
 namespace OpenUtauMobile.Controls;
 
-/// <summary>后台解码歌手头像，控件只在 UI 线程接收和释放当前图片。</summary>
+/// <summary>头像进入视口时才请求共享的缩略图。</summary>
 public sealed class AsyncAvatarImage : Image
 {
-    public static readonly StyledProperty<byte[]?> DataProperty =
-        AvaloniaProperty.Register<AsyncAvatarImage, byte[]?>(nameof(Data));
-
-    private CancellationTokenSource? _loading;
-    private Bitmap? _bitmap;
-    private bool _attached;
-
-    /// <summary>已经预读到内存的只读头像数据，不触发歌手实例的文件加载。</summary>
-    public byte[]? Data
-    {
-        get => GetValue(DataProperty);
-        set => SetValue(DataProperty, value);
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == DataProperty && _attached) RefreshImage();
-    }
+    private Rect _viewport;
+    private Task<Bitmap?>? _request;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _attached = true;
-        RefreshImage();
+        EffectiveViewportChanged += OnViewportChanged;
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _attached = false;
-        ClearImage();
+        EffectiveViewportChanged -= OnViewportChanged;
+        _viewport = default;
+        _request = null;
+        Source = null;
         base.OnDetachedFromVisualTree(e);
     }
 
-    /// <summary>替换头像或卸载时取消旧请求，图片解绑后再释放。</summary>
-    private void ClearImage()
+    protected override void OnDataContextChanged(EventArgs e)
     {
-        _loading?.Cancel();
-        _loading = null;
+        base.OnDataContextChanged(e);
+        _request = null;
         Source = null;
-        _bitmap?.Dispose();
-        _bitmap = null;
+        RequestAvatar();
     }
 
-    /// <summary>只有已挂载的控件才请求解码，等待期间保留宿主的文字头像。</summary>
-    private void RefreshImage()
+    private void OnViewportChanged(object? sender, EffectiveViewportChangedEventArgs e)
     {
-        ClearImage();
-        if (Data is { Length: > 0 } data) _ = LoadAsync(data);
+        _viewport = e.EffectiveViewport;
+        RequestAvatar();
     }
 
-    /// <summary>完成后检查请求身份，切换和卸载后返回的图片立即释放。</summary>
-    private async Task LoadAsync(byte[] data)
+    /// <summary>筛选换项或卸载后，晚到的头像不能覆盖当前项。</summary>
+    private async void RequestAvatar()
     {
-        using CancellationTokenSource loading = new();
-        _loading = loading;
-        try
-        {
-            Bitmap bitmap = await BitmapLoader.DecodeAsync(data, loading.Token);
-            if (!_attached || loading.IsCancellationRequested || !ReferenceEquals(_loading, loading))
-            {
-                bitmap.Dispose();
-                return;
-            }
-            _bitmap = bitmap;
-            Source = bitmap;
-        }
-        catch (OperationCanceledException) when (loading.IsCancellationRequested) { }
-        catch (Exception) { /* 无效图片继续使用宿主的文字头像。 */ }
-        finally
-        {
-            if (ReferenceEquals(_loading, loading)) _loading = null;
-        }
+        if (_request != null || DataContext is not USinger singer
+            || !_viewport.Intersects(new Rect(Bounds.Size))) return;
+
+        Task<Bitmap?> request = _request = SingerAvatarCache.GetAsync(singer);
+        Bitmap? bitmap = await request;
+        if (ReferenceEquals(_request, request)) Source = bitmap;
     }
 }
