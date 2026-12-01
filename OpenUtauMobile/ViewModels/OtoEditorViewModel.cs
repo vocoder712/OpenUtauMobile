@@ -49,6 +49,15 @@ public sealed class OtoEditorViewModel : NavigateViewModelBase, IDisposable
     public OtoEditorViewModel(MainViewModel navigator, USinger singer) : base(navigator)
     {
         this.singer = singer;
+        // 经典声库的 oto 是懒加载的，先确保解析完成再取列表。
+        try
+        {
+            singer.EnsureLoaded();
+        }
+        catch (Exception exception)
+        {
+            Log.Warning(exception, "加载声库 oto 失败 {Singer}", singer.Name);
+        }
         allOtos = [.. singer.Otos ?? []];
         BackCommand = ReactiveCommand.Create(OnBack);
         SaveCommand = ReactiveCommand.Create(Save, this.WhenAnyValue(model => model.IsDirty));
@@ -79,7 +88,9 @@ public sealed class OtoEditorViewModel : NavigateViewModelBase, IDisposable
         {
             SelectedOto = Otos.FirstOrDefault();
         }
-        ResultSummary = Otos.Count == 0 ? "没有匹配的条目，试试音素名（如 a、ka）" : $"共 {Otos.Count} 条";
+        ResultSummary = Otos.Count == 0
+            ? (allOtos.Length == 0 ? "该声库没有解析到 oto 条目" : "没有匹配的条目，试试音素名（如 a、ka）")
+            : $"共 {Otos.Count} 条";
     }
 
     /// <summary>按别名、音素、文件名和检索词匹配，忽略大小写。</summary>
