@@ -15,7 +15,6 @@
     <UserControl.Resources>
         <conv:SingerTypeToColorConverter x:Key="SingerTypeToColor" />
         <conv:SingerTypeToLabelConverter x:Key="SingerTypeToLabel" />
-        <conv:NullToBoolConverter x:Key="NullToBool" />
         <conv:StringToInitialConverter x:Key="StringToInitial" />
     </UserControl.Resources>
 
@@ -75,13 +74,10 @@
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 Foreground="{Binding SingerType, Converter={StaticResource SingerTypeToColor}}" />
-                                            <Panel
-                                                IsVisible="{Binding AvatarData, Converter={StaticResource NullToBool}}">
-                                                <!-- 头像异步解码；圆形容器保留原有裁剪和文字占位。 -->
-                                                <Border Width="48" Height="48" CornerRadius="24" ClipToBounds="True">
-                                                    <c:AsyncAvatarImage Data="{Binding AvatarData}" Stretch="UniformToFill" />
-                                                </Border>
-                                            </Panel>
+                                            <!-- 头像异步读取并解码；圆形容器保留原有裁剪和文字占位。 -->
+                                            <Border Width="48" Height="48" CornerRadius="24" ClipToBounds="True">
+                                                <c:AsyncAvatarImage Width="48" Height="48" Stretch="UniformToFill" />
+                                            </Border>
                                         </Panel>
 
                                         <!-- Col 3: 名字 + ID + 类型标签 -->

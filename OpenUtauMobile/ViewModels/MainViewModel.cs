@@ -60,7 +60,6 @@ public class MainViewModel : ViewModelBase
             {
                 if (!TryRemoveCurrentViewModel(CurrentViewModel, false)) return false;
             }
-            if (editor != null) DocManager.Inst.ExecuteCmd(new LoadProjectNotification(OpenUtau.Core.Format.Ustx.Create()));
             if (ServiceHub.BeforeDesktopProjectOpenAsync != null) await ServiceHub.BeforeDesktopProjectOpenAsync();
             EditorViewModel replacement = new(this, options, preparedProject);
             OnNavigate(replacement);
@@ -90,17 +89,17 @@ public class MainViewModel : ViewModelBase
         OnNavigate(viewModel);
     }
 
-    public Task CloseDesktopProjectAsync(EditorViewModel editor)
+    /// <summary>确认保存后关闭当前工程，并返回编辑器下方的页面。</summary>
+    public async Task CloseProjectAsync(EditorViewModel editor)
     {
-        if (HasActiveSingerInstallation) return Task.CompletedTask;
-        if (ActiveEditor != editor) return Task.CompletedTask;
-        while (_navigationStack.Count > 1 && ActiveEditor != null)
+        NavigateViewModelBase source = CurrentViewModel;
+        if (ActiveEditor != editor || !await ConfirmCloseAsync() || CurrentViewModel != source) return;
+
+        while (ActiveEditor != null)
         {
-            if (!TryRemoveCurrentViewModel(CurrentViewModel, false)) break;
+            if (!TryRemoveCurrentViewModel(CurrentViewModel, false)) return;
         }
-        DocManager.Inst.ExecuteCmd(new LoadProjectNotification(OpenUtau.Core.Format.Ustx.Create()));
         CurrentViewModel.OnNavigatedTo();
-        return Task.CompletedTask;
     }
 
     public MainViewModel()
@@ -187,6 +186,12 @@ public class MainViewModel : ViewModelBase
         if (popped is IDisposable disposable)
         {
             disposable.Dispose();
+        }
+
+        if (popped is EditorViewModel)
+        {
+            // 编辑器出栈即卸载工程，在显示下一页前清理旧工程的渲染和文档状态。
+            DocManager.Inst.ExecuteCmd(new LoadProjectNotification(OpenUtau.Core.Format.Ustx.Create()));
         }
 
         CurrentViewModel = _navigationStack.Peek();

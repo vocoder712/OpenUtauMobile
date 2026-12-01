@@ -1,11 +1,11 @@
 using System;
-using System.IO;
 using System.Reactive;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using OpenUtau.Core;
 using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Helpers;
+using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using OpenUtauMobile.Services.Platform;
 using ReactiveUI;
@@ -24,6 +24,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     private USinger _singer;
     private readonly bool _isProviderSinger;
     private readonly IDisposable _favoriteSubscription;
+    private Task<Bitmap?>? _avatarRequest;
 
     // ── Basic Info ──
     /// <summary>外部歌手维护由提供方声明，禁止套用目录递归删除。</summary>
@@ -73,8 +74,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
 
         IsFavorite = _singer.IsFavourite;
 
-        // Load avatar
-        LoadAvatar();
+        _ = LoadAvatarAsync();
 
         // Sync favorite state back to singer
         _favoriteSubscription = this.WhenAnyValue(x => x.IsFavorite)
@@ -84,7 +84,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     public void Dispose()
     {
         _favoriteSubscription.Dispose();
-        AvatarBitmap?.Dispose();
+        _avatarRequest = null;
         AvatarBitmap = null;
         BackCommand.Dispose(); DeleteCommand.Dispose(); OpenWebCommand.Dispose();
     }
@@ -102,30 +102,23 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
         if (ReferenceEquals(_singer, current)) return;
         _singer = current;
         IsFavorite = current.IsFavourite;
-        AvatarBitmap?.Dispose();
         AvatarBitmap = null;
-        LoadAvatar();
+        this.RaisePropertyChanged(nameof(HasAvatar));
+        _ = LoadAvatarAsync();
         string[] properties = [nameof(SingerName), nameof(SingerId), nameof(SingerType), nameof(Author), nameof(Voice),
             nameof(Web), nameof(Version), nameof(OtherInfo), nameof(Location), nameof(DefaultPhonemizer), nameof(HasAuthor), nameof(HasVoice),
-            nameof(HasWeb), nameof(HasVersion), nameof(HasOtherInfo), nameof(HasLocation), nameof(HasDefaultPhonemizer), nameof(HasAvatar), nameof(CanDelete)];
+            nameof(HasWeb), nameof(HasVersion), nameof(HasOtherInfo), nameof(HasLocation), nameof(HasDefaultPhonemizer), nameof(CanDelete)];
         foreach (string property in properties)
             this.RaisePropertyChanged(property);
     }
-    private void LoadAvatar()
+    /// <summary>头像准备好后更新详情；旧歌手的请求完成时跳过。</summary>
+    private async Task LoadAvatarAsync()
     {
-        try
-        {
-            byte[]? avatarData = _singer.AvatarData;
-            if (avatarData is { Length: > 0 })
-            {
-                using MemoryStream stream = new(avatarData);
-                AvatarBitmap = new Bitmap(stream);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to load singer avatar for {Singer}", _singer.Name);
-        }
+        Task<Bitmap?> request = _avatarRequest = SingerAvatarCache.GetAsync(_singer);
+        Bitmap? avatar = await request;
+        if (!ReferenceEquals(_avatarRequest, request)) return;
+        AvatarBitmap = avatar;
+        this.RaisePropertyChanged(nameof(HasAvatar));
     }
 
     private string GetSingerTypeDisplay()

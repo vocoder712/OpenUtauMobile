@@ -2407,10 +2407,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     {
         try
         {
-            if (await ConfirmExitAsync())
-            {
-                Navigator.NavigateBack(this);
-            }
+            await Navigator.CloseProjectAsync(this);
         }
         catch (Exception ex)
         {
@@ -2473,6 +2470,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         PhonemizationMessage = string.Empty;
         PlaybackTimer.Stop(); // 停止定时器
         _autoSaveTimer?.Stop(); // 停止自动保存定时器
+        _loadedProject = null;
+        _preparedProject = null;
         _panMotion.Dispose();
         DocManager.Inst.RemoveSubscriber(this); // 取消订阅事件
 

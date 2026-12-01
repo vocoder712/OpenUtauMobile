@@ -265,8 +265,7 @@ namespace OpenUtauMobile.DesktopUI.Views
         });
         private Task CloseProjectAsync() => RunFileAsync(async () =>
         {
-            if (_main.ActiveEditor is not { } editor || !await _main.ConfirmCloseAsync()) return;
-            await _main.CloseDesktopProjectAsync(editor);
+            if (_main.ActiveEditor is { } editor) await _main.CloseProjectAsync(editor);
         });
         private async void OnShellKeyDown(object? sender, KeyEventArgs e)
         {

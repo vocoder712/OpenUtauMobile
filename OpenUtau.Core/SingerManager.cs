@@ -34,7 +34,7 @@ namespace OpenUtau.Core {
                 .Concat(Vogen.VogenSingerLoader.FindAllSingers())
                 .ToList();
             // Singers with the same id are equal (see USinger.Equals), so this keeps the first.
-            var singers = found.Distinct().ToList();
+            var singers = found.Distinct();
             Singers = singers
                 .ToLookup(s => s.Id)
                 .ToDictionary(g => g.Key, g => g.First());
