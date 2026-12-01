@@ -17,7 +17,6 @@ namespace OpenUtauMobile.DesktopUI
             ServiceHub.UseDesktopFileWorkflows = true;
             ServiceHub.DesktopPointerDragFactory = Services.DesktopPointerDrag.Create;
             ServiceHub.DesktopSingerPicker = Views.DesktopTrackPickers.PickSingerAsync;
-            ServiceHub.DesktopRendererPicker = Views.DesktopTrackPickers.PickRendererAsync;
             ServiceHub.DesktopTrackNamePicker = Views.DesktopTrackPickers.PickTrackNameAsync;
             ServiceHub.DesktopPhonemizerPicker = Views.DesktopTrackPickers.PickPhonemizerAsync;
             ServiceHub.DesktopPopupSizeProvider = (preset, available) => new Avalonia.Size(

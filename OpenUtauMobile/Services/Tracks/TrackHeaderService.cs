@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -96,18 +95,6 @@ public class TrackHeaderService : ITrackHeaderService
         });
     }
 
-    public async Task<string?> PickRendererNameAsync(string[] supportedRenderers)
-    {
-        if (supportedRenderers.Length == 0) return null;
-        if (ServiceHub.DesktopRendererPicker != null) return await ServiceHub.DesktopRendererPicker(supportedRenderers);
-        return await Dispatcher.UIThread.InvokeAsync(() =>
-        {
-            OptionConfirmPopupViewModel vm = new(L.S("TrackSettings.Renderer"), string.Empty,
-                supportedRenderers.Select(renderer => new[] { new OptionConfirmOption(renderer, renderer) }));
-            return PopupService.Show<string?>(new OptionConfirmPopup(), vm);
-        });
-    }
-
     public async Task<string?> PickTrackNameAsync(string currentName)
     {
         if (ServiceHub.DesktopTrackNamePicker != null) return await ServiceHub.DesktopTrackNamePicker(currentName);
@@ -123,6 +110,4 @@ public class TrackHeaderService : ITrackHeaderService
             PopupService.Show<string?>(new TrackColorPickerPopup(),
                 new TrackColorPickerPopupViewModel(currentColorName)));
     }
-
-    public Task ShowTrackSettingsAsync(UTrack track) => TrackSettingsService.Inst.ShowAsync(track);
 }
