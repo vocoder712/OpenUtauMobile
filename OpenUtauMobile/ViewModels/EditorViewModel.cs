@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Threading;
@@ -274,14 +275,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     internal bool IsPhraseRendered(UVoicePart part, RenderPhrase phrase) =>
         _renderedPhrases.TryGetValue(part, out HashSet<RenderPhrase>? phrases) && phrases.Contains(phrase);
 
-    public EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions = null)
-        : this(navigator, projectOpenOptions, null)
+    internal EditorViewModel(MainViewModel navigator, ProjectOpenOptions projectOpenOptions, UProject preparedProject) : base(navigator)
     {
-    }
-
-    internal EditorViewModel(MainViewModel navigator, ProjectOpenOptions? projectOpenOptions, UProject? preparedProject) : base(navigator)
-    {
-        _projectOpenOptions = projectOpenOptions ?? new ProjectOpenOptions();
+        _projectOpenOptions = projectOpenOptions;
         _preparedProject = preparedProject;
         DocManager.Inst.AddSubscriber(this); // 订阅事件
         // 命令初始化
@@ -523,29 +519,33 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     {
         if (_loadStarted || _disposed) return;
         _loadStarted = true;
-        _ = LoadProjectAsync(_projectOpenOptions);
+        LoadProject(_projectOpenOptions);
     }
 
     internal Task<bool> ProjectLoadCompletion => _projectLoadCompletion.Task;
 
-    internal static async Task<UProject> PrepareProjectAsync(ProjectOpenOptions openOptions)
+    internal static async Task<UProject> PrepareProjectAsync(ProjectOpenOptions openOptions, CancellationToken cancellation)
     {
-        UProject? project = await Task.Run(() => string.IsNullOrEmpty(openOptions.Path)
-            ? Ustx.Create()
-            : Formats.ReadProject([openOptions.Path]));
-        if (project == null)
-            throw new InvalidDataException($"Project reader returned no project: {openOptions.Path}");
-
-        switch (openOptions.Kind)
+        UProject project = await Task.Run(() =>
         {
-            case ProjectOpenKind.Template:
-            case ProjectOpenKind.ExternalCopy:
-            case ProjectOpenKind.Recovery:
-                project.FilePath = string.Empty;
-                project.Saved = false;
-                break;
-        }
-        NotePhonemizerResolver.Normalize(project);
+            UProject loaded = (string.IsNullOrEmpty(openOptions.Path)
+                ? Ustx.Create()
+                : Formats.ReadProject([openOptions.Path]))
+                ?? throw new InvalidDataException($"Project reader returned no project: {openOptions.Path}");
+            cancellation.ThrowIfCancellationRequested();
+            switch (openOptions.Kind)
+            {
+                case ProjectOpenKind.Template:
+                case ProjectOpenKind.ExternalCopy:
+                case ProjectOpenKind.Recovery:
+                    loaded.FilePath = string.Empty;
+                    loaded.Saved = false;
+                    break;
+            }
+            NotePhonemizerResolver.Normalize(loaded);
+            return loaded;
+        }, cancellation);
+        cancellation.ThrowIfCancellationRequested();
         ExternalSingerPluginService.NormalizeProject(project);
         return project;
     }
@@ -557,18 +557,16 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     }
 
     /// <summary>
-    /// 异步加载项目，避免阻塞UI线程
+    /// 在 UI 线程提交已读取的工程并开启编辑会话。
     /// </summary>
     /// <param name="openOptions"></param>
-    private async Task LoadProjectAsync(ProjectOpenOptions openOptions)
+    private void LoadProject(ProjectOpenOptions openOptions)
     {
-        ProgressValue = 50;
         ProgressMessage = L.S("Editor.LoadingProject");
         bool loadSucceeded = false;
         try
         {
-            // 后台只读取，回到 UI 线程并确认页面仍有效后才提交工程。
-            UProject project = _preparedProject ?? await PrepareProjectAsync(openOptions);
+            UProject project = _preparedProject!;
             _preparedProject = null;
             if (_disposed || Navigator.CurrentViewModel != this) return;
             DocManager.Inst.ExecuteCmd(new LoadProjectNotification(project));
@@ -593,17 +591,6 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
         finally
         {
-            if (openOptions.DeleteSourceAfterRead && !string.IsNullOrEmpty(openOptions.Path))
-            {
-                try
-                {
-                    File.Delete(openOptions.Path);
-                }
-                catch (Exception exception)
-                {
-                    Log.Warning(exception, "Failed to delete external project cache {Path}", openOptions.Path);
-                }
-            }
             IsLoadingProject = false;
             ProgressValue = 0;
             ProgressMessage = string.Empty;

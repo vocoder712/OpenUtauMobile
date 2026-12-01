@@ -44,6 +44,16 @@ public static class LoadingPopupService
         await RunAsync(viewModel, operation);
     }
 
+    /// <summary>使用可取消的不定进度加载弹窗运行后台操作。</summary>
+    public static async Task RunAsync(
+        string message,
+        Func<LoadingPopupViewModel, CancellationToken, Task> operation)
+    {
+        using CancellationTokenSource cancellation = new();
+        LoadingPopupViewModel viewModel = new(message, cancellation.Cancel);
+        await RunAsync(viewModel, loading => operation(loading, cancellation.Token));
+    }
+
     /// <summary>使用确定进度的加载弹窗运行后台操作</summary>
     public static async Task RunAsync(
         string message,
