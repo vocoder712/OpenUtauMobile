@@ -31,6 +31,9 @@ public sealed class OtoEditorViewModel : NavigateViewModelBase, IDisposable
     /// <summary>当前选中的条目。</summary>
     [Reactive] public UOto? SelectedOto { get; set; }
 
+    /// <summary>列表计数提示，空结果时给出说明。</summary>
+    [Reactive] public string ResultSummary { get; private set; } = string.Empty;
+
     /// <summary>是否有未保存的修改。</summary>
     [Reactive] public bool IsDirty { get; private set; }
 
@@ -67,9 +70,7 @@ public sealed class OtoEditorViewModel : NavigateViewModelBase, IDisposable
         Otos.Clear();
         foreach (UOto oto in allOtos)
         {
-            if (key.Length == 0 ||
-                oto.Alias.Contains(key, StringComparison.OrdinalIgnoreCase) ||
-                oto.DisplayFile.Contains(key, StringComparison.OrdinalIgnoreCase))
+            if (key.Length == 0 || Matches(oto, key))
             {
                 Otos.Add(oto);
             }
@@ -78,6 +79,26 @@ public sealed class OtoEditorViewModel : NavigateViewModelBase, IDisposable
         {
             SelectedOto = Otos.FirstOrDefault();
         }
+        ResultSummary = Otos.Count == 0 ? "没有匹配的条目，试试音素名（如 a、ka）" : $"共 {Otos.Count} 条";
+    }
+
+    /// <summary>按别名、音素、文件名和检索词匹配，忽略大小写。</summary>
+    private static bool Matches(UOto oto, string key)
+    {
+        if (oto.Alias.Contains(key, StringComparison.OrdinalIgnoreCase) ||
+            oto.Phonetic.Contains(key, StringComparison.OrdinalIgnoreCase) ||
+            oto.DisplayFile.Contains(key, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        foreach (string term in oto.SearchTerms ?? [])
+        {
+            if (term.Contains(key, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>只跟踪当前条目的属性变化，避免整库订阅。</summary>

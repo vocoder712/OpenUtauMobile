@@ -19,7 +19,11 @@
             </Grid>
         </Border>
 
-        <TextBox Grid.Row="1" Margin="16,8" Text="{Binding SearchText}" Watermark="搜索别名或文件名" />
+        <StackPanel Grid.Row="1" Margin="16,8" Spacing="4">
+            <TextBox Text="{Binding SearchText}" Watermark="搜索别名 / 音素 / 文件名" />
+            <!-- 结果计数：空结果时提示可用的查询方式 -->
+            <TextBlock Text="{Binding ResultSummary}" FontSize="11" Opacity="0.6" Margin="4,0,0,0" />
+        </StackPanel>
 
         <!-- 条目列表：别名 + 音源文件 -->
         <ListBox Grid.Row="2" ItemsSource="{Binding Otos}" SelectedItem="{Binding SelectedOto, Mode=TwoWay}"
