@@ -1,8 +1,20 @@
 # OPUM 歌手插件开发
 
-本文面向以 OPUM 宿主 **`dev` 分支**为目标的插件开发者。当前歌手插件契约版本为 **3**，由 `SingerPluginContract.Version` 定义。
+本文面向以 OPUM 宿主 **`dev` 分支**为目标的插件开发者。
 
-OPUM 依旧兼容跨平台的 OpenUtau 传统插件，不需要遵守本契约，但是传统插件仅能提供音素器而不能获得更加丰富的歌手能力。
+## 插件版本与宿主兼容性
+
+OPUM 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.Abstractions` 和向插件提供的 `OpenUtau.Core` API。宿主在加载 DLL 前读取 `SingerPluginAttribute` 中声明的契约版本，只接受闭区间 `[MinimumCompatibleVersion, Version]` 内的版本。这两个常量由 `SingerPluginContract` 定义，当前均为 **4**。使用契约 3 或更早版本的歌手插件需要更新并重新编译。
+
+| 宿主变更 | 契约版本规则 |
+| --- | --- |
+| 同步 Core 或修复实现，插件接口和行为保持兼容 | 保持当前版本和最低兼容版本 |
+| 在 Abstractions 或 Core 中新增插件可用的 API | 提升当前版本 `Version`，最低兼容版本保持原值 |
+| Abstractions 或 Core 的插件 API 发生破坏性变更 | 提升当前版本 `Version`，将 `MinimumCompatibleVersion` 提升到该版本 |
+
+省略 `SingerPluginAttribute` 的 `contractVersion` 参数时，编译器会写入所引用 SDK 的 `SingerPluginContract.Version`。如果插件只使用较早版本已经提供的契约和 Core API，并已在该版本的宿主验证运行，可以显式声明较早的版本，例如 `[assembly: SingerPlugin(typeof(PluginEntry), contractVersion: 4)]`。插件仍需使用宿主提供的程序集，程序集版本和插件自身的发布版本各自独立。
+
+传统 OpenUtau 插件沿用原有的加载规则，无需声明 OPUM 歌手插件契约版本。
 
 ## 插件能力
 

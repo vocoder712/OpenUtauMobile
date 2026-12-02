@@ -5,8 +5,10 @@ namespace OpenUtauMobile.Plugin.Abstractions
     /// <summary>宿主与歌手插件共同遵循的契约版本和数值边界。</summary>
     public static class SingerPluginContract
     {
-        /// <summary>当前支持的契约版本。</summary>
-        public const int Version = 3;
+        /// <summary>当前契约版本，覆盖 Abstractions 和向插件提供的 Core API。</summary>
+        public const int Version = 4;
+        /// <summary>宿主接受的最低契约版本，在发生破坏性变更时提高。</summary>
+        public const int MinimumCompatibleVersion = 4;
         /// <summary>外部类型数值的起点；数值只用于桥接，不作为位标志。</summary>
         public const int ExternalTypeMinimum = 0x10000000;
 
