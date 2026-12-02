@@ -31,10 +31,6 @@
     <PropertyGroup>
         <LangVersion>preview</LangVersion>
     </PropertyGroup>
-    <!-- 移动端 RID 的引用类库与应用入口共用 Mono，不依赖 CI 额外传入开关。 -->
-    <PropertyGroup Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('android-')) or $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('ios'))">
-        <UseMonoRuntime Condition="'$(UseMonoRuntime)' == ''">true</UseMonoRuntime>
-    </PropertyGroup>
     <!-- 元数据映射 -->
     <ItemGroup>
         <AssemblyMetadata Include="CoreVersion" Value="$(CoreVersion)"/>

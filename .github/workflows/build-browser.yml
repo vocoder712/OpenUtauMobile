@@ -42,7 +42,7 @@ jobs:
           global-json-file: global.json
       - uses: ./.github/actions/setup-worldline
       - name: Install WebAssembly workload
-        run: dotnet workload install wasm-tools
+        run: dotnet workload install wasm-tools-net10
       - name: Publish Browser with Worldline
         run: |
           dotnet publish OpenUtauMobile.Browser/OpenUtauMobile.Browser.csproj \

@@ -77,12 +77,12 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Setup Android SDK command-line tools
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android workload
@@ -144,7 +144,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net10.0-android36.0/${{ inputs.rid }}/publish"
+          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net11.0-android37.0/${{ inputs.rid }}/publish"
           ARTIFACT_DIR="artifacts/android-${{ inputs.arch }}"
           mkdir -p "$ARTIFACT_DIR"
           SIGNED_APK="$(find "$PUBLISH_DIR" -maxdepth 1 -type f -iname '*-signed.apk' -print -quit)"
