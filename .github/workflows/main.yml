@@ -254,6 +254,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: ${{ inputs.release == 'none' && '1' || '0' }}
           persist-credentials: false
 
       - name: Download release artifacts
