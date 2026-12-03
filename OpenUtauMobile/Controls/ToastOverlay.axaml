@@ -18,7 +18,7 @@
                                FontFamily="{DynamicResource ContentControlThemeFontFamily}"
                                FontSize="{x:Static semantic:TypographyTokens.BodyMSize}" FontWeight="Normal"
                                LineHeight="20" LetterSpacing="0.25"
-                               Margin="0,14" MaxLines="2" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"
+                               Margin="0,14" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"
                                VerticalAlignment="Center" />
                     <icons:PackIconPhosphorIcons x:Name="ToastActionIcon" Grid.Column="1" IsVisible="False"
                                                Kind="CaretRightFill" Width="{x:Static semantic:IconTokens.Standard}"

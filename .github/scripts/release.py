@@ -338,10 +338,11 @@ class Transaction:
         current = tuple(map(int, VERSION.fullmatch(tag).groups()))
         if versions and current <= max(versions):
             raise RuntimeError(f"版本状态在构建期间发生变化：{tag} 不再高于最高正式版本")
+        lyrics = os.environ.get("VERSION_LYRICS", "")
         notes = ""
         if mode != "none":
             generated = self.api("POST", "releases/generate-notes", {"tag_name": tag, "target_commitish": self.source})
-            notes = "\n\n".join(filter(None, [os.environ.get("VERSION_LYRICS"), os.environ.get("CUSTOM_NOTES"), generated["body"]]))
+            notes = "\n\n".join(filter(None, [lyrics, os.environ.get("CUSTOM_NOTES"), generated["body"]]))
         annotation = self.api("POST", "git/tags", {
             "tag": tag, "message": f"OpenUtau Mobile {tag[1:]}\n\n{self.identity}:{mode}",
             "object": self.source, "type": "commit",
@@ -365,9 +366,12 @@ class Transaction:
         owner = self.tag_owner(tag)
         if owner is None or owner[0] != mode or owner[2] != self.run_attempt or not staged["draft"] or not (staged.get("body") or "").endswith(self.pending):
             raise RuntimeError("提交发布前发现 Tag 或草稿的事务状态被修改")
-        # 完成标记和公开状态在同一请求中写入。响应丢失时，回滚会保留已提交的结果。
+        # Base64 保留歌词的 UTF-8 和换行，并防止歌词中的字符提前闭合注释。
+        encoded_lyrics = base64.b64encode(lyrics.encode("utf-8")).decode("ascii")
+        lyrics_marker = f"<!-- opum-version-lyrics:v1:{encoded_lyrics} -->"
+        # 歌词注释、完成标记和公开状态在同一请求中写入，供后续构建读取和回滚判断。
         self.api("PATCH", f"releases/{release['id']}", {
-            "body": f"{notes}\n\n{self.committed}", "draft": mode == "draft",
+            "body": f"{lyrics_marker}\n\n{notes}\n\n{self.committed}", "draft": mode == "draft",
         })
         print(f"发布事务已提交：{tag} ({mode})", flush=True)
 
