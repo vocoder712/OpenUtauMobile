@@ -1040,25 +1040,52 @@
     <value>About</value>
   </data>
   <data name="About.Version" xml:space="preserve">
-    <value>Version </value>
+    <value>Version</value>
   </data>
   <data name="About.CoreVersion" xml:space="preserve">
-    <value>Core Version </value>
+    <value>Core Version</value>
   </data>
   <data name="About.BuildNumber" xml:space="preserve">
-    <value>Build number </value>
+    <value>Build number</value>
   </data>
   <data name="About.BuildTime" xml:space="preserve">
-    <value>Build time (UTC) </value>
+    <value>Build time (UTC)</value>
   </data>
   <data name="About.BuildMachine" xml:space="preserve">
-    <value>Build system </value>
+    <value>Build system</value>
   </data>
   <data name="About.CommitId" xml:space="preserve">
-    <value>Commit ID </value>
+    <value>Commit ID</value>
   </data>
   <data name="About.ActionId" xml:space="preserve">
-    <value>Action run ID </value>
+    <value>Action run ID</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>Plugin compatibility</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>Minimum contract version</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>Build information</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>Update now</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>Update check failed</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>New version available</value>
   </data>
   <data name="About.ProjectHome" xml:space="preserve">
     <value>Project Home</value>
