@@ -106,7 +106,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 int pendingDeletionFailures = await PluginManagementService.ApplyPendingDeletionsAsync();
                 int pendingDataClearFailures = await PluginDataService.ApplyPendingAsync();
                 await PluginActivationService.PrepareStartupAsync();
-                DocManager.Inst.PluginFileFilter = PluginActivationService.ShouldLoadFile;
+                DocManager.Inst.PluginFileFilter = path =>
+                    PluginActivationService.ShouldLoadFile(path) && SingerPluginService.ShouldLoadFile(path);
                 SingerPluginService.EnsureContractsLoaded();
                 DocManager.Inst.Initialize(mainThread, mainScheduler);
                 GlobalErrorSubscriber.Instance.Register();

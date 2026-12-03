@@ -1,12 +1,24 @@
-# OPUM 歌手插件开发
+# OpenUtau Mobile 歌手插件开发
 
-本文面向以 OPUM 宿主 **`dev` 分支**为目标的插件开发者。当前歌手插件契约版本为 **3**，由 `SingerPluginContract.Version` 定义。
+本文面向以 OpenUtau Mobile 宿主 **`dev` 分支**为目标的插件开发者。
 
-OPUM 依旧兼容跨平台的 OpenUtau 传统插件，不需要遵守本契约，但是传统插件仅能提供音素器而不能获得更加丰富的歌手能力。
+## 插件版本与宿主兼容性
+
+OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.Abstractions` 和向插件提供的 `OpenUtau.Core` API。宿主在加载 DLL 前读取 `SingerPluginAttribute` 中声明的契约版本，只接受闭区间 `[MinimumCompatibleVersion, Version]` 内的版本。这两个常量由 `SingerPluginContract` 定义，当前均为 **4**。使用契约 3 或更早版本的歌手插件需要更新并重新编译。
+
+| 宿主变更 | 契约版本规则 |
+| --- | --- |
+| 同步 Core 或修复实现，插件接口和行为保持兼容 | 保持当前版本和最低兼容版本 |
+| 在 Abstractions 或 Core 中新增插件可用的 API | 提升当前版本 `Version`，最低兼容版本保持原值 |
+| Abstractions 或 Core 的插件 API 发生破坏性变更 | 提升当前版本 `Version`，将 `MinimumCompatibleVersion` 提升到该版本 |
+
+省略 `SingerPluginAttribute` 的 `contractVersion` 参数时，编译器会写入所引用 SDK 的 `SingerPluginContract.Version`。如果插件只使用较早版本已经提供的契约和 Core API，并已在该版本的宿主验证运行，可以显式声明较早的版本，例如 `[assembly: SingerPlugin(typeof(PluginEntry), contractVersion: 4)]`。插件仍需使用宿主提供的程序集，程序集版本和插件自身的发布版本各自独立。
+
+传统 OpenUtau 插件沿用原有的加载规则，无需声明 OpenUtau Mobile 歌手插件契约版本。
 
 ## 插件能力
 
-OPUM 加载 .NET DLL 插件。歌手插件可以：
+OpenUtau Mobile 加载 .NET DLL 插件。歌手插件可以：
 
 - 定义歌手类型、显示名称、明暗主题颜色和可选渲染器。
 - 发现本地声库或从服务取得歌手列表，向宿主提供 `USinger` 实例。
@@ -75,7 +87,7 @@ OPUM 加载 .NET DLL 插件。歌手插件可以：
 
 ## 构建最小插件
 
-以下示例先完成入口加载，再添加歌手能力。需要 .NET 10 SDK，以及 OPUM `dev` 分支源码。示例目录布局：
+以下示例先完成入口加载，再添加歌手能力。需要 .NET 10 SDK，以及 OpenUtau Mobile `dev` 分支源码。示例目录布局：
 
 ```text
 工作目录/
@@ -106,7 +118,7 @@ OPUM 加载 .NET DLL 插件。歌手插件可以：
 </Project>
 ```
 
-两份宿主程序集由 OPUM 提供，`Private="false"` 用于让插件引用宿主提供的实例。交付文件包含插件自身程序集、资源及所需的额外依赖。
+两份宿主程序集由 OpenUtau Mobile 提供，`Private="false"` 用于让插件引用宿主提供的实例。交付文件包含插件自身程序集、资源及所需的额外依赖。
 
 ### 2. 声明入口
 
@@ -145,7 +157,7 @@ dotnet build DummyPlugin.csproj -c Release
 
 产物为 `bin/Release/net10.0/DummyPlugin.dll`。宿主源码位于其他目录时，可在构建命令中传入 `-p:OpumRoot="宿主源码绝对路径"`。
 
-在 OPUM 的“插件管理”中安装该 DLL，重启后查看插件详情中的身份和加载状态。也可将 DLL 放入 `DataPath/Plugins`，在插件管理中启用后重启。更新时先卸载旧 DLL 并重启，再安装新 DLL。
+在 OpenUtau Mobile 的“插件管理”中安装该 DLL，重启后查看插件详情中的身份和加载状态。也可将 DLL 放入 `DataPath/Plugins`，在插件管理中启用后重启。更新时先卸载旧 DLL 并重启，再安装新 DLL。
 
 ### 4. 接入可合成歌手
 

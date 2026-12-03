@@ -16,6 +16,18 @@ from urllib.request import Request, urlopen
 
 
 VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+CHANGE_SECTIONS = {
+    "新功能": ("feat", "feature"),
+    "界面与交互": ("ui",),
+    "性能优化": ("perf", "performance", "optimize"),
+    "问题修复": ("fix", "revert"),
+    "文档": ("doc", "docs"),
+    "维护与构建": ("chore", "ci", "build", "refactor", "style", "sync", "test"),
+}
+SECTION_BY_PREFIX = {prefix: section for section, prefixes in CHANGE_SECTIONS.items() for prefix in prefixes}
+CHANGE_TITLE = re.compile(r"([a-z][a-z0-9-]*)(?:\(([^)]+)\))?!?:\s*(.+)", re.IGNORECASE)
+SQUASH_PR = re.compile(r" \(#([0-9]+)\)$")
+MERGE_PR = re.compile(r"Merge pull request #([0-9]+) from ")
 # 固定接口契约，不自动跟随最新版；迁移前需要核对官方破坏性变更说明。
 API_VERSION = "2022-11-28"
 
@@ -67,8 +79,6 @@ class Transaction:
             require_fields(value["object"], {"type": str, "sha": str}, "Tag 附注目标")
             if value["object"]["type"] not in ("tag", "commit", "tree", "blob"):
                 raise RuntimeError("GitHub API 返回结构不兼容：未知的 Tag 附注目标类型")
-        elif endpoint == "releases/generate-notes":
-            require_fields(value, {"body": str}, "自动发布说明")
         elif endpoint == "releases" or re.fullmatch(r"releases/[0-9]+", endpoint):
             self.validate_release(value)
 
@@ -103,7 +113,7 @@ class Transaction:
                         if notice and (header, notice) not in self.api_warnings:
                             self.api_warnings.add((header, notice))
                             print(f"::warning::GitHub API {API_VERSION} 返回 {header}: {notice}；请核对官方迁移说明", flush=True)
-                    expected_status = 204 if method == "DELETE" else 201 if method == "POST" and path != "releases/generate-notes" else 200
+                    expected_status = 204 if method == "DELETE" else 201 if method == "POST" else 200
                     if response.status != expected_status:
                         raise RuntimeError(f"GitHub API 契约异常：{method} {path} 返回 {response.status}，预期 {expected_status}")
                     body = response.read()
@@ -167,7 +177,59 @@ class Transaction:
             environment[f"GIT_CONFIG_VALUE_{count + offset}"] = value
         environment["GIT_CONFIG_COUNT"] = str(count + len(configuration))
         environment["GIT_TERMINAL_PROMPT"] = "0"
-        return subprocess.run(["git", *args], env=environment, check=True, capture_output=True, text=True, timeout=120).stdout
+        return subprocess.run(["git", *args], env=environment, check=True, capture_output=True, encoding="utf-8", timeout=120).stdout
+
+    def release_notes(self, tag, releases):
+        """从当前提交可追溯的上一份完整发布开始，按提交前缀生成说明。"""
+        committed = re.compile(rf"^<!-- opum-release:{re.escape(self.repo)}:[1-9][0-9]*:[1-9][0-9]*:committed -->\s*\Z", re.MULTILINE)
+        completed = {
+            release["tag_name"] for release in releases
+            if not release["prerelease"] and committed.search(release["body"] or "")
+        }
+        previous_tag = next((
+            name for name in self.git("tag", "--merged", self.source, "--sort=-version:refname", "--list", "v*").splitlines()
+            if name in completed and VERSION.fullmatch(name)
+        ), None)
+        revision = f"{previous_tag}..{self.source}" if previous_tag else self.source
+        history = self.git("log", "--no-merges", "--topo-order", "--encoding=UTF-8", "-z", "--format=%H%x00%s%x00%b", revision, "--")
+        fields = iter(history.split("\0")[:-1])
+        repo_url = f"{os.environ['GITHUB_SERVER_URL']}/{self.repo}"
+        sections = {heading: [] for heading in CHANGE_SECTIONS}
+        unclassified = {}
+        for sha, subject, body in zip(fields, fields, fields, strict=True):
+            # subtree 合成提交的正文是上游日志，实际的同步和适配提交另有记录。
+            if subject.startswith("Squashed '") and "\ngit-subtree-dir:" in body:
+                continue
+            squash = SQUASH_PR.search(subject)
+            merge = MERGE_PR.match(subject)
+            if squash:
+                # GitHub squash 用顶层星号列出原提交；保留正文中的原始标题。
+                titles = [line[2:].strip() for line in body.splitlines() if line.startswith("* ") and line[2:].strip()]
+                titles = titles or [subject[:squash.start()]]
+            elif merge and body.strip():
+                # 历史整理后部分合并只剩一个父提交，PR 标题在正文首行。
+                titles = [body.lstrip().splitlines()[0]]
+            else:
+                titles = [subject]
+            pull_request = squash or merge
+            link = f"[#{pull_request[1]}]({repo_url}/pull/{pull_request[1]})" if pull_request else f"[{sha[:7]}]({repo_url}/commit/{sha})"
+            for title in dict.fromkeys(titles):
+                change = CHANGE_TITLE.fullmatch(title)
+                prefix = change[1].lower() if change else "无前缀"
+                if heading := SECTION_BY_PREFIX.get(prefix):
+                    description = f"{change[2]} · {change[3]}" if change[2] else change[3]
+                    sections[heading].append(f"- {description} ({link})")
+                else:
+                    unclassified.setdefault(prefix, []).append(f"- {title} ({link})")
+
+        notes = [f"### {heading}\n\n" + "\n".join(entries) for heading, entries in sections.items() if entries]
+        if unclassified:
+            notes.append("### 待手动归类\n\n" + "\n\n".join(
+                f"#### {prefix}\n\n" + "\n".join(entries) for prefix, entries in unclassified.items()
+            ))
+        if previous_tag:
+            notes.append(f"[完整变更记录（{previous_tag} → {tag}）]({repo_url}/compare/{previous_tag}...{tag})")
+        return "\n\n".join(notes)
 
     def remote_tag_sha(self, tag):
         """直接通过 Git 协议检查远端引用，避免把 REST 接口异常返回的 404 当成删除成功。"""
@@ -329,7 +391,8 @@ class Transaction:
         assets = self.assets(os.environ["BUILD_NUMBER"]) if mode != "none" else []
         if self.api("GET", f"git/ref/tags/{tag}", missing_ok=True) is not None:
             raise RuntimeError(f"Tag {tag} 已存在，拒绝覆盖")
-        if any(item["tag_name"] == tag for item in self.pages("releases")):
+        releases = list(self.pages("releases"))
+        if any(item["tag_name"] == tag for item in releases):
             raise RuntimeError(f"Release {tag} 已存在，拒绝覆盖")
         versions = [
             tuple(map(int, match.groups())) for item in self.pages("tags")
@@ -338,10 +401,10 @@ class Transaction:
         current = tuple(map(int, VERSION.fullmatch(tag).groups()))
         if versions and current <= max(versions):
             raise RuntimeError(f"版本状态在构建期间发生变化：{tag} 不再高于最高正式版本")
+        lyrics = os.environ.get("VERSION_LYRICS", "")
         notes = ""
         if mode != "none":
-            generated = self.api("POST", "releases/generate-notes", {"tag_name": tag, "target_commitish": self.source})
-            notes = "\n\n".join(filter(None, [os.environ.get("VERSION_LYRICS"), os.environ.get("CUSTOM_NOTES"), generated["body"]]))
+            notes = "\n\n".join(filter(None, [lyrics, os.environ.get("CUSTOM_NOTES"), self.release_notes(tag, releases)]))
         annotation = self.api("POST", "git/tags", {
             "tag": tag, "message": f"OpenUtau Mobile {tag[1:]}\n\n{self.identity}:{mode}",
             "object": self.source, "type": "commit",
@@ -365,9 +428,12 @@ class Transaction:
         owner = self.tag_owner(tag)
         if owner is None or owner[0] != mode or owner[2] != self.run_attempt or not staged["draft"] or not (staged.get("body") or "").endswith(self.pending):
             raise RuntimeError("提交发布前发现 Tag 或草稿的事务状态被修改")
-        # 完成标记和公开状态在同一请求中写入。响应丢失时，回滚会保留已提交的结果。
+        # Base64 保留歌词的 UTF-8 和换行，并防止歌词中的字符提前闭合注释。
+        encoded_lyrics = base64.b64encode(lyrics.encode("utf-8")).decode("ascii")
+        lyrics_marker = f"<!-- opum-version-lyrics:v1:{encoded_lyrics} -->"
+        # 歌词注释、完成标记和公开状态在同一请求中写入，供后续构建读取和回滚判断。
         self.api("PATCH", f"releases/{release['id']}", {
-            "body": f"{notes}\n\n{self.committed}", "draft": mode == "draft",
+            "body": f"{lyrics_marker}\n\n{notes}\n\n{self.committed}", "draft": mode == "draft",
         })
         print(f"发布事务已提交：{tag} ({mode})", flush=True)
 

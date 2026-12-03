@@ -1040,25 +1040,52 @@
     <value>关于</value>
   </data>
   <data name="About.Version" xml:space="preserve">
-    <value>版本号 </value>
+    <value>版本号</value>
   </data>
   <data name="About.CoreVersion" xml:space="preserve">
-    <value>内核版本 </value>
+    <value>内核版本</value>
   </data>
   <data name="About.BuildNumber" xml:space="preserve">
-    <value>构建号 </value>
+    <value>构建号</value>
   </data>
   <data name="About.BuildTime" xml:space="preserve">
-    <value>构建时间（UTC） </value>
+    <value>构建时间（UTC）</value>
   </data>
   <data name="About.BuildMachine" xml:space="preserve">
-    <value>构建系统 </value>
+    <value>构建系统</value>
   </data>
   <data name="About.CommitId" xml:space="preserve">
-    <value>Commit ID </value>
+    <value>Commit ID</value>
   </data>
   <data name="About.ActionId" xml:space="preserve">
-    <value>Action 运行 ID </value>
+    <value>Action 运行 ID</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>插件兼容性</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>最低契约版本</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>构建信息</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>检查中……</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>立即更新</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>检查更新失败</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>已是最新版本</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>发现新版本</value>
   </data>
   <data name="About.ProjectHome" xml:space="preserve">
     <value>项目主页</value>

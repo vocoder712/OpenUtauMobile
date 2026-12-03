@@ -963,25 +963,52 @@
     <value>О программе</value>
   </data>
   <data name="About.Version" xml:space="preserve">
-    <value>Версия </value>
+    <value>Версия</value>
   </data>
   <data name="About.CoreVersion" xml:space="preserve">
-    <value>Версия ядра </value>
+    <value>Версия ядра</value>
   </data>
   <data name="About.BuildNumber" xml:space="preserve">
-    <value>Номер сборки </value>
+    <value>Номер сборки</value>
   </data>
   <data name="About.BuildTime" xml:space="preserve">
-    <value>Время сборки (UTC) </value>
+    <value>Время сборки (UTC)</value>
   </data>
   <data name="About.BuildMachine" xml:space="preserve">
-    <value>Система сборки </value>
+    <value>Система сборки</value>
   </data>
   <data name="About.CommitId" xml:space="preserve">
-    <value>ID коммита </value>
+    <value>ID коммита</value>
   </data>
   <data name="About.ActionId" xml:space="preserve">
-    <value>ID запуска Action </value>
+    <value>ID запуска Action</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>Совместимость плагинов</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>Минимальная версия контракта</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>Сведения о сборке</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>Проверить обновления</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>Проверка…</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>Обновить сейчас</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>Не удалось проверить обновления</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>Установлена последняя версия</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>Доступна новая версия</value>
   </data>
   <data name="About.ProjectHome" xml:space="preserve">
     <value>Страница проекта</value>

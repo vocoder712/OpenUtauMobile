@@ -62,6 +62,16 @@ namespace OpenUtauMobile.Controls
             };
         }
 
+        /// <summary>按视口内能放下的整行数截断，使末行遇到显式换行时也能显示省略号。</summary>
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            double textHeight = availableSize.Deflate(ToastBorder.Margin).Deflate(ToastText.Margin).Height;
+            ToastText.MaxLines = double.IsPositiveInfinity(textHeight)
+                ? 0
+                : Math.Max(1, (int)(textHeight / ToastText.LineHeight));
+            return base.MeasureOverride(availableSize);
+        }
+
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
         {
             base.OnAttachedToVisualTree(e);

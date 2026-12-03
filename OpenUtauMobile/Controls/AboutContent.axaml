@@ -5,310 +5,357 @@
     xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
     xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
     xmlns:components="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Components"
-    xmlns:theme="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens"
-    xmlns:tools="clr-namespace:OpenUtauMobile.Tools"
     xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
     x:Class="OpenUtauMobile.Controls.AboutContent"
     x:DataType="vm:AboutViewModel">
-    <StackPanel>
-        <StackPanel
-            HorizontalAlignment="Center"
-            Classes="AboutHero"
-            Margin="0,32,0,24"
-            Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-            <Border
-                Width="72"
-                Height="72"
-                CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
-                ClipToBounds="True"
-                HorizontalAlignment="Center">
-                <Image Source="avares://OpenUtauMobile/Assets/openutau.ico" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <UserControl.Styles>
+        <Style Selector="Button.AboutCard">
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainerLow}" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXXXL}" />
+            <Setter Property="Padding" Value="{x:Static foundation:LayoutTokens.InsetL}" />
+        </Style>
+        <Style Selector="Button.AboutSpec">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+            <Setter Property="Padding" Value="{x:Static foundation:LayoutTokens.InsetM}" />
+        </Style>
+        <Style Selector="Button.AboutVersion">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="MinHeight" Value="264" />
+            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXXXXXL}" />
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.Primary}" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnPrimary}" />
+        </Style>
+        <Style Selector="Border.AboutVersionBody">
+            <Setter Property="Padding" Value="{x:Static foundation:LayoutTokens.InsetL}" />
+        </Style>
+        <Style Selector="StackPanel.AboutVersionMetric">
+            <Setter Property="Spacing" Value="{x:Static foundation:LayoutTokens.SpaceXS}" />
+        </Style>
+        <Style Selector="Button.AboutCore">
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSecondaryContainer}" />
+        </Style>
+        <Style Selector="Button.AboutCompatibility">
+            <Setter Property="Grid.Row" Value="2" />
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.TertiaryContainer}" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnTertiaryContainer}" />
+        </Style>
+        <Style Selector="Grid.AboutSpecs">
+            <Setter Property="ColumnSpacing" Value="{x:Static foundation:LayoutTokens.SpaceSM}" />
+        </Style>
+        <Style Selector="TextBlock.AboutCaption, TextBlock.AboutLabel">
+            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyMSize}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.AboutLabel">
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+        </Style>
+        <Style Selector="TextBlock.AboutValue">
+            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyLSize}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Button.AboutVersion TextBlock.AboutCaption, Button.AboutVersion TextBlock.AboutValue">
+            <Setter Property="TextWrapping" Value="NoWrap" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.AboutNumber">
+            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.HeadlineSSize}" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.ProductNumber, TextBlock.ProductBuild">
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.ProductNumber">
+            <Setter Property="FontSize" Value="48" />
+        </Style>
+        <Style Selector="TextBlock.ProductBuild">
+            <Setter Property="FontSize" Value="36" />
+        </Style>
+        <Style Selector="Button.AboutBuildDetails StackPanel.AboutDetail">
+            <Setter Property="Grid.ColumnSpan" Value="2" />
+            <Setter Property="Spacing" Value="{x:Static foundation:LayoutTokens.SpaceXS}" />
+        </Style>
+        <Style Selector="Button.AboutBuildDetails StackPanel.AboutDetailSecond">
+            <Setter Property="Grid.Row" Value="1" />
+        </Style>
+        <Style Selector="Grid.AboutDetailPair">
+            <Setter Property="RowSpacing" Value="{x:Static foundation:LayoutTokens.SpaceM}" />
+            <Setter Property="ColumnSpacing" Value="{x:Static foundation:LayoutTokens.SpaceL}" />
+        </Style>
+        <Style Selector="Button.OptionEntry.AboutLink">
+            <Setter Property="MinHeight" Value="64" />
+            <Setter Property="Padding" Value="12,8,16,8" />
+            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerS}" />
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainerLow}" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+        </Style>
+        <Style Selector="Button.AboutLink.AboutLinkFirst">
+            <Setter Property="CornerRadius" Value="24,24,4,4" />
+        </Style>
+        <Style Selector="Button.AboutLink.AboutLinkLast">
+            <Setter Property="CornerRadius" Value="4,4,24,24" />
+        </Style>
+        <Style Selector="Grid.AboutLinkLayout">
+            <Setter Property="ColumnSpacing" Value="{x:Static foundation:LayoutTokens.SpaceSM}" />
+        </Style>
+        <Style Selector="Button.AboutLink iconPacks|PackIconPhosphorIcons">
+            <Setter Property="Width" Value="{x:Static semantic:IconTokens.Compact}" />
+            <Setter Property="Height" Value="{x:Static semantic:IconTokens.Compact}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+        </Style>
+        <Style Selector="Border.AboutLinkIcon">
+            <Setter Property="Width" Value="{x:Static components:OptionEntryTokens.IconContainerSize}" />
+            <Setter Property="Height" Value="{x:Static components:OptionEntryTokens.IconContainerSize}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerFull}" />
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.PrimaryContainer}" />
+        </Style>
+        <Style Selector="Border.AboutLinkIcon iconPacks|PackIconPhosphorIcons">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.Primary}" />
+        </Style>
+        <Style Selector="Border.AboutBrandIcon">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="64" />
+        </Style>
+
+        <ContainerQuery Name="AboutPage" Query="min-width:480">
+            <Style Selector="Button.AboutSpec">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+            </Style>
+            <Style Selector="Button.AboutCompatibility">
+                <Setter Property="Grid.Row" Value="1" />
+                <Setter Property="Grid.Column" Value="1" />
+            </Style>
+            <Style Selector="Grid.AboutDetailPair">
+                <Setter Property="RowSpacing" Value="0" />
+            </Style>
+            <Style Selector="Button.AboutBuildDetails StackPanel.AboutDetail">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+            </Style>
+            <Style Selector="Button.AboutBuildDetails StackPanel.AboutDetailSecond">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="1" />
+            </Style>
+        </ContainerQuery>
+        <ContainerQuery Name="AboutPage" Query="min-width:648">
+            <Style Selector="StackPanel.AboutBrand">
+                <Setter Property="Orientation" Value="Horizontal" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style Selector="Border.AboutBrandIcon">
+                <Setter Property="Width" Value="44" />
+                <Setter Property="Height" Value="44" />
+            </Style>
+            <Style Selector="Button.AboutVersion">
+                <Setter Property="Grid.ColumnSpan" Value="1" />
+                <Setter Property="Grid.RowSpan" Value="2" />
+            </Style>
+            <Style Selector="Button.AboutCore">
+                <Setter Property="Grid.Row" Value="0" />
+                <Setter Property="Grid.Column" Value="1" />
+                <Setter Property="Margin" Value="0" />
+            </Style>
+        </ContainerQuery>
+        <Style Selector="Button.AboutVersion.hasUpdate TextBlock.ProductNumber">
+            <Setter Property="FontSize" Value="36" />
+        </Style>
+        <Style Selector="Button.AboutVersion.hasUpdate TextBlock.ProductBuild">
+            <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.HeadlineMSize}" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- 规格卡片与项目链接共用限宽，窄窗口使用可用内容宽度。 -->
+    <StackPanel Container.Name="AboutPage" Container.Sizing="Width" MaxWidth="768"
+                Spacing="{x:Static foundation:LayoutTokens.SpaceSM}"
+                TextElement.Foreground="{DynamicResource Sem.Color.OnSurface}">
+        <!-- 品牌独立于规格卡片，窄屏居中，宽屏横排并对齐内容左侧。 -->
+        <StackPanel Classes="AboutBrand" Margin="0,8,0,12"
+                    Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+            <Border Classes="AboutBrandIcon" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}" ClipToBounds="True">
+                <Image Source="avares://OpenUtauMobile/Assets/openutau.ico" />
             </Border>
-            <Svg
-                Path="avares://OpenUtauMobile/Assets/logotype.svg"
-                HorizontalAlignment="Center"
-                Css="{DynamicResource SvgCss}"
-                Margin="0,12,0,0"
-                Width="300"/>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                HorizontalAlignment="Center"
-                TextAlignment="Center"
-                TextWrapping="WrapWithOverflow">
-                <Run Text="{DynamicResource About.Version}"/>
-                <Run Text="{Binding Version}"/>
-            </TextBlock>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                TextAlignment="Center"
-                HorizontalAlignment="Center">
-                <Run Text="{DynamicResource About.CoreVersion}"/>
-                <Run Text="{Binding CoreVersion}"/>
-            </TextBlock>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                TextAlignment="Center"
-                HorizontalAlignment="Center">
-                <Run Text="{DynamicResource About.BuildNumber}"/>
-                <Run Text="{Binding BuildNumber}"/>
-            </TextBlock>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                TextAlignment="Center"
-                HorizontalAlignment="Center">
-                <Run Text="{DynamicResource About.BuildTime}"/>
-                <Run Text="{Binding BuildTimestamp}"/>
-            </TextBlock>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                TextAlignment="Center"
-                HorizontalAlignment="Center">
-                <Run Text="{DynamicResource About.BuildMachine}"/>
-                <Run Text="{Binding BuildMachine}"/>
-            </TextBlock>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                TextAlignment="Center"
-                HorizontalAlignment="Center">
-                <Run Text="{DynamicResource About.CommitId}"/>
-                <Run Text="{Binding SourceCommit}"/>
-            </TextBlock>
-            <TextBlock
-                FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                TextAlignment="Center"
-                HorizontalAlignment="Center">
-                <Run Text="{DynamicResource About.ActionId}"/>
-                <Run Text="{Binding ActionRunId}"/>
-            </TextBlock>
+            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Svg Path="avares://OpenUtauMobile/Assets/logotype.svg"
+                     Css="{DynamicResource SvgCss}" Width="240" Stretch="Uniform" />
+            </Viewbox>
         </StackPanel>
-        <Border
-            CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
-            Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
-            ClipToBounds="True">
-            <StackPanel>
-                <Button Classes="OptionEntry" Command="{Binding OpenHomepageCommand}">
-                    <Border Padding="0">
-                        <Grid
-                            ColumnDefinitions="44,*,Auto"
-                            ColumnSpacing="12"
-                            MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
-                            <Panel
-                                Grid.Column="0"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <Border
-                                    Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                    Background="{DynamicResource Sem.Color.PrimaryContainer}"/>
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="{x:Static semantic:IconTokens.Compact}"
-                                    Height="{x:Static semantic:IconTokens.Compact}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.Primary}"
-                                    Kind="GlobeSimple"/>
-                            </Panel>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                <TextBlock
-                                    Text="{DynamicResource About.ProjectHome}"
-                                    FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                    FontWeight="SemiBold"
-                                    TextTrimming="CharacterEllipsis"/>
-                                <TextBlock
-                                    Text="github.com/vocoder712/OpenUtauMobile"
-                                    FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    TextTrimming="CharacterEllipsis"/>
+
+        <!-- 版本主卡在宽屏跨两行，内核和插件兼容性排列在右侧。 -->
+        <Grid Classes="AboutSpecs" ColumnDefinitions="1.2*,*" RowDefinitions="Auto,Auto,Auto">
+            <Button Classes="AboutCard AboutVersion" Classes.hasUpdate="{Binding HasAvailableUpdate}"
+                    Padding="0" Click="OnVersionCardClick" AutomationProperties.Name="{Binding UpdateStatusText}">
+                <Panel>
+                    <!-- 版本号与构建号各自成组，更新摘要独立占用底部空间。 -->
+                    <Border Classes="AboutVersionBody">
+                        <Grid RowDefinitions="*,Auto" RowSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <StackPanel Classes="AboutVersionMetric">
+                                    <Grid ColumnDefinitions="*,2*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                        <TextBlock Classes="AboutCaption" VerticalAlignment="Bottom"
+                                                   Text="{DynamicResource About.Version}" />
+                                        <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
+                                              ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="AboutCaption" Text="{Binding UpdateStatusText}"
+                                                        TextAlignment="Right" />
+                                            <iconPacks:PackIconPhosphorIcons Grid.Column="1" Kind="{Binding UpdateStatusIcon}"
+                                                IsVisible="{Binding !IsCheckingUpdate}"
+                                                Width="{x:Static semantic:IconTokens.Small}" Height="{x:Static semantic:IconTokens.Small}"
+                                                VerticalAlignment="Top" Foreground="{DynamicResource Sem.Color.OnPrimary}" />
+                                        </Grid>
+                                    </Grid>
+                                    <TextBlock Classes="ProductNumber" Text="{Binding Version}" ToolTip.Tip="{Binding Version}" />
+                                </StackPanel>
+                                <StackPanel Classes="AboutVersionMetric">
+                                    <TextBlock Classes="AboutCaption" Text="{DynamicResource About.BuildNumber}" />
+                                    <TextBlock Classes="ProductBuild" Text="{Binding BuildNumber}" />
+                                </StackPanel>
                             </StackPanel>
-                            <Panel
-                                Grid.Column="2"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="14"
-                                    Height="14"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    Kind="ArrowSquareOut"/>
-                            </Panel>
+                            <StackPanel Grid.Row="1" IsVisible="{Binding HasAvailableUpdate}"
+                                        Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                <Border Height="1" Opacity="0.32" Background="{DynamicResource Sem.Color.OnPrimary}" />
+                                <TextBlock Classes="AboutCaption" Text="{DynamicResource About.Update.Found}" />
+                                <TextBlock Classes="AboutValue" Text="{Binding AvailableUpdate}" />
+                            </StackPanel>
                         </Grid>
                     </Border>
-                </Button>
-                <Border Height="1" Opacity="0.08" Margin="72,0,16,0" Background="{DynamicResource Sem.Color.OnSurfaceVariant}"/>
-                <Button Classes="OptionEntry" Command="{Binding OpenLicenseCommand}">
-                    <Border Padding="0">
-                        <Grid
-                            ColumnDefinitions="44,*,Auto"
-                            ColumnSpacing="12"
-                            MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
-                            <Panel
-                                Grid.Column="0"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <Border
-                                    Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                    Background="{DynamicResource Sem.Color.PrimaryContainer}"/>
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="{x:Static semantic:IconTokens.Compact}"
-                                    Height="{x:Static semantic:IconTokens.Compact}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.Primary}"
-                                    Kind="Scales"/>
-                            </Panel>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                <TextBlock
-                                    Text="{DynamicResource About.License}"
-                                    FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                    FontWeight="SemiBold"
-                                    TextTrimming="CharacterEllipsis"/>
-                                <TextBlock
-                                    Text="Apache-2.0"
-                                    FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                            <Panel
-                                Grid.Column="2"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="14"
-                                    Height="14"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    Kind="ArrowSquareOut"/>
-                            </Panel>
-                        </Grid>
-                    </Border>
-                </Button>
-                <Border Height="1" Opacity="0.08" Margin="72,0,16,0" Background="{DynamicResource Sem.Color.OnSurfaceVariant}"/>
-                <Button Classes="OptionEntry" Command="{Binding OpenCreditsCommand}">
-                    <Border Padding="0">
-                        <Grid
-                            ColumnDefinitions="44,*,Auto"
-                            ColumnSpacing="12"
-                            MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
-                            <Panel
-                                Grid.Column="0"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <Border
-                                    Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                    Background="{DynamicResource Sem.Color.PrimaryContainer}"/>
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="{x:Static semantic:IconTokens.Compact}"
-                                    Height="{x:Static semantic:IconTokens.Compact}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.Primary}"
-                                    Kind="Heart"/>
-                            </Panel>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                <TextBlock
-                                    Text="{DynamicResource About.Credits}"
-                                    FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                    FontWeight="SemiBold"
-                                    TextTrimming="CharacterEllipsis"/>
-                                <TextBlock
-                                    Text="{DynamicResource About.Credits.Desc}"
-                                    FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                            <Panel
-                                Grid.Column="2"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="14"
-                                    Height="14"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    Kind="ArrowSquareOut"/>
-                            </Panel>
-                        </Grid>
-                    </Border>
-                </Button>
-                <Border Height="1" Opacity="0.08" Margin="72,0,16,0" Background="{DynamicResource Sem.Color.OnSurfaceVariant}"/>
-                <Button Classes="OptionEntry" Command="{Binding OpenFeedbackCommand}">
-                    <Border Padding="0">
-                        <Grid
-                            ColumnDefinitions="44,*,Auto"
-                            ColumnSpacing="12"
-                            MinHeight="{x:Static components:OptionEntryTokens.MinHeight}">
-                            <Panel
-                                Grid.Column="0"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <Border
-                                    Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                    Background="{DynamicResource Sem.Color.PrimaryContainer}"/>
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="{x:Static semantic:IconTokens.Compact}"
-                                    Height="{x:Static semantic:IconTokens.Compact}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.Primary}"
-                                    Kind="BracketsCurly"/>
-                            </Panel>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                <TextBlock
-                                    Text="{DynamicResource About.Contribute}"
-                                    FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                    FontWeight="SemiBold"
-                                    TextTrimming="CharacterEllipsis"/>
-                                <TextBlock
-                                    Text="{DynamicResource About.Contribute.Desc}"
-                                    FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                            <Panel
-                                Grid.Column="2"
-                                Width="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                Height="{x:Static components:OptionEntryTokens.IconContainerSize}"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center">
-                                <iconPacks:PackIconPhosphorIcons
-                                    Width="14"
-                                    Height="14"
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                    Kind="ArrowSquareOut"/>
-                            </Panel>
-                        </Grid>
-                    </Border>
-                </Button>
+                    <!-- 覆盖在卡片底部内边缘，显隐时不占正文行。 -->
+                    <ProgressBar IsVisible="{Binding IsCheckingUpdate}" IsIndeterminate="{Binding IsCheckingUpdate}"
+                                 IsHitTestVisible="False" VerticalAlignment="Bottom" Margin="24,0,24,8"
+                                 Height="4" MinWidth="0" BorderThickness="0"
+                                 CornerRadius="{x:Static foundation:ShapeTokens.CornerFull}"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource Sem.Color.OnPrimary}" />
+                </Panel>
+            </Button>
+            <Button Classes="AboutCard AboutSpec AboutCore" Command="{Binding OpenCoreSourceCommand}"
+                    AutomationProperties.Name="{DynamicResource About.CoreVersion}">
+                <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                    <TextBlock Classes="AboutCaption" Text="{DynamicResource About.CoreVersion}" />
+                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                        <TextBlock Classes="AboutNumber" Text="{Binding CoreVersion}" />
+                        <TextBlock Classes="AboutCaption" Text="{Binding CoreCommit}" FontFamily="monospace" />
+                    </StackPanel>
+                </StackPanel>
+            </Button>
+            <Button Classes="AboutCard AboutSpec AboutCompatibility" Command="{Binding OpenPluginContractCommand}"
+                    AutomationProperties.Name="{DynamicResource About.PluginCompatibility}">
+                <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                    <TextBlock Classes="AboutCaption" Text="{DynamicResource About.PluginCompatibility}" />
+                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                            <TextBlock Classes="AboutNumber" Text="{Binding PluginContractVersion}" />
+                            <TextBlock Classes="AboutCaption" Text="{DynamicResource PluginDetails.ContractVersion}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="1"
+                                Background="{DynamicResource Sem.Color.OutlineVariant}" />
+                        <StackPanel Grid.Column="2" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                            <TextBlock Classes="AboutNumber" Text="{Binding MinimumPluginContractVersion}" />
+                            <TextBlock Classes="AboutCaption" Text="{DynamicResource About.MinimumContractVersion}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- 四项构建元数据共用一张规格表，窄时逐行阅读，宽时两列对齐。 -->
+        <Button Classes="AboutCard AboutBuildDetails" Click="OnCardClick"
+                AutomationProperties.Name="{DynamicResource About.BuildInformation}">
+            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                <TextBlock Classes="AboutLabel" Text="{DynamicResource About.BuildInformation}" />
+                <Grid Classes="AboutDetailPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                    <StackPanel Classes="AboutDetail">
+                        <TextBlock Classes="AboutLabel" Text="{DynamicResource About.BuildTime}" />
+                        <TextBlock Classes="AboutValue" Text="{Binding BuildTimestamp}" />
+                    </StackPanel>
+                    <StackPanel Classes="AboutDetail AboutDetailSecond">
+                        <TextBlock Classes="AboutLabel" Text="{DynamicResource About.BuildMachine}" />
+                        <TextBlock Classes="AboutValue" Text="{Binding BuildMachine}" />
+                    </StackPanel>
+                </Grid>
+                <Grid Classes="AboutDetailPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                    <StackPanel Classes="AboutDetail">
+                        <TextBlock Classes="AboutLabel" Text="{DynamicResource About.CommitId}" />
+                        <TextBlock Classes="AboutValue" Text="{Binding SourceCommit}" FontFamily="monospace" />
+                    </StackPanel>
+                    <StackPanel Classes="AboutDetail AboutDetailSecond">
+                        <TextBlock Classes="AboutLabel" Text="{DynamicResource About.ActionId}" />
+                        <TextBlock Classes="AboutValue" Text="{Binding ActionRunId}" />
+                    </StackPanel>
+                </Grid>
             </StackPanel>
-        </Border>
+        </Button>
+
+        <!-- 项目链接紧密排列，首尾的大圆角标出分段列表的边界。 -->
+        <StackPanel Spacing="2">
+            <Button Classes="OptionEntry AboutLink AboutLinkFirst" Command="{Binding OpenHomepageCommand}">
+                <Grid Classes="AboutLinkLayout" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="AboutLinkIcon">
+                        <iconPacks:PackIconPhosphorIcons Kind="GlobeSimple" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Classes="AboutValue" Text="{DynamicResource About.ProjectHome}" />
+                        <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
+                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                   TextTrimming="CharacterEllipsis" Text="github.com/vocoder712/OpenUtauMobile" />
+                    </StackPanel>
+                    <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
+                </Grid>
+            </Button>
+            <Button Classes="OptionEntry AboutLink" Command="{Binding OpenLicenseCommand}">
+                <Grid Classes="AboutLinkLayout" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="AboutLinkIcon">
+                        <iconPacks:PackIconPhosphorIcons Kind="Scales" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Classes="AboutValue" Text="{DynamicResource About.License}" />
+                        <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
+                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                   TextTrimming="CharacterEllipsis" Text="Apache-2.0" />
+                    </StackPanel>
+                    <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
+                </Grid>
+            </Button>
+            <Button Classes="OptionEntry AboutLink" Command="{Binding OpenCreditsCommand}">
+                <Grid Classes="AboutLinkLayout" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="AboutLinkIcon">
+                        <iconPacks:PackIconPhosphorIcons Kind="Heart" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Classes="AboutValue" Text="{DynamicResource About.Credits}" />
+                        <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
+                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                   TextTrimming="CharacterEllipsis" Text="{DynamicResource About.Credits.Desc}" />
+                    </StackPanel>
+                    <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
+                </Grid>
+            </Button>
+            <Button Classes="OptionEntry AboutLink AboutLinkLast" Command="{Binding OpenFeedbackCommand}">
+                <Grid Classes="AboutLinkLayout" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="AboutLinkIcon">
+                        <iconPacks:PackIconPhosphorIcons Kind="BracketsCurly" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Classes="AboutValue" Text="{DynamicResource About.Contribute}" />
+                        <TextBlock FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
+                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                   TextTrimming="CharacterEllipsis" Text="{DynamicResource About.Contribute.Desc}" />
+                    </StackPanel>
+                    <iconPacks:PackIconPhosphorIcons Grid.Column="2" Kind="ArrowSquareOut" />
+                </Grid>
+            </Button>
+        </StackPanel>
     </StackPanel>
 </UserControl>
