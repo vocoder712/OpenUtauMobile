@@ -42,21 +42,16 @@ jobs:
           global-json-file: global.json
       - uses: ./.github/actions/setup-worldline
       - name: Install WebAssembly workload
-        run: dotnet workload install wasm-tools
+        run: dotnet workload install wasm-tools-net10
       - name: Publish Browser with Worldline
         run: |
           dotnet publish OpenUtauMobile.Browser/OpenUtauMobile.Browser.csproj \
             -o artifacts/publish/browser-wasm
       - name: Package Browser static files
-        run: |
-          tar -C artifacts/publish/browser-wasm/wwwroot -czf artifacts/OpenUtauMobile-browser-wasm.tar.gz .
-          cd artifacts
-          sha256sum OpenUtauMobile-browser-wasm.tar.gz > OpenUtauMobile-browser-wasm.tar.gz.sha256
+        run: tar -C artifacts/publish/browser-wasm/wwwroot -czf artifacts/OpenUtauMobile-browser-wasm.tar.gz .
       - name: Upload Browser package
         uses: actions/upload-artifact@v4
         with:
           name: OpenUtauMobile-browser-wasm
-          path: |
-            artifacts/OpenUtauMobile-browser-wasm.tar.gz
-            artifacts/OpenUtauMobile-browser-wasm.tar.gz.sha256
+          path: artifacts/OpenUtauMobile-browser-wasm.tar.gz
           if-no-files-found: error

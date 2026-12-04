@@ -1,4 +1,4 @@
-name: Reusable iOS ARM64 Mono AOT Build
+name: Reusable iOS ARM64 CoreCLR Build
 
 on:
   workflow_call:
@@ -30,12 +30,11 @@ permissions:
 
 jobs:
   ios:
-    name: iOS ARM64 Mono AOT unsigned IPA
+    name: iOS ARM64 CoreCLR unsigned IPA
     runs-on: xcode-27
     timeout-minutes: 90
     env:
       Configuration: Release
-      RuntimeIdentifier: ios-arm64
       Version: ${{ inputs.version }}
       BuildNumber: ${{ inputs.build_number }}
       SourceCommit: ${{ inputs.source_sha }}
@@ -44,7 +43,7 @@ jobs:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_NOLOGO: "1"
       VersionLyrics: ${{ inputs.version_lyrics }}
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
     steps:
       - name: Checkout
@@ -55,8 +54,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          # 与下方固定的工作负荷集配套，并满足 global.json 的 latestPatch 策略。
-          dotnet-version: '10.0.401'
+          global-json-file: global.json
 
       - name: Collect Build Metadata
         shell: bash
@@ -72,10 +70,10 @@ jobs:
         run: |
           set -euo pipefail
 
-          # 固定支持 Xcode 27.0 的工作负荷集，避免后续自动更新导致工具链不匹配。
+          # 固定支持 Xcode 27.2 的工作负荷集。
           dotnet workload restore \
             OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj \
-            --version 10.0.401.1 \
+            --version 11.0.100.1 \
             --verbosity minimal
 
           dotnet workload --info
@@ -85,17 +83,19 @@ jobs:
         with:
           architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
 
-      - name: Publish iOS ARM64 Mono AOT Unsigned IPA
+      - name: Publish iOS ARM64 CoreCLR Unsigned IPA
         shell: bash
         run: |
           set -euo pipefail
 
           IPA_DIR="${GITHUB_WORKSPACE}/artifacts/ios-arm64"
+          # 保留现有发布文件名，供下载链接和发布脚本使用。
           IPA_PATH="$IPA_DIR/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa"
           mkdir -p "$IPA_DIR"
 
           dotnet publish \
             OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj \
+            --runtime ios-arm64 \
             -p:EnableCodeSigning=false \
             -p:BuildIpa=true \
             -p:IpaPackagePath="$IPA_PATH" \
@@ -136,29 +136,18 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: OpenUtauMobile-ios-arm64-mono-aot-diagnostics
+          name: OpenUtauMobile-ios-arm64-coreclr-diagnostics
           path: |
             artifacts/ios-arm64-logs
             OpenUtauMobile.iOS/obj/project.assets.json
             OpenUtauMobile.iOS/obj/**/mobile/**
-            OpenUtauMobile.iOS/obj/**/*.aotdata.*
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Generate iOS SHA-256 checksum
-        shell: bash
-        working-directory: artifacts/ios-arm64
-        run: |
-          set -euo pipefail
-          PACKAGE="OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa"
-          shasum -a 256 "$PACKAGE" > "$PACKAGE.sha256"
-
-      - name: Upload iOS ARM64 Mono AOT Unsigned IPA
+      - name: Upload iOS ARM64 CoreCLR Unsigned IPA
         uses: actions/upload-artifact@v4
         with:
           name: OpenUtauMobile-ios-arm64-mono-aot-unsigned
-          path: |
-            artifacts/ios-arm64/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa
-            artifacts/ios-arm64/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa.sha256
+          path: artifacts/ios-arm64/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa
           if-no-files-found: error
           compression-level: 0

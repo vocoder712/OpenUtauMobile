@@ -53,7 +53,6 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
   VersionLyrics: ${{ inputs.version_lyrics }}
   Configuration: Release
-  RuntimeIdentifier: ${{ inputs.rid }}
   Version: ${{ inputs.version }}
   BuildNumber: ${{ inputs.build_number }}
   SourceCommit: ${{ inputs.source_sha }}
@@ -77,12 +76,12 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Setup Android SDK command-line tools
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
           log-accepted-android-sdk-licenses: false
 
       - name: Install Android workload
@@ -137,6 +136,7 @@ jobs:
               "-p:AndroidSigningKeyPass=$KEY_PASSWORD")
           fi
           dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            --runtime "${{ inputs.rid }}" \
             "${signing_args[@]}"
 
       - name: Prepare Android artifact
@@ -144,27 +144,17 @@ jobs:
         run: |
           set -euo pipefail
 
-          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net10.0-android36.0/${{ inputs.rid }}/publish"
+          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net11.0-android37.0/${{ inputs.rid }}/publish"
           ARTIFACT_DIR="artifacts/android-${{ inputs.arch }}"
           mkdir -p "$ARTIFACT_DIR"
           SIGNED_APK="$(find "$PUBLISH_DIR" -maxdepth 1 -type f -iname '*-signed.apk' -print -quit)"
           cp "$SIGNED_APK" \
             "$ARTIFACT_DIR/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk"
 
-      - name: Generate Android SHA-256 checksum
-        shell: bash
-        working-directory: artifacts/android-${{ inputs.arch }}
-        run: |
-          set -euo pipefail
-          PACKAGE="OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk"
-          sha256sum "$PACKAGE" > "$PACKAGE.sha256"
-
       - name: Upload Android ${{ inputs.arch }}
         uses: actions/upload-artifact@v7
         with:
           name: OpenUtauMobile-android-${{ inputs.arch }}
-          path: |
-            artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk
-            artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk.sha256
+          path: artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk
           if-no-files-found: error
           compression-level: 0
