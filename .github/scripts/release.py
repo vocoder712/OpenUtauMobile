@@ -86,10 +86,17 @@ class Transaction:
         """缺少正文或草稿状态时中止，避免误删已完成的发布。"""
         return require_fields(value, {"id": int, "tag_name": str, "body": (str, type(None)), "draft": bool}, "Release")
 
-    def release_state(self, release):
+    def release_state(self, release, tag=None):
         """识别同一运行已发生的发布事务，使单独重跑失败清理 job 也能处理之前的尝试。"""
         match = re.search(rf"<!-- {re.escape(self.identity_prefix)}([1-9][0-9]*):(pending|committed) -->\Z", release.get("body") or "")
-        return match[2] if match is not None and int(match[1]) <= self.run_attempt else None
+        if match is None or int(match[1]) > self.run_attempt:
+            return None
+        state = match[2]
+        if state == "committed" and (
+            not VERSION.fullmatch(release["tag_name"]) or (tag and release["tag_name"] != tag)
+        ):
+            raise RuntimeError(f"已提交的 Release {release['id']} 绑定了错误的 Tag：{release['tag_name']}")
+        return state
 
     def api(self, method, path, data=None, missing_ok=False):
         """限制请求时间；只自动重试可安全重复的读取、删除和更新。"""
@@ -212,14 +219,15 @@ class Transaction:
                 titles = [subject]
             pull_request = squash or merge
             link = f"[#{pull_request[1]}]({repo_url}/pull/{pull_request[1]})" if pull_request else f"[{sha[:7]}]({repo_url}/commit/{sha})"
+            source = f"({link}) by {self.commit_authors(sha)}"
             for title in dict.fromkeys(titles):
                 change = CHANGE_TITLE.fullmatch(title)
                 prefix = change[1].lower() if change else "无前缀"
                 if heading := SECTION_BY_PREFIX.get(prefix):
                     description = f"{change[2]} · {change[3]}" if change[2] else change[3]
-                    sections[heading].append(f"- {description} ({link})")
+                    sections[heading].append(f"- {description} {source}")
                 else:
-                    unclassified.setdefault(prefix, []).append(f"- {title} ({link})")
+                    unclassified.setdefault(prefix, []).append(f"- {title} {source}")
 
         notes = [f"### {heading}\n\n" + "\n".join(entries) for heading, entries in sections.items() if entries]
         if unclassified:
@@ -229,6 +237,27 @@ class Transaction:
         if previous_tag:
             notes.append(f"[完整变更记录（{previous_tag} → {tag}）]({repo_url}/compare/{previous_tag}...{tag})")
         return "\n\n".join(notes)
+
+    def commit_authors(self, sha):
+        """按 GitHub 返回的顺序署名，包含提交的共同作者。"""
+        owner, name = self.repo.split("/")
+        query = """
+        query($owner: String!, $name: String!, $sha: GitObjectID!) {
+          repository(owner: $owner, name: $name) {
+            object(oid: $sha) {
+              ... on Commit { authors(first: 100) { nodes { name user { login } } } }
+            }
+          }
+        }
+        """
+        response = subprocess.check_output(
+            ["gh", "api", "graphql", "-f", f"query={query}", "-f", f"owner={owner}",
+             "-f", f"name={name}", "-f", f"sha={sha}"], encoding="utf-8", timeout=60,
+        )
+        authors = json.loads(response)["data"]["repository"]["object"]["authors"]["nodes"]
+        return " and ".join(dict.fromkeys(
+            f"@{author['user']['login']}" if author["user"] else author["name"] for author in authors
+        ))
 
     def remote_tag_sha(self, tag):
         """直接通过 Git 协议检查远端引用，避免把 REST 接口异常返回的 404 当成删除成功。"""
@@ -292,7 +321,7 @@ class Transaction:
         # 即使 Tag 已被外部删除，仍能发现并清理本事务留下的草稿。
         candidates.update(
             release["tag_name"] for release in releases
-            if self.release_state(release) is not None
+            if self.release_state(release, tag) is not None
         )
         committed = False
         for candidate in sorted(candidates):
@@ -309,12 +338,13 @@ class Transaction:
                 release = self.api("GET", f"releases/{release['id']}", missing_ok=True)
                 if release is None:
                     continue
-                if self.release_state(release) == "committed":
+                state = self.release_state(release, candidate)
+                if state == "committed":
                     print(f"保留已提交的发布：{candidate}", flush=True)
                     committed = True
                     break
                 # 有外部 Release 时保留 Tag，避免误删人工修复或其他运行的资源。
-                if release["tag_name"] != candidate or self.release_state(release) != "pending" or not release["draft"]:
+                if release["tag_name"] != candidate or state != "pending" or not release["draft"]:
                     raise RuntimeError(f"拒绝回滚归属不符或已公开的 Release：{candidate}")
                 self.delete_and_verify(f"releases/{release['id']}", f"releases/{release['id']}", f"Release {candidate}")
                 print(f"已回滚草稿及附件：{candidate}", flush=True)
@@ -324,22 +354,20 @@ class Transaction:
                     print(f"已回滚远端 Tag：{candidate}", flush=True)
         return committed
 
-    def assets(self, build_number):
+    def assets(self, version):
         """核对每个平台的预期文件，下载或文件检查失败时不创建远端资源。"""
         packages = {
-            **{f"android-{arch}": f"android-{arch}.apk" for arch in ("arm64", "armhf", "x64")},
-            **{f"linux-{arch}": f"linux-{arch}.tar.gz" for arch in ("x64", "arm64")},
-            **{f"windows-{arch}": f"windows-{arch}.zip" for arch in ("x64", "arm64")},
-            **{f"macos-{arch}": f"macos-{arch}.tar.gz" for arch in ("x64", "arm64")},
-            "ios-arm64-mono-aot-unsigned": "ios-arm64-mono-aot-unsigned.ipa",
-            "browser-wasm": "browser-wasm.tar.gz",
+            **dict.fromkeys(("android-arm64", "android-armhf", "android-x64"), ".apk"),
+            **dict.fromkeys(("linux-x64", "linux-arm64"), ".tar.gz"),
+            **dict.fromkeys(("windows-x64", "windows-arm64"), ".zip"),
+            **dict.fromkeys(("macos-x64", "macos-arm64"), ".tar.gz"),
+            "ios-arm64-unsigned": ".ipa",
+            "browser-wasm": ".tar.gz",
         }
         result = []
-        for artifact, suffix in packages.items():
-            filename = f"OpenUtauMobile-build{build_number}-{suffix}"
-            if artifact == "browser-wasm":
-                filename = "OpenUtauMobile-browser-wasm.tar.gz"
-            path = Path("release-assets") / f"OpenUtauMobile-{artifact}" / filename
+        for platform, extension in packages.items():
+            artifact = f"OpenUtauMobile-{version}-{platform}"
+            path = Path("release-assets") / artifact / f"{artifact}{extension}"
             if not path.is_file():
                 raise RuntimeError(f"发布文件缺失或为空：{path}")
             size = path.stat().st_size
@@ -380,7 +408,7 @@ class Transaction:
         mode = os.environ["RELEASE_MODE"]
         if VERSION.fullmatch(tag) is None or mode not in ("none", "draft", "publish"):
             raise RuntimeError("发布版本或发布模式无效")
-        assets = self.assets(os.environ["BUILD_NUMBER"]) if mode != "none" else []
+        assets = self.assets(tag[1:]) if mode != "none" else []
         if self.api("GET", f"git/ref/tags/{tag}", missing_ok=True) is not None:
             raise RuntimeError(f"Tag {tag} 已存在，拒绝覆盖")
         releases = list(self.pages("releases"))
@@ -396,7 +424,7 @@ class Transaction:
         lyrics = os.environ.get("VERSION_LYRICS", "")
         notes = ""
         if mode != "none":
-            notes = "\n\n".join(filter(None, [lyrics, os.environ.get("CUSTOM_NOTES"), self.release_notes(tag, releases)]))
+            notes = "\n\n".join(filter(None, [os.environ.get("CUSTOM_NOTES"), self.release_notes(tag, releases)]))
         annotation = self.api("POST", "git/tags", {
             "tag": tag, "message": f"OpenUtau Mobile {tag[1:]}\n\n{self.identity}:{mode}",
             "object": self.source, "type": "commit",
@@ -409,24 +437,32 @@ class Transaction:
             "tag_name": tag, "target_commitish": self.source, "name": f"OpenUtau Mobile {tag[1:]}",
             "body": f"{notes}\n\n{self.pending}", "draft": True,
         })
+        release_path = f"releases/{release['id']}"
+        if release["tag_name"] != tag:
+            release = self.api("PATCH", release_path, {"tag_name": tag})
+            if release["tag_name"] != tag:
+                raise RuntimeError(f"草稿 {release['id']} 未绑定预期的 Tag {tag}")
         for asset in assets:
             self.upload(tag, release["id"], asset)
-        remote = list(self.pages(f"releases/{release['id']}/assets"))
+        remote = list(self.pages(f"{release_path}/assets"))
         expected = {(path.name, size) for path, size in assets}
         actual = {(item["name"], item["size"]) for item in remote if item["state"] == "uploaded"}
         if len(remote) != len(assets) or actual != expected:
             raise RuntimeError("提交发布前的附件清单校验失败")
-        staged = self.api("GET", f"releases/{release['id']}")
+        staged = self.api("GET", release_path)
         owner = self.tag_owner(tag)
         if owner is None or owner[0] != mode or owner[2] != self.run_attempt or not staged["draft"] or not (staged.get("body") or "").endswith(self.pending):
             raise RuntimeError("提交发布前发现 Tag 或草稿的事务状态被修改")
         # Base64 保留歌词的 UTF-8 和换行，并防止歌词中的字符提前闭合注释。
         encoded_lyrics = base64.b64encode(lyrics.encode("utf-8")).decode("ascii")
         lyrics_marker = f"<!-- opum-version-lyrics:v1:{encoded_lyrics} -->"
-        # 歌词注释、完成标记和公开状态在同一请求中写入，供后续构建读取和回滚判断。
-        self.api("PATCH", f"releases/{release['id']}", {
+        # 附件齐全后显式绑定 Tag，同时写入歌词和完成标记。
+        release = self.api("PATCH", release_path, {
+            "tag_name": tag,
             "body": f"{lyrics_marker}\n\n{notes}\n\n{self.committed}", "draft": mode == "draft",
         })
+        if self.release_state(release, tag) != "committed":
+            raise RuntimeError(f"Release {release['id']} 缺少发布完成标记")
         print(f"发布事务已提交：{tag} ({mode})", flush=True)
 
 
