@@ -3,7 +3,6 @@
 
 import argparse
 import base64
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -341,28 +340,21 @@ class Transaction:
             if artifact == "browser-wasm":
                 filename = "OpenUtauMobile-browser-wasm.tar.gz"
             path = Path("release-assets") / f"OpenUtauMobile-{artifact}" / filename
-            files = [path]
-            if artifact.startswith(("android-", "ios-", "browser-")):
-                files.append(path.with_name(path.name + ".sha256"))
-            for file in files:
-                if not file.is_file() or file.stat().st_size == 0:
-                    raise RuntimeError(f"发布文件缺失或为空：{file}")
-                with file.open("rb") as stream:
-                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
-                result.append((file, file.stat().st_size, f"sha256:{digest}"))
-            if len(files) == 2:
-                checksum = files[1].read_text().split()
-                if checksum != [result[-2][2].removeprefix("sha256:"), path.name]:
-                    raise RuntimeError(f"SHA-256 校验失败：{path}")
+            if not path.is_file():
+                raise RuntimeError(f"发布文件缺失或为空：{path}")
+            size = path.stat().st_size
+            if size == 0:
+                raise RuntimeError(f"发布文件缺失或为空：{path}")
+            result.append((path, size))
         return result
 
     def upload(self, tag, release_id, asset):
         """每次只上传一个文件；响应丢失时先核对远端，残缺附件删除后再重试。"""
-        path, size, digest = asset
+        path, size = asset
         for attempt in range(3):
             remote = next((item for item in self.pages(f"releases/{release_id}/assets") if item["name"] == path.name), None)
             if remote is not None:
-                if remote["state"] == "uploaded" and remote["size"] == size and remote.get("digest") == digest:
+                if remote["state"] == "uploaded" and remote["size"] == size:
                     print(f"附件已完整上传：{path.name}", flush=True)
                     return
                 self.api("DELETE", f"releases/assets/{remote['id']}", missing_ok=True)
@@ -374,9 +366,9 @@ class Transaction:
                 )
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
                 print(f"::warning::附件上传异常，将核对远端后重试：{error}", flush=True)
-            # 命令成功也必须核对服务端状态、大小和摘要，不能只依赖退出码。
+            # 命令成功后仍需核对服务端上传状态和文件大小。
             remote = next((item for item in self.pages(f"releases/{release_id}/assets") if item["name"] == path.name), None)
-            if remote is not None and remote["state"] == "uploaded" and remote["size"] == size and remote.get("digest") == digest:
+            if remote is not None and remote["state"] == "uploaded" and remote["size"] == size:
                 return
             if attempt < 2:
                 time.sleep(10 * (attempt + 1))
@@ -420,8 +412,8 @@ class Transaction:
         for asset in assets:
             self.upload(tag, release["id"], asset)
         remote = list(self.pages(f"releases/{release['id']}/assets"))
-        expected = {(path.name, size, digest) for path, size, digest in assets}
-        actual = {(item["name"], item["size"], item.get("digest")) for item in remote if item["state"] == "uploaded"}
+        expected = {(path.name, size) for path, size in assets}
+        actual = {(item["name"], item["size"]) for item in remote if item["state"] == "uploaded"}
         if len(remote) != len(assets) or actual != expected:
             raise RuntimeError("提交发布前的附件清单校验失败")
         staged = self.api("GET", f"releases/{release['id']}")

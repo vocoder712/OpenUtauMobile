@@ -87,8 +87,6 @@ jobs:
   linux:
     name: Linux ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    env:
-      RuntimeIdentifier: ${{ matrix.rid }}
 
     strategy:
       fail-fast: false
@@ -129,6 +127,7 @@ jobs:
 
           dotnet publish \
             OpenUtauMobile.Linux/OpenUtauMobile.Linux.csproj \
+            --runtime "${{ matrix.rid }}" \
             -o "$PUBLISH_DIR"
 
       - name: Package Linux ${{ matrix.arch }}
@@ -161,8 +160,6 @@ jobs:
   windows:
     name: Windows ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    env:
-      RuntimeIdentifier: ${{ matrix.rid }}
 
     strategy:
       fail-fast: false
@@ -208,6 +205,7 @@ jobs:
 
           dotnet publish `
             OpenUtauMobile.Windows/OpenUtauMobile.Windows.csproj `
+            --runtime "${{ matrix.rid }}" `
             -o "$publishDir"
 
       - name: Package Windows ${{ matrix.arch }}
@@ -240,8 +238,6 @@ jobs:
   macos:
     name: macOS ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    env:
-      RuntimeIdentifier: ${{ matrix.rid }}
 
     strategy:
       fail-fast: false
@@ -284,6 +280,7 @@ jobs:
 
           dotnet publish \
             OpenUtauMobile.MacOS/OpenUtauMobile.MacOS.csproj \
+            --runtime "${{ matrix.rid }}" \
             -o "$PUBLISH_DIR"
 
       - name: Package macOS ${{ matrix.arch }}
@@ -314,7 +311,7 @@ jobs:
   # iOS
   # ============================================================
   ios:
-    name: iOS arm64 Mono AOT unsigned IPA
+    name: iOS arm64 CoreCLR unsigned IPA
     uses: ./.github/workflows/build-ios.yml
     with:
       version: ${{ inputs.version }}

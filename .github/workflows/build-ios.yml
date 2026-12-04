@@ -35,7 +35,6 @@ jobs:
     timeout-minutes: 90
     env:
       Configuration: Release
-      RuntimeIdentifier: ios-arm64
       Version: ${{ inputs.version }}
       BuildNumber: ${{ inputs.build_number }}
       SourceCommit: ${{ inputs.source_sha }}
@@ -96,6 +95,7 @@ jobs:
 
           dotnet publish \
             OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj \
+            --runtime ios-arm64 \
             -p:EnableCodeSigning=false \
             -p:BuildIpa=true \
             -p:IpaPackagePath="$IPA_PATH" \
@@ -144,20 +144,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      - name: Generate iOS SHA-256 checksum
-        shell: bash
-        working-directory: artifacts/ios-arm64
-        run: |
-          set -euo pipefail
-          PACKAGE="OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa"
-          shasum -a 256 "$PACKAGE" > "$PACKAGE.sha256"
-
       - name: Upload iOS ARM64 CoreCLR Unsigned IPA
         uses: actions/upload-artifact@v4
         with:
           name: OpenUtauMobile-ios-arm64-mono-aot-unsigned
-          path: |
-            artifacts/ios-arm64/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa
-            artifacts/ios-arm64/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa.sha256
+          path: artifacts/ios-arm64/OpenUtauMobile-build${{ inputs.build_number }}-ios-arm64-mono-aot-unsigned.ipa
           if-no-files-found: error
           compression-level: 0

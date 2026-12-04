@@ -205,7 +205,7 @@ jobs:
     secrets: inherit
 
   ios-canary:
-    name: iOS ARM64 Mono AOT Canary
+    name: iOS ARM64 CoreCLR Canary
     if: github.event_name == 'push'
     needs: prepare
     permissions:

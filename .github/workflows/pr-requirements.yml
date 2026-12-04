@@ -14,7 +14,6 @@ jobs:
     env:
       AVALONIA_TELEMETRY_OPTOUT: "1"
       Configuration: Release
-      RuntimeIdentifier: android-arm64
     runs-on: ubuntu-latest
 
     steps:
@@ -55,4 +54,4 @@ jobs:
 
       - name: Build Android ARM64
         run: |
-          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj
+          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj --runtime android-arm64

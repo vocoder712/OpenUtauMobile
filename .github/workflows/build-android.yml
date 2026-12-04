@@ -53,7 +53,6 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
   VersionLyrics: ${{ inputs.version_lyrics }}
   Configuration: Release
-  RuntimeIdentifier: ${{ inputs.rid }}
   Version: ${{ inputs.version }}
   BuildNumber: ${{ inputs.build_number }}
   SourceCommit: ${{ inputs.source_sha }}
@@ -137,6 +136,7 @@ jobs:
               "-p:AndroidSigningKeyPass=$KEY_PASSWORD")
           fi
           dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            --runtime "${{ inputs.rid }}" \
             "${signing_args[@]}"
 
       - name: Prepare Android artifact
@@ -151,20 +151,10 @@ jobs:
           cp "$SIGNED_APK" \
             "$ARTIFACT_DIR/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk"
 
-      - name: Generate Android SHA-256 checksum
-        shell: bash
-        working-directory: artifacts/android-${{ inputs.arch }}
-        run: |
-          set -euo pipefail
-          PACKAGE="OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk"
-          sha256sum "$PACKAGE" > "$PACKAGE.sha256"
-
       - name: Upload Android ${{ inputs.arch }}
         uses: actions/upload-artifact@v7
         with:
           name: OpenUtauMobile-android-${{ inputs.arch }}
-          path: |
-            artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk
-            artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk.sha256
+          path: artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk
           if-no-files-found: error
           compression-level: 0
