@@ -46,23 +46,85 @@ jobs:
   prepare:
     name: Resolve and validate version
     runs-on: ubuntu-latest
+    permissions:
+      # GitHub 只向拥有写权限的令牌返回草稿 Release。
+      contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       build_number: ${{ steps.version.outputs.build_number }}
+      version_lyrics: ${{ steps.canary_release.outputs.version_lyrics }}
     steps:
       - name: Checkout complete history and tags
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
 
+      - name: Read Canary release and lyrics
+        if: github.event_name == 'push'
+        id: canary_release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import subprocess
+          import uuid
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+
+          def list_items(endpoint):
+              """逐页读取仓库的 Tag 或 Release。"""
+              response = subprocess.check_output(
+                  ["gh", "api", "--paginate", "--slurp", "-H", "X-GitHub-Api-Version: 2022-11-28",
+                   f"repos/{repo}/{endpoint}?per_page=100"],
+                  encoding="utf-8",
+              )
+              return [item for page in json.loads(response) for item in page]
+
+          version_tag = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+          committed = re.compile(rf"^<!-- opum-release:{re.escape(repo)}:[1-9][0-9]*:[1-9][0-9]*:committed -->\s*\Z", re.MULTILINE)
+          tags = {item["name"] for item in list_items("tags")}
+          candidates = [
+              release for release in list_items("releases")
+              if release["tag_name"] in tags
+              and version_tag.fullmatch(release["tag_name"])
+              and not release["prerelease"]
+              and committed.search(release["body"] or "")
+          ]
+          release = max(candidates, key=lambda item: tuple(map(int, item["tag_name"][1:].split("."))), default=None)
+          if release is None:
+              raise SystemExit("没有找到附件上传已完成的正式 Release。")
+
+          tag = release["tag_name"]
+          markers = re.findall(r"^<!-- opum-version-lyrics:v1:([^\r\n ]*) -->\r?$", release["body"], re.MULTILINE)
+          if len(markers) != 1:
+              raise SystemExit(f"Release {tag} 必须有且仅有一条 opum-version-lyrics:v1 歌词注释。")
+          try:
+              lyrics = base64.b64decode(markers[0], validate=True).decode("utf-8")
+          except ValueError:
+              raise SystemExit(f"Release {tag} 的歌词注释不是有效的 UTF-8 Base64。") from None
+          if not lyrics.strip():
+              raise SystemExit(f"Release {tag} 的歌词为空。")
+
+          delimiter = uuid.uuid4().hex
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"tag={tag}\nversion_lyrics<<{delimiter}\n{lyrics}\n{delimiter}\n")
+          PY
+
       - name: Resolve version
         id: version
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
+          CANARY_TAG: ${{ steps.canary_release.outputs.tag }}
           REQUESTED_VERSION: ${{ inputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
@@ -88,18 +150,9 @@ jobs:
             [ "$highest" = "$candidate" ] && [ "$candidate" != "$current" ]
           }
 
-          LATEST_TAG="$(latest_release_tag)"
-
           if [ "$EVENT_NAME" = "push" ]; then
-            # Canary 跟随仓库中最高的正式版本，不要求该 Tag 位于当前 HEAD 的祖先历史中。
-            # 这样即使 dev 经历 squash/rebase/cherry-pick/强制推送，也不会丢失产品版本基线。
-            TAG="$LATEST_TAG"
-
-            if [ -z "$TAG" ]; then
-              echo "::error::没有找到符合 vX.Y.Z 格式的正式版本 Tag。请先手动运行一次全平台构建创建正式 Tag。"
-              exit 1
-            fi
-
+            # Canary 版本和歌词取自同一份发布已完成的 Release。
+            TAG="$CANARY_TAG"
             BASE_VERSION="${TAG#v}"
             VERSION="${BASE_VERSION}-Canary.${BUILD_NUMBER}"
           else
@@ -117,6 +170,7 @@ jobs:
               exit 1
             fi
 
+            LATEST_TAG="$(latest_release_tag)"
             if [ -n "$LATEST_TAG" ]; then
               LATEST_VERSION="${LATEST_TAG#v}"
               if ! version_is_greater "$REQUESTED_VERSION" "$LATEST_VERSION"; then
@@ -147,7 +201,7 @@ jobs:
       action_run_id: ${{ github.run_id }}
       arch: arm64
       rid: android-arm64
-      version_lyrics: ''
+      version_lyrics: ${{ needs.prepare.outputs.version_lyrics }}
     secrets: inherit
 
   ios-canary:
@@ -162,7 +216,7 @@ jobs:
       build_number: ${{ fromJSON(needs.prepare.outputs.build_number) }}
       source_sha: ${{ github.sha }}
       action_run_id: ${{ github.run_id }}
-      version_lyrics: ''
+      version_lyrics: ${{ needs.prepare.outputs.version_lyrics }}
 
   all-platforms:
     name: Full platform build
@@ -200,6 +254,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: ${{ inputs.release == 'none' && '1' || '0' }}
           persist-credentials: false
 
       - name: Download release artifacts

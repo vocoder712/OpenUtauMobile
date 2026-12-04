@@ -1040,25 +1040,52 @@
     <value>このアプリについて</value>
   </data>
   <data name="About.Version" xml:space="preserve">
-    <value>バージョン </value>
+    <value>バージョン</value>
   </data>
   <data name="About.CoreVersion" xml:space="preserve">
-    <value>コアバージョン </value>
+    <value>コアバージョン</value>
   </data>
   <data name="About.BuildNumber" xml:space="preserve">
-    <value>ビルド番号 </value>
+    <value>ビルド番号</value>
   </data>
   <data name="About.BuildTime" xml:space="preserve">
-    <value>ビルド日時 (UTC) </value>
+    <value>ビルド日時 (UTC)</value>
   </data>
   <data name="About.BuildMachine" xml:space="preserve">
-    <value>ビルドシステム </value>
+    <value>ビルドシステム</value>
   </data>
   <data name="About.CommitId" xml:space="preserve">
-    <value>コミット ID </value>
+    <value>コミット ID</value>
   </data>
   <data name="About.ActionId" xml:space="preserve">
-    <value>Action 実行 ID </value>
+    <value>Action 実行 ID</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>プラグイン互換性</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>最小契約バージョン</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>ビルド情報</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>更新を確認</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>確認中…</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>今すぐ更新</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>更新の確認に失敗</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>最新バージョンです</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>新しいバージョンがあります</value>
   </data>
   <data name="About.ProjectHome" xml:space="preserve">
     <value>プロジェクトホーム</value>

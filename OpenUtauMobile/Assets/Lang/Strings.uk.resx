@@ -963,25 +963,52 @@
     <value>Про програму</value>
   </data>
   <data name="About.Version" xml:space="preserve">
-    <value>Версія </value>
+    <value>Версія</value>
   </data>
   <data name="About.CoreVersion" xml:space="preserve">
-    <value>Версія ядра </value>
+    <value>Версія ядра</value>
   </data>
   <data name="About.BuildNumber" xml:space="preserve">
-    <value>Номер збірки </value>
+    <value>Номер збірки</value>
   </data>
   <data name="About.BuildTime" xml:space="preserve">
-    <value>Час збірки (UTC) </value>
+    <value>Час збірки (UTC)</value>
   </data>
   <data name="About.BuildMachine" xml:space="preserve">
-    <value>Система збірки </value>
+    <value>Система збірки</value>
   </data>
   <data name="About.CommitId" xml:space="preserve">
-    <value>ID коміту </value>
+    <value>ID коміту</value>
   </data>
   <data name="About.ActionId" xml:space="preserve">
-    <value>ID запуску Action </value>
+    <value>ID запуску Action</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>Сумісність плагінів</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>Мінімальна версія контракту</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>Відомості про збірку</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>Перевірити оновлення</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>Перевірка…</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>Оновити зараз</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>Не вдалося перевірити оновлення</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>Встановлено останню версію</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>Доступна нова версія</value>
   </data>
   <data name="About.ProjectHome" xml:space="preserve">
     <value>Домашня сторінка проєкту</value>
