@@ -1,5 +1,9 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:semantic="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+                    xmlns:components="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Components"
+                    xmlns:foundation="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+                    xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
                     x:CompileBindings="False">
   <Thickness x:Key="ListBoxItemPadding">12,9,12,12</Thickness>
   <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
@@ -65,6 +69,70 @@
     </Style>
       <Style Selector="^:disabled">
       <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+  </ControlTheme>
+
+  <!-- 导航项共用选中底色、状态层和右侧勾选标记。 -->
+  <ControlTheme x:Key="NavigationDrawerListBoxItem" TargetType="ListBoxItem">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+    <Setter Property="Height" Value="48" />
+    <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXXXL}" />
+    <Setter Property="Padding" Value="16,0,8,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Name="LayoutRoot" Background="Transparent">
+          <Border Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}" />
+          <Border Name="StateLayer" Background="{TemplateBinding Foreground}"
+                  CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
+          <!-- 窄栏中标签可换行，选中时在末端显示勾选图标。 -->
+          <Grid ColumnDefinitions="*,Auto" Margin="{TemplateBinding Padding}">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <icons:PackIconPhosphorIcons Name="CheckIcon" Grid.Column="1" Kind="Check"
+                                         Width="{x:Static semantic:IconTokens.Small}" Height="{x:Static semantic:IconTokens.Small}"
+                                         Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"
+                                         Margin="4,0,0,0" IsVisible="False" IsHitTestVisible="False" />
+          </Grid>
+          <Border Name="FocusRing" BorderBrush="{DynamicResource Sem.Color.Primary}"
+                  BorderThickness="{x:Static components:ButtonTokens.FocusThickness}"
+                  Margin="{x:Static components:ButtonTokens.FocusInset}" CornerRadius="{TemplateBinding CornerRadius}"
+                  IsHitTestVisible="False" IsVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:selected">
+      <Setter Property="Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
+      <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="^:selected /template/ icons|PackIconPhosphorIcons#CheckIcon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:pointerover:not(:disabled) /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Hover}" />
+    </Style>
+    <Style Selector="^:focus-visible:not(:disabled) /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Focus}" />
+    </Style>
+    <Style Selector="^:pressed:not(:disabled) /template/ Border#StateLayer">
+      <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Pressed}" />
+    </Style>
+    <Style Selector="^:focus-visible:not(:disabled) /template/ Border#FocusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="^:disabled /template/ Panel#LayoutRoot">
+      <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Disabled}" />
     </Style>
   </ControlTheme>
 </ResourceDictionary>

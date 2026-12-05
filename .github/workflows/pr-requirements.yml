@@ -1,4 +1,4 @@
-name: PR Build
+name: PR 构建验证
 
 on:
   pull_request:
@@ -10,49 +10,48 @@ permissions:
 
 jobs:
   android-build:
-    name: PR build test for Android ARM64
+    name: 验证 Android ARM64 构建
     env:
       AVALONIA_TELEMETRY_OPTOUT: "1"
       Configuration: Release
-      RuntimeIdentifier: android-arm64
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: 检出代码
         uses: actions/checkout@v4
         with:
           submodules: recursive
           persist-credentials: false
 
-      - name: Setup .NET
+      - name: 配置 .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
 
-      - name: Setup Java
+      - name: 配置 Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
-      - name: Setup Android SDK command-line tools
+      - name: 配置 Android SDK 命令行工具
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
           log-accepted-android-sdk-licenses: false
 
-      - name: Install Android workload
+      - name: 安装 Android 工作负荷
         run: dotnet workload install android
 
-      - name: Setup native Bazel build tools
+      - name: 配置 Bazel 原生构建工具
         uses: ./.github/actions/setup-worldline
 
-      - name: Install Android native toolchain
+      - name: 安装 Android NDK
         shell: bash
         run: |
           set -euo pipefail
           sdkmanager "ndk;$(tr -d '\r\n' < native/android-ndk-version.txt)"
 
-      - name: Build Android ARM64
+      - name: 构建 Android ARM64
         run: |
-          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj
+          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj --runtime android-arm64

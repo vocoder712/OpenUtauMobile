@@ -13,7 +13,6 @@ platform(name = "osx-arm64", constraint_values = ["@platforms//os:macos", "@plat
 platform(name = "android-arm64", constraint_values = ["@platforms//os:android", "@platforms//cpu:arm64"])
 platform(name = "android-arm", constraint_values = ["@platforms//os:android", "@platforms//cpu:armv7"])
 platform(name = "android-x64", constraint_values = ["@platforms//os:android", "@platforms//cpu:x86_64"])
-platform(name = "android-x86", constraint_values = ["@platforms//os:android", "@platforms//cpu:x86_32"])
 
 constraint_setting(name = "ios_environment")
 constraint_value(name = "ios_device", constraint_setting = ":ios_environment")

@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using OpenUtau.Core;
 using OpenUtau.Core.Pipeline;
 using OpenUtau.Core.Ustx;
+using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
 using ReactiveUI;
@@ -20,7 +22,8 @@ public class MainViewModel : ViewModelBase
     private readonly Stack<NavigateViewModelBase> _navigationStack = []; // 导航栈
     private bool _externalProjectOpeningReady;
     private bool _externalProjectDrainActive;
-    private bool _desktopProjectOpening;
+    private bool _projectOpening;
+    private readonly SemaphoreSlim _projectReader = new(1);
 
     public EditorViewModel? ActiveEditor => System.Linq.Enumerable.FirstOrDefault(System.Linq.Enumerable.OfType<EditorViewModel>(_navigationStack));
     private bool HasActiveSingerInstallation
@@ -33,41 +36,105 @@ public class MainViewModel : ViewModelBase
         }
     }
 
-    public async Task<bool> OpenDesktopProjectAsync(ProjectOpenOptions options)
+    /// <summary>在当前桌面工作区准备新工程，成功后再切换。</summary>
+    public Task<bool> OpenDesktopProjectAsync(ProjectOpenOptions options) =>
+        OpenProjectAsync(CurrentViewModel, options, desktop: true);
+
+    /// <summary>从当前页面读取工程，完成后才导航至编辑器。</summary>
+    internal async Task<bool> OpenProjectAsync(
+        NavigateViewModelBase source, ProjectOpenOptions options, bool desktop = false)
     {
-        if (HasActiveSingerInstallation) return false;
-        if (_desktopProjectOpening) return false;
-        _desktopProjectOpening = true;
+        if (_projectOpening || CurrentViewModel != source || (desktop && HasActiveSingerInstallation))
+        {
+            DeleteProjectSource(options.Path, options.DeleteSourceAfterRead);
+            return false;
+        }
+
+        _projectOpening = true;
+        bool readingStarted = false;
         try
         {
             EditorViewModel? editor = ActiveEditor;
-            EditorViewModel.PreparedProject preparedProject;
+            UProject? prepared = null;
             try
             {
-                preparedProject = await EditorViewModel.PrepareProjectAsync(options);
+                if (string.IsNullOrEmpty(options.Path) && _projectReader.CurrentCount > 0)
+                {
+                    readingStarted = true;
+                    prepared = await ReadProjectAsync(options, CancellationToken.None);
+                }
+                else
+                {
+                    await LoadingPopupService.RunAsync(L.S("Editor.LoadingProject"), async (_, cancellation) =>
+                    {
+                        readingStarted = true;
+                        try
+                        {
+                            prepared = await ReadProjectAsync(options, cancellation).WaitAsync(cancellation);
+                        }
+                        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+                        {
+                            // 停止等待，临时文件由仍在运行的读取任务清理。
+                        }
+                    });
+                }
             }
             catch (Exception exception)
             {
-                Log.Error(exception, "Failed to prepare desktop project {Path}", options.Path);
+                Log.Error(exception, "Failed to prepare project {Path}", options.Path);
                 ErrorDialogService.Show(new ErrorDialogViewModel(new ErrorMessageNotification(exception)));
                 return false;
             }
-            if (editor != ActiveEditor) return false;
+
+            if (prepared == null || CurrentViewModel != source || editor != ActiveEditor) return false;
             if (!await ConfirmCloseAsync()) return false;
-            if (editor != ActiveEditor) return false;
-            if (HasActiveSingerInstallation) return false;
-            while (_navigationStack.Count > 1 && (ActiveEditor != null || CurrentViewModel is not HomeViewModel))
+            if (CurrentViewModel != source || editor != ActiveEditor) return false;
+            if (desktop && HasActiveSingerInstallation) return false;
+            while (_navigationStack.Count > 1 &&
+                   (ActiveEditor != null ||
+                    (desktop ? CurrentViewModel is not HomeViewModel : CurrentViewModel is ISingerInstallationPage)))
             {
                 if (!TryRemoveCurrentViewModel(CurrentViewModel, false)) return false;
             }
-            if (editor != null) DocManager.Inst.ExecuteCmd(new LoadProjectNotification(OpenUtau.Core.Format.Ustx.Create()));
-            if (ServiceHub.BeforeDesktopProjectOpenAsync != null) await ServiceHub.BeforeDesktopProjectOpenAsync();
-            EditorViewModel replacement = new(this, options, preparedProject);
+            if (desktop && ServiceHub.BeforeDesktopProjectOpenAsync != null)
+                await ServiceHub.BeforeDesktopProjectOpenAsync();
+            EditorViewModel replacement = new(this, options, prepared);
             OnNavigate(replacement);
-            await replacement.ProjectLoadCompletion;
-            return ActiveEditor == replacement;
+            return await replacement.ProjectLoadCompletion;
         }
-        finally { _desktopProjectOpening = false; }
+        finally
+        {
+            if (!readingStarted) DeleteProjectSource(options.Path, options.DeleteSourceAfterRead);
+            _projectOpening = false;
+            if (ExternalProjectOpenService.HasPendingItems) RequestExternalProjectDrain();
+        }
+    }
+
+    private async Task<UProject?> ReadProjectAsync(ProjectOpenOptions options, CancellationToken cancellation)
+    {
+        try
+        {
+            // 弹窗取消后，等旧读取结束再开始下一次读取，避免同时访问共享声库。
+            await _projectReader.WaitAsync(cancellation);
+            try
+            {
+                return await EditorViewModel.PrepareProjectAsync(options, cancellation);
+            }
+            finally
+            {
+                _projectReader.Release();
+            }
+        }
+        catch (Exception exception) when (cancellation.IsCancellationRequested)
+        {
+            if (exception is not OperationCanceledException)
+                Log.Warning(exception, "Project read failed after cancellation {Path}", options.Path);
+            return null;
+        }
+        finally
+        {
+            DeleteProjectSource(options.Path, options.DeleteSourceAfterRead);
+        }
     }
 
     public void NavigateDesktopUtility(NavigateViewModelBase viewModel)
@@ -90,17 +157,17 @@ public class MainViewModel : ViewModelBase
         OnNavigate(viewModel);
     }
 
-    public Task CloseDesktopProjectAsync(EditorViewModel editor)
+    /// <summary>确认保存后关闭当前工程，并返回编辑器下方的页面。</summary>
+    public async Task CloseProjectAsync(EditorViewModel editor)
     {
-        if (HasActiveSingerInstallation) return Task.CompletedTask;
-        if (ActiveEditor != editor) return Task.CompletedTask;
-        while (_navigationStack.Count > 1 && ActiveEditor != null)
+        NavigateViewModelBase source = CurrentViewModel;
+        if (ActiveEditor != editor || !await ConfirmCloseAsync() || CurrentViewModel != source) return;
+
+        while (ActiveEditor != null)
         {
-            if (!TryRemoveCurrentViewModel(CurrentViewModel, false)) break;
+            if (!TryRemoveCurrentViewModel(CurrentViewModel, false)) return;
         }
-        DocManager.Inst.ExecuteCmd(new LoadProjectNotification(OpenUtau.Core.Format.Ustx.Create()));
         CurrentViewModel.OnNavigatedTo();
-        return Task.CompletedTask;
     }
 
     public MainViewModel()
@@ -189,6 +256,12 @@ public class MainViewModel : ViewModelBase
             disposable.Dispose();
         }
 
+        if (popped is EditorViewModel)
+        {
+            // 编辑器出栈即卸载工程，在显示下一页前清理旧工程的渲染和文档状态。
+            DocManager.Inst.ExecuteCmd(new LoadProjectNotification(OpenUtau.Core.Format.Ustx.Create()));
+        }
+
         CurrentViewModel = _navigationStack.Peek();
         this.RaisePropertyChanged(nameof(ActiveEditor));
         UpdatePlatformDisplayState();
@@ -229,7 +302,7 @@ public class MainViewModel : ViewModelBase
 
     private async Task DrainExternalProjectItemsAsync()
     {
-        if (!_externalProjectOpeningReady || _externalProjectDrainActive)
+        if (!_externalProjectOpeningReady || _externalProjectDrainActive || _projectOpening)
         {
             return;
         }
@@ -270,57 +343,42 @@ public class MainViewModel : ViewModelBase
 
     private async Task OpenExternalProjectAsync(ExternalProjectOpenRequest request)
     {
-        bool sourceTransferred = false;
-        try
+        NavigateViewModelBase source = CurrentViewModel;
+        bool desktop = ServiceHub.UseDesktopFileWorkflows;
+        if (desktop && source is SandboxFileManagerViewModel sandbox)
         {
-            NavigateViewModelBase source = CurrentViewModel;
-            if (ServiceHub.UseDesktopFileWorkflows)
+            bool canLeave = false;
+            try
             {
-                if (source is SandboxFileManagerViewModel sandbox &&
-                    (!await sandbox.ConfirmLeaveAsync() || CurrentViewModel != source)) return;
-                ProjectOpenKind kind = request.DeleteSourceAfterRead || !Path.GetExtension(request.LocalPath).Equals(".ustx", StringComparison.OrdinalIgnoreCase)
-                    ? ProjectOpenKind.ExternalCopy : ProjectOpenKind.Normal;
-                sourceTransferred = await OpenDesktopProjectAsync(new(request.LocalPath, kind, request.DeleteSourceAfterRead));
-                return;
+                canLeave = await sandbox.ConfirmLeaveAsync() && CurrentViewModel == source;
+                if (!canLeave) return;
             }
-            ProjectOpenOptions options = new(request.LocalPath, ProjectOpenKind.ExternalCopy, request.DeleteSourceAfterRead);
-            EditorViewModel.PreparedProject prepared = await EditorViewModel.PrepareProjectAsync(options);
-            if (CurrentViewModel != source || !await ConfirmCloseAsync() || CurrentViewModel != source) return;
-
-            // 连同覆盖在编辑器上的工具页一起移除，避免两个编辑器共用同一工程。
-            while (ActiveEditor != null || CurrentViewModel is ISingerInstallationPage)
+            finally
             {
-                if (!TryRemoveCurrentViewModel(CurrentViewModel, notifyRevealedViewModel: false)) return;
-            }
-
-            EditorViewModel editor = new(this, options, prepared);
-            OnNavigate(editor);
-            sourceTransferred = true;
-            await editor.ProjectLoadCompletion;
-        }
-        finally
-        {
-            if (!sourceTransferred)
-            {
-                DeleteExternalProjectCache(request);
+                if (!canLeave) DeleteProjectSource(request.LocalPath, request.DeleteSourceAfterRead);
             }
         }
+
+        ProjectOpenKind kind = desktop && !request.DeleteSourceAfterRead &&
+                               Path.GetExtension(request.LocalPath).Equals(".ustx", StringComparison.OrdinalIgnoreCase)
+            ? ProjectOpenKind.Normal : ProjectOpenKind.ExternalCopy;
+        await OpenProjectAsync(source, new(request.LocalPath, kind, request.DeleteSourceAfterRead), desktop);
     }
 
-    private static void DeleteExternalProjectCache(ExternalProjectOpenRequest request)
+    private static void DeleteProjectSource(string path, bool deleteAfterRead)
     {
-        if (!request.DeleteSourceAfterRead || string.IsNullOrEmpty(request.LocalPath))
+        if (!deleteAfterRead || string.IsNullOrEmpty(path))
         {
             return;
         }
 
         try
         {
-            File.Delete(request.LocalPath);
+            File.Delete(path);
         }
         catch (Exception exception)
         {
-            Log.Warning(exception, "Failed to delete unused external project cache {Path}", request.LocalPath);
+            Log.Warning(exception, "Failed to delete external project cache {Path}", path);
         }
     }
 

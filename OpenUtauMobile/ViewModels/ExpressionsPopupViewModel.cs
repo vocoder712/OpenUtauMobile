@@ -20,24 +20,22 @@ public class ExpressionsPopupViewModel : PopupViewModelBase
     private readonly ObservableCollection<ExpressionBuilder> trackExpressions;
     private bool isTrackOverride;
     private ExpressionBuilder? expression;
-    private readonly bool deferredTrackEdit;
 
     [Reactive] public string Error { get; set; } = string.Empty;
     public ObservableCollection<ExpressionBuilder> Expressions => IsTrackOverride ? trackExpressions : projectExpressions;
     public ObservableCollection<ExpressionBuilder> SelectedExpressions { get; } = new();
     public ObservableCollection<ExpressionBuilder> AddOptions { get; } = new();
-    public bool IsSwitchVisible => track != null && !deferredTrackEdit;
+    public bool IsSwitchVisible => track != null;
     public bool IsSelected => Expression != null;
     public string Title => L.S("Expressions.Title");
     public string CustomDefaultLabel => L.S(IsTrackOverride ? "Expressions.TrackDefault" : "Expressions.ProjectDefault");
-    public string ApplyLabel => L.S(deferredTrackEdit ? "TrackSettings.Done" : "Expressions.Apply");
 
     public bool IsTrackOverride
     {
         get => isTrackOverride;
         set
         {
-            if (value == isTrackOverride || value && track == null || !value && deferredTrackEdit) return;
+            if (value == isTrackOverride || value && track == null) return;
             this.RaiseAndSetIfChanged(ref isTrackOverride, value);
             SelectedExpressions.Clear();
             this.RaisePropertyChanged(nameof(Expressions));
@@ -65,16 +63,12 @@ public class ExpressionsPopupViewModel : PopupViewModelBase
     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
     public ReactiveCommand<ExpressionBuilder, Unit> AddOverrideCommand { get; }
 
-    public ExpressionsPopupViewModel(UProject project, UTrack? track, bool deferredTrackEdit = false,
-        IReadOnlyList<UExpressionDescriptor>? initialTrackExpressions = null)
+    public ExpressionsPopupViewModel(UProject project, UTrack? track)
     {
         this.project = project;
         this.track = track;
-        this.deferredTrackEdit = deferredTrackEdit && track != null;
         projectExpressions = new(project.expressions.Values.Select(descriptor => new ExpressionBuilder(descriptor)));
-        IReadOnlyList<UExpressionDescriptor> initialTrack = initialTrackExpressions ??
-            (IReadOnlyList<UExpressionDescriptor>?)track?.TrackExpressions ?? Array.Empty<UExpressionDescriptor>();
-        trackExpressions = new(initialTrack.Select(descriptor => new ExpressionBuilder(descriptor, true)));
+        trackExpressions = new((track?.TrackExpressions ?? []).Select(descriptor => new ExpressionBuilder(descriptor, true)));
         isTrackOverride = track != null;
         Expression = Expressions.FirstOrDefault();
         ProjectCommand = ReactiveCommand.Create(() => { IsTrackOverride = false; });
@@ -186,12 +180,10 @@ public class ExpressionsPopupViewModel : PopupViewModelBase
     {
         projectDescriptors = [];
         trackDescriptors = [];
-        if (!deferredTrackEdit && !ValidateScope(projectExpressions, false) ||
+        if (!ValidateScope(projectExpressions, false) ||
             track != null && !ValidateScope(trackExpressions, true)) return false;
-        projectDescriptors = deferredTrackEdit
-            ? project.expressions.Values.Select(descriptor => descriptor.Clone()).ToArray()
-            : projectExpressions.Select(builder => builder.Build()).ToArray();
-        trackDescriptors = trackExpressions.Select(builder => builder.Build()).ToArray();
+        projectDescriptors = [.. projectExpressions.Select(builder => builder.Build())];
+        trackDescriptors = [.. trackExpressions.Select(builder => builder.Build())];
         if (!HasUniqueBuiltAbbreviations(projectDescriptors) || !HasUniqueBuiltAbbreviations(trackDescriptors))
         {
             Error = L.S("Expressions.Error.DuplicateAbbr");
@@ -209,11 +201,6 @@ public class ExpressionsPopupViewModel : PopupViewModelBase
         try
         {
             if (!TryBuildDescriptors(out UExpressionDescriptor[] projectDescriptors, out UExpressionDescriptor[] trackDescriptors)) return;
-            if (deferredTrackEdit)
-            {
-                RaiseClose(new TrackExpressionSettingsDraft(trackDescriptors.Select(descriptor => descriptor.Clone()).ToArray()));
-                return;
-            }
             ConfigureExpressionsCommand command = track == null
                 ? new ConfigureExpressionsCommand(project, projectDescriptors)
                 : new ConfigureExpressionsCommand(project, projectDescriptors, track, trackDescriptors);

@@ -41,7 +41,6 @@
                 <Abi Condition="'%(_NativeRuntime.Identity)' == 'android-arm64'">arm64-v8a</Abi>
                 <Abi Condition="'%(_NativeRuntime.Identity)' == 'android-arm'">armeabi-v7a</Abi>
                 <Abi Condition="'%(_NativeRuntime.Identity)' == 'android-x64'">x86_64</Abi>
-                <Abi Condition="'%(_NativeRuntime.Identity)' == 'android-x86'">x86</Abi>
             </_NativeRuntime>
         </ItemGroup>
     </Target>

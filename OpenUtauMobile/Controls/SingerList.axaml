@@ -15,19 +15,30 @@
     <UserControl.Resources>
         <conv:SingerTypeToColorConverter x:Key="SingerTypeToColor" />
         <conv:SingerTypeToLabelConverter x:Key="SingerTypeToLabel" />
-        <conv:NullToBoolConverter x:Key="NullToBool" />
         <conv:StringToInitialConverter x:Key="StringToInitial" />
     </UserControl.Resources>
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
         <Border Padding="16,16,16,0">
             <TextBox x:Name="SingerSearch" PlaceholderText="{DynamicResource Desktop.Search}"
                      AutomationProperties.Name="{DynamicResource Desktop.Search}" TextChanged="OnSearchTextChanged" />
         </Border>
-        <TextBlock x:Name="SingerEmptyMessage" Grid.Row="1" IsVisible="False" Margin="16"
+        <!-- 筛选栏固定在搜索框下方，窄窗口可横向滚动查看更多类型。 -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+            <Border Padding="16,0">
+                <StackPanel x:Name="SingerFilters" Orientation="Horizontal"
+                            Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                    <RadioButton x:Name="SingerAllFilter" Content="{DynamicResource SingerManagement.FilterAll}"
+                                 IsChecked="True" Click="OnFilterClicked" />
+                    <RadioButton x:Name="SingerFavoritesFilter" Content="{DynamicResource Desktop.Favorite}"
+                                 IsVisible="False" Click="OnFilterClicked" />
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+        <TextBlock x:Name="SingerEmptyMessage" Grid.Row="2" IsVisible="False" Margin="16"
                    Text="{DynamicResource SingerManagement.NoResults}" TextWrapping="Wrap"
                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       ClipToBounds="False">
             <Border Padding="16,16,16,24">
@@ -63,13 +74,10 @@
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 Foreground="{Binding SingerType, Converter={StaticResource SingerTypeToColor}}" />
-                                            <Panel
-                                                IsVisible="{Binding AvatarData, Converter={StaticResource NullToBool}}">
-                                                <!-- 头像异步解码；圆形容器保留原有裁剪和文字占位。 -->
-                                                <Border Width="48" Height="48" CornerRadius="24" ClipToBounds="True">
-                                                    <c:AsyncAvatarImage Data="{Binding AvatarData}" Stretch="UniformToFill" />
-                                                </Border>
-                                            </Panel>
+                                            <!-- 头像异步读取并解码；圆形容器保留原有裁剪和文字占位。 -->
+                                            <Border Width="48" Height="48" CornerRadius="24" ClipToBounds="True">
+                                                <c:AsyncAvatarImage Width="48" Height="48" Stretch="UniformToFill" />
+                                            </Border>
                                         </Panel>
 
                                         <!-- Col 3: 名字 + ID + 类型标签 -->

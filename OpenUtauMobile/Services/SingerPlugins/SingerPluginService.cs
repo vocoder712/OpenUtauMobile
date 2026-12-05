@@ -41,6 +41,29 @@ namespace OpenUtauMobile.Services.SingerPlugins
             _ = typeof(ISingerPlugin).Assembly.GetName();
         }
 
+        /// <summary>在 Core 加载 DLL 前校验歌手插件声明，传统插件沿用 Core 的扫描规则。</summary>
+        internal static bool ShouldLoadFile(string path)
+        {
+            using FileStream stream = File.OpenRead(path);
+            using PEReader pe = new(stream);
+            MetadataReader reader;
+            try
+            {
+                if (!pe.HasMetadata) return true;
+                reader = pe.GetMetadataReader();
+            }
+            catch (BadImageFormatException)
+            {
+                // 由 Core 处理不具备可读 .NET 元数据的文件。
+                return true;
+            }
+            if (!reader.IsAssembly || ReadContractVersion(reader) is not int version
+                || GetVersionError(version) is not { } error) return true;
+
+            AddLoadDiagnostic(path, error);
+            return false;
+        }
+
         /// <summary>在歌手首次发现及工程恢复之前调用；重复调用不会重新实例化入口。</summary>
         public static void Initialize()
         {
@@ -69,10 +92,10 @@ namespace OpenUtauMobile.Services.SingerPlugins
                         }
                         continue;
                     }
-                    // 必须在创建插件实例和调用任何插件方法之前验证契约版本。
-                    if (attribute.ContractVersion != SingerPluginContract.Version)
+                    // 对已通过其他路径载入的程序集，在创建入口之前也要检查版本。
+                    if (GetVersionError(attribute.ContractVersion) is { } versionError)
                     {
-                        throw new NotSupportedException($"歌手插件契约版本 {attribute.ContractVersion} 不受支持，宿主版本为 {SingerPluginContract.Version}。");
+                        throw new NotSupportedException(versionError);
                     }
                     Type entry = attribute.EntryPoint;
                     if (entry.Assembly != assembly || !entry.IsVisible || entry.IsAbstract || entry.ContainsGenericParameters
@@ -128,18 +151,9 @@ namespace OpenUtauMobile.Services.SingerPlugins
                         MetadataReader reader = pe.GetMetadataReader();
                         if (!reader.IsAssembly) continue;
                         if (loadedModules.Contains(reader.GetGuid(reader.GetModuleDefinition().Mvid))) continue;
-                        bool entry = reader.GetAssemblyDefinition().GetCustomAttributes().Any(handle =>
-                        {
-                            CustomAttribute attribute = reader.GetCustomAttribute(handle);
-                            if (attribute.Constructor.Kind != HandleKind.MemberReference) return false;
-                            MemberReference constructor = reader.GetMemberReference((MemberReferenceHandle)attribute.Constructor);
-                            if (constructor.Parent.Kind != HandleKind.TypeReference) return false;
-                            TypeReference type = reader.GetTypeReference((TypeReferenceHandle)constructor.Parent);
-                            return reader.GetString(type.Namespace) == typeof(SingerPluginAttribute).Namespace
-                                && reader.GetString(type.Name) == nameof(SingerPluginAttribute);
-                        });
-                        if (!entry) continue;
-                        AddLoadDiagnostic(path, $"插件程序集未能载入，请检查依赖及进程架构（{RuntimeInformation.ProcessArchitecture}）。");
+                        if (ReadContractVersion(reader) is not int version) continue;
+                        AddLoadDiagnostic(path, GetVersionError(version)
+                            ?? $"插件程序集未能载入，请检查依赖及进程架构（{RuntimeInformation.ProcessArchitecture}）。");
                     }
                     catch (Exception error) when (error is IOException or UnauthorizedAccessException or BadImageFormatException)
                     { AddLoadDiagnostic(path, error.Message); }
@@ -148,6 +162,36 @@ namespace OpenUtauMobile.Services.SingerPlugins
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             { AddLoadDiagnostic(root, error.Message); }
         }
+
+        /// <summary>直接从声明读取版本，跳过以序列化类型名存储的入口参数。</summary>
+        private static int? ReadContractVersion(MetadataReader reader)
+        {
+            foreach (CustomAttributeHandle handle in reader.GetAssemblyDefinition().GetCustomAttributes())
+            {
+                CustomAttribute attribute = reader.GetCustomAttribute(handle);
+                if (attribute.Constructor.Kind != HandleKind.MemberReference) continue;
+                MemberReference constructor = reader.GetMemberReference((MemberReferenceHandle)attribute.Constructor);
+                if (constructor.Parent.Kind != HandleKind.TypeReference) continue;
+                TypeReference type = reader.GetTypeReference((TypeReferenceHandle)constructor.Parent);
+                if (reader.GetString(type.Namespace) != typeof(SingerPluginAttribute).Namespace
+                    || reader.GetString(type.Name) != nameof(SingerPluginAttribute)) continue;
+
+                BlobReader value = reader.GetBlobReader(attribute.Value);
+                if (value.ReadUInt16() != 1)
+                {
+                    throw new BadImageFormatException("歌手插件的入口声明格式无效。");
+                }
+                _ = value.ReadSerializedString();
+                return value.ReadInt32();
+            }
+            return null;
+        }
+
+        /// <summary>检查宿主支持的闭区间，并为不兼容版本生成诊断。</summary>
+        private static string? GetVersionError(int version) =>
+            version is < SingerPluginContract.MinimumCompatibleVersion or > SingerPluginContract.Version
+                ? $"歌手插件契约版本 {version} 不受支持，宿主支持范围为 [{SingerPluginContract.MinimumCompatibleVersion}, {SingerPluginContract.Version}]。"
+                : null;
 
         private static void AddLoadDiagnostic(string path, string message)
         {

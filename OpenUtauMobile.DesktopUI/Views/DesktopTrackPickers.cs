@@ -158,23 +158,6 @@ namespace OpenUtauMobile.DesktopUI.Views
             flyout.ShowAt(anchor);
             return result.Task;
         }
-        public static Task<string?> PickRendererAsync(string[] names)
-        {
-            if (Anchor is not { } anchor) return Task.FromResult<string?>(null);
-            TaskCompletionSource<string?> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            MenuFlyout flyout = new();
-            foreach (string name in names)
-            {
-                MenuItem item = new() { Header = name };
-                item.Click += (_, _) => { result.TrySetResult(name); flyout.Hide(); };
-                flyout.Items.Add(item);
-            }
-            flyout.Closed += (_, _) => result.TrySetResult(null);
-            FlyoutBase.GetAttachedFlyout(anchor)?.Hide();
-            FlyoutBase.SetAttachedFlyout(anchor, flyout);
-            flyout.ShowAt(anchor);
-            return result.Task;
-        }
         public static Task<PhonemizerPickerResult?> PickPhonemizerAsync(PhonemizerPickerRequest request)
         {
             if (request.Anchor is not { } anchor || TopLevel.GetTopLevel(anchor) == null || request.CancellationToken.IsCancellationRequested)

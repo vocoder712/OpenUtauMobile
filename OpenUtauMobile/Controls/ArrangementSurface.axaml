@@ -118,6 +118,8 @@
                                Margin="0,24,0,0"
                                SelectedParts="{Binding SelectedParts, Mode=TwoWay}"
                                TrackEditMode="{Binding TrackEditMode}"
+                               WaveformFill="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                               IsHorizontalZooming="{Binding IsHorizontalZooming}"
                                TickWidth="{Binding TickWidth}"
                                TrackHeight="{Binding TrackHeight}"
                                TickOffset="{Binding TickOffset}"

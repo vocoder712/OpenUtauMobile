@@ -1,9 +1,9 @@
-name: Build and Release
+name: 构建与发布
 
 run-name: >-
   ${{ github.event_name == 'workflow_dispatch'
-      && format('Build {0} · workflow run #{1}', inputs.version, github.run_number)
-      || format('Canary · workflow run #{0} · {1}', github.run_number, github.ref_name) }}
+      && format('构建 {0} · 第 {1} 次运行', inputs.version, github.run_number)
+      || format('预览构建 · 第 {0} 次运行 · {1}', github.run_number, github.ref_name) }}
 
 on:
   push:
@@ -12,11 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Product version without the v prefix (X.Y.Z)
+        description: 产品版本（X.Y.Z，不包含 v 前缀）
         required: true
         type: string
       release:
-        description: GitHub Release behavior after all builds succeed
+        description: 所有平台构建成功后的发布方式
         required: true
         default: draft
         type: choice
@@ -25,7 +25,7 @@ on:
           - draft
           - publish
       release_notes:
-        description: Optional short text prepended to generated release notes
+        description: 放在自动生成的发布说明之前的补充文字（可选）
         required: false
         type: string
       version_lyrics:
@@ -39,30 +39,92 @@ permissions:
 # 正式发布串行执行，避免两个 workflow_dispatch 同时通过版本校验后乱序创建 Tag。
 # push 构建使用唯一 run_id 分组，因此不会互相阻塞。
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && 'release' || github.run_id }}
+  group: Build and Release-${{ github.event_name == 'workflow_dispatch' && 'release' || github.run_id }}
   queue: max
 
 jobs:
   prepare:
-    name: Resolve and validate version
+    name: 解析并校验版本
     runs-on: ubuntu-latest
+    permissions:
+      # GitHub 只向拥有写权限的令牌返回草稿 Release。
+      contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
       build_number: ${{ steps.version.outputs.build_number }}
+      version_lyrics: ${{ steps.canary_release.outputs.version_lyrics }}
     steps:
-      - name: Checkout complete history and tags
+      - name: 检出完整提交历史和标签
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
 
-      - name: Resolve version
+      - name: 读取预览构建的参考版本和歌词
+        if: github.event_name == 'push'
+        id: canary_release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import subprocess
+          import uuid
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+
+          def list_items(endpoint):
+              """逐页读取仓库的 Tag 或 Release。"""
+              response = subprocess.check_output(
+                  ["gh", "api", "--paginate", "--slurp", "-H", "X-GitHub-Api-Version: 2022-11-28",
+                   f"repos/{repo}/{endpoint}?per_page=100"],
+                  encoding="utf-8",
+              )
+              return [item for page in json.loads(response) for item in page]
+
+          version_tag = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+          committed = re.compile(rf"^<!-- opum-release:{re.escape(repo)}:[1-9][0-9]*:[1-9][0-9]*:committed -->\s*\Z", re.MULTILINE)
+          tags = {item["name"] for item in list_items("tags")}
+          candidates = [
+              release for release in list_items("releases")
+              if release["tag_name"] in tags
+              and version_tag.fullmatch(release["tag_name"])
+              and not release["prerelease"]
+              and committed.search(release["body"] or "")
+          ]
+          release = max(candidates, key=lambda item: tuple(map(int, item["tag_name"][1:].split("."))), default=None)
+          if release is None:
+              raise SystemExit("没有找到附件上传已完成的正式 Release。")
+
+          tag = release["tag_name"]
+          markers = re.findall(r"^<!-- opum-version-lyrics:v1:([^\r\n ]*) -->\r?$", release["body"], re.MULTILINE)
+          if len(markers) != 1:
+              raise SystemExit(f"Release {tag} 必须有且仅有一条 opum-version-lyrics:v1 歌词注释。")
+          try:
+              lyrics = base64.b64decode(markers[0], validate=True).decode("utf-8")
+          except ValueError:
+              raise SystemExit(f"Release {tag} 的歌词注释不是有效的 UTF-8 Base64。") from None
+          if not lyrics.strip():
+              raise SystemExit(f"Release {tag} 的歌词为空。")
+
+          delimiter = uuid.uuid4().hex
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"tag={tag}\nversion_lyrics<<{delimiter}\n{lyrics}\n{delimiter}\n")
+          PY
+
+      - name: 计算版本和构建号
         id: version
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
+          CANARY_TAG: ${{ steps.canary_release.outputs.tag }}
           REQUESTED_VERSION: ${{ inputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
@@ -88,18 +150,9 @@ jobs:
             [ "$highest" = "$candidate" ] && [ "$candidate" != "$current" ]
           }
 
-          LATEST_TAG="$(latest_release_tag)"
-
           if [ "$EVENT_NAME" = "push" ]; then
-            # Canary 跟随仓库中最高的正式版本，不要求该 Tag 位于当前 HEAD 的祖先历史中。
-            # 这样即使 dev 经历 squash/rebase/cherry-pick/强制推送，也不会丢失产品版本基线。
-            TAG="$LATEST_TAG"
-
-            if [ -z "$TAG" ]; then
-              echo "::error::没有找到符合 vX.Y.Z 格式的正式版本 Tag。请先手动运行一次全平台构建创建正式 Tag。"
-              exit 1
-            fi
-
+            # Canary 版本和歌词取自同一份发布已完成的 Release。
+            TAG="$CANARY_TAG"
             BASE_VERSION="${TAG#v}"
             VERSION="${BASE_VERSION}-Canary.${BUILD_NUMBER}"
           else
@@ -117,6 +170,7 @@ jobs:
               exit 1
             fi
 
+            LATEST_TAG="$(latest_release_tag)"
             if [ -n "$LATEST_TAG" ]; then
               LATEST_VERSION="${LATEST_TAG#v}"
               if ! version_is_greater "$REQUESTED_VERSION" "$LATEST_VERSION"; then
@@ -134,7 +188,7 @@ jobs:
           echo "Build number: $BUILD_NUMBER"
 
   android-canary:
-    name: Android ARM64 Canary
+    name: Android ARM64 预览构建
     if: github.event_name == 'push'
     needs: prepare
     permissions:
@@ -147,11 +201,11 @@ jobs:
       action_run_id: ${{ github.run_id }}
       arch: arm64
       rid: android-arm64
-      version_lyrics: ''
+      version_lyrics: ${{ needs.prepare.outputs.version_lyrics }}
     secrets: inherit
 
   ios-canary:
-    name: iOS ARM64 Mono AOT Canary
+    name: iOS ARM64 预览构建
     if: github.event_name == 'push'
     needs: prepare
     permissions:
@@ -162,10 +216,10 @@ jobs:
       build_number: ${{ fromJSON(needs.prepare.outputs.build_number) }}
       source_sha: ${{ github.sha }}
       action_run_id: ${{ github.run_id }}
-      version_lyrics: ''
+      version_lyrics: ${{ needs.prepare.outputs.version_lyrics }}
 
   all-platforms:
-    name: Full platform build
+    name: 全平台构建
     if: github.event_name == 'workflow_dispatch'
     needs: prepare
     permissions:
@@ -180,7 +234,7 @@ jobs:
     secrets: inherit
 
   tag-and-release:
-    name: Release transaction
+    name: 发布事务
     if: github.event_name == 'workflow_dispatch'
     needs:
       - prepare
@@ -196,31 +250,31 @@ jobs:
       RELEASE_RUN_ID: ${{ github.run_id }}
       RELEASE_RUN_ATTEMPT: ${{ github.run_attempt }}
     steps:
-      - name: Checkout the built commit
+      - name: 检出本次构建的提交
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: ${{ inputs.release == 'none' && '1' || '0' }}
           persist-credentials: false
 
-      - name: Download release artifacts
+      - name: 下载各平台构建产物
         if: inputs.release != 'none'
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
-          pattern: OpenUtauMobile-*
+          pattern: OpenUtauMobile-${{ needs.prepare.outputs.version }}-*
           path: release-assets
-          # 保留产物目录，以便逐平台核对清单，也避免混入失败诊断附件。
+          # 保留产物目录，供发布脚本逐平台核对附件。
           merge-multiple: false
 
-      - name: Stage, upload serially and commit release
+      - name: 创建草稿、逐个上传附件并提交发布
         env:
-          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
           RELEASE_MODE: ${{ inputs.release }}
           CUSTOM_NOTES: ${{ inputs.release_notes }}
           VERSION_LYRICS: ${{ inputs.version_lyrics }}
         run: python3 .github/scripts/release.py release
 
   rollback-release:
-    name: Roll back interrupted release
+    name: 回滚中断的发布
     # 使用新的 runner 清理，覆盖发布 job 超时或原 runner 异常退出的情况。
     if: >-
       always() && github.event_name == 'workflow_dispatch' &&
@@ -234,13 +288,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout the built commit
+      - name: 检出本次构建的提交
         uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Roll back resources owned by this attempt
+      - name: 回滚本次发布创建的资源
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}

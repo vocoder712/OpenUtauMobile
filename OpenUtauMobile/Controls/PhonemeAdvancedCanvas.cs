@@ -112,7 +112,7 @@ public class PhonemeAdvancedCanvas : Control, ICmdSubscriber
 
     public Rect GetAliasLabelBounds(UPhoneme phoneme)
     {
-        string text = !string.IsNullOrEmpty(phoneme.phonemeMapped) ? phoneme.phonemeMapped : phoneme.phoneme;
+        string text = PhonemeCanvasActions.GetAliasLabel(Part, phoneme);
         TextLayout layout = TextLayoutCache.Get(text, ThemeResources.GetBrush("Sem.Color.OnSurface"), 11, phoneme.phoneme != phoneme.rawPhoneme);
         return new Rect(((Part?.position ?? 0) + phoneme.position - TickOffset) * TickWidth + 2, TopMargin + 2, layout.Width + 8, layout.Height + 2);
     }
@@ -367,7 +367,7 @@ public class PhonemeAdvancedCanvas : Control, ICmdSubscriber
             context.DrawLine(linePen, new Point(posX, lineTop), new Point(posX, lineBottom));
 
             // 4. 绘制音素标签药丸框（置于顶部留白下方）
-            string labelText = !string.IsNullOrEmpty(phoneme.phonemeMapped) ? phoneme.phonemeMapped : phoneme.phoneme;
+            string labelText = PhonemeCanvasActions.GetAliasLabel(Part, phoneme);
             if (!string.IsNullOrEmpty(labelText))
             {
                 bool isCustom = phoneme.phoneme != phoneme.rawPhoneme;
@@ -453,7 +453,7 @@ public class PhonemeAdvancedCanvas : Control, ICmdSubscriber
             e.Handled = true;
             DocManager.Inst.StartUndoGroup();
 
-            string phonemeName = !string.IsNullOrEmpty(hitPhoneme.phonemeMapped) ? hitPhoneme.phonemeMapped : hitPhoneme.phoneme;
+            string phonemeName = PhonemeCanvasActions.GetAliasLabel(Part, hitPhoneme);
             if (ViewModel != null)
             {
                 ViewModel.EditingTip = hitType switch
@@ -518,7 +518,7 @@ public class PhonemeAdvancedCanvas : Control, ICmdSubscriber
                        - DocManager.Inst.Project.timeAxis.TickPosToMsPos(_dragStartHandleTick);
         UNote leadingNote = _activePhoneme.Parent.Extends ?? _activePhoneme.Parent;
 
-        string phonemeName = !string.IsNullOrEmpty(_activePhoneme.phonemeMapped) ? _activePhoneme.phonemeMapped : _activePhoneme.phoneme;
+        string phonemeName = PhonemeCanvasActions.GetAliasLabel(Part, _activePhoneme);
         switch (_activeHandleType)
         {
             case AdvancedHandleType.TimingLine:

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -11,7 +9,6 @@ using Avalonia.Styling;
 using OpenUtau.Api;
 using OpenUtau.Classic;
 using OpenUtau.Core;
-using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
@@ -109,7 +106,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 int pendingDeletionFailures = await PluginManagementService.ApplyPendingDeletionsAsync();
                 int pendingDataClearFailures = await PluginDataService.ApplyPendingAsync();
                 await PluginActivationService.PrepareStartupAsync();
-                DocManager.Inst.PluginFileFilter = PluginActivationService.ShouldLoadFile;
+                DocManager.Inst.PluginFileFilter = path =>
+                    PluginActivationService.ShouldLoadFile(path) && SingerPluginService.ShouldLoadFile(path);
                 SingerPluginService.EnsureContractsLoaded();
                 DocManager.Inst.Initialize(mainThread, mainScheduler);
                 GlobalErrorSubscriber.Instance.Register();
@@ -136,25 +134,6 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 ExternalSingerPluginService.Initialize();
                 SingerDiscoveryService.Instance.Initialize();
                 await SingerDiscoveryService.Instance.RefreshAsync(ct, scanBuiltins: false);
-                Stopwatch avatarStopwatch = Stopwatch.StartNew();
-                int singerCount = 0;
-                foreach (List<USinger> group in SingerManager.Inst.SingerGroups.Values)
-                {
-                    if (group == null)
-                    {
-                        continue;
-                    }
-                    foreach (USinger singer in group)
-                    {
-                        if (singer != null)
-                        {
-                            singer.EnsureAvatarLoaded();
-                            singerCount++;
-                        }
-                    }
-                }
-                avatarStopwatch.Stop();
-                Log.Information("Preload {SingerCount} singer avatars: {Elapsed}", singerCount, avatarStopwatch.Elapsed);
                 Log.Information("SingerManager初始化完成");
 
                 // ---- 阶段 7：音频后端 ----

@@ -639,6 +639,60 @@
                                     </StackPanel>
                                 </Border>
 
+                                <!-- 歌手名称显示语言 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.SingerNameLanguage}" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="{DynamicResource Settings.Edit.SingerNameLanguage}"
+                                                  ItemsSource="{Binding SingerNameLanguages}"
+                                                  SelectedItem="{Binding SelectedSingerNameLanguage, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:LanguageOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 节拍器声音参数 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Editor.Metronome}" />
+                                        <!-- 节拍器音量 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.Metronome.Volume}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding MetronomeVolume, StringFormat='{}{0:0}%'}" />
+                                            <c:ResettableSlider Classes="SettingSlider" Minimum="0" Maximum="100"
+                                                    Value="{Binding MetronomeVolume, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding MetronomeVolume, StringFormat='{}{0:0}%'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.Metronome.Volume}"
+                                                    DefaultValue="{x:Static vm:SettingsViewModel.DefaultMetronomeVolume}" />
+                                        </StackPanel>
+                                        <!-- 强拍频率 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.Metronome.HighFrequency}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding MetronomeHighFrequency, StringFormat='{}{0:0} Hz'}" />
+                                            <c:ResettableSlider Classes="SettingSlider" Minimum="20" Maximum="5000"
+                                                    Value="{Binding MetronomeHighFrequency, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding MetronomeHighFrequency, StringFormat='{}{0:0} Hz'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.Metronome.HighFrequency}"
+                                                    DefaultValue="{x:Static vm:SettingsViewModel.DefaultMetronomeHighFrequency}" />
+                                        </StackPanel>
+                                        <!-- 弱拍频率 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.Metronome.LowFrequency}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding MetronomeLowFrequency, StringFormat='{}{0:0} Hz'}" />
+                                            <c:ResettableSlider Classes="SettingSlider" Minimum="20" Maximum="3000"
+                                                    Value="{Binding MetronomeLowFrequency, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding MetronomeLowFrequency, StringFormat='{}{0:0} Hz'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.Metronome.LowFrequency}"
+                                                    DefaultValue="{x:Static vm:SettingsViewModel.DefaultMetronomeLowFrequency}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- Android 显示行为 -->
                                 <Border Classes="SettingCard"
                                         IsVisible="{Binding IsAndroidPlatform}">
@@ -1007,6 +1061,43 @@
                                                        Text="{DynamicResource Settings.Render.PitchSteps.Desc}"
                                                        FontSize="12" />
                                         </StackPanel>
+
+                                        <!-- 渲染深度 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Render.DiffSingerDepth}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding DiffSingerDepthPercent, StringFormat='{}{0:0.#}%'}" />
+                                            <Slider Classes="SettingSlider" Minimum="0" Maximum="100"
+                                                    Value="{Binding DiffSingerDepthPercent, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding DiffSingerDepthPercent, StringFormat='{}{0:0.#}%'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerDepth}" />
+                                        </StackPanel>
+
+                                        <!-- 缓存与音素标签选项 -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.DiffSingerTensorCache}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerTensorCache}"
+                                                          IsChecked="{Binding DiffSingerTensorCache, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.DiffSingerVarianceLocalPitchPatch}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerVarianceLocalPitchPatch}"
+                                                          IsChecked="{Binding DiffSingerVarianceLocalPitchPatch, Mode=TwoWay}"
+                                                          IsEnabled="{Binding DiffSingerTensorCache}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.DiffSingerLangCodeHide}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerLangCodeHide}"
+                                                          IsChecked="{Binding DiffSingerLangCodeHide, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
 
@@ -1068,6 +1159,15 @@
                                                       OffContent=""
                                                       OnContent="" />
 
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.SkipRenderingMutedTracks}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.SkipRenderingMutedTracks}"
+                                                          IsChecked="{Binding SkipRenderingMutedTracks, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+
                                         <Border Height="1"
                                                 Margin="-20,0,-20,0"
                                                 Opacity="0.08"
@@ -1095,6 +1195,20 @@
                                                        Text="{DynamicResource Settings.Render.ThreadCount.Desc}"
                                                        FontSize="12" />
                                         </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 乐句合并间隔 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Render.MergePhrases}" />
+                                        <TextBlock Classes="SettingValue" Text="{Binding MergePhrasesIntervalText}" />
+                                        <Slider Classes="SettingSlider" Minimum="0" Maximum="10"
+                                                TickFrequency="2.5" IsSnapToTickEnabled="True"
+                                                SmallChange="2.5" LargeChange="2.5"
+                                                Value="{Binding MergePhrasesSec, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding MergePhrasesIntervalText}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Render.MergePhrases}" />
                                     </StackPanel>
                                 </Border>
 
@@ -1204,6 +1318,18 @@
                             <DataTemplate x:Key="FileAndStorageContent" x:DataType="vm:SettingsViewModel">
                             <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
                                 <TextBlock Classes="CategoryTitle" Text="{DynamicResource Settings.Nav.FileAndStorage}" />
+
+                                <!-- 最近打开记录收录的文件格式 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.File.RememberFileTypes}" />
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                            <CheckBox Content="*.mid" IsChecked="{Binding RememberMid, Mode=TwoWay}" />
+                                            <CheckBox Content="*.ust" IsChecked="{Binding RememberUst, Mode=TwoWay}" />
+                                            <CheckBox Content="*.vsqx" IsChecked="{Binding RememberVsqx, Mode=TwoWay}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
 
                                 <!-- 额外歌手路径 -->
                                 <Border Classes="SettingCard">

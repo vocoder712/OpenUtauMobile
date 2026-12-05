@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -35,9 +34,7 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
     private readonly UTrack _track;
     private readonly CompositeDisposable _disposable = [];
     private bool _isRefreshing;
-    private byte[]? _avatarData;
-    private bool _avatarInitialized;
-    private CancellationTokenSource? _avatarLoading;
+    private Task<Bitmap?>? _avatarRequest;
     private bool _disposed;
 
     [Reactive] public string TrackName { get; set; } = string.Empty;
@@ -68,7 +65,6 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
     public ReactiveCommand<Unit, Unit> SelectSingerCommand { get; }
     public ReactiveCommand<Control?, Unit> SelectPhonemizerCommand { get; }
     public ReactiveCommand<Unit, Unit> SelectRendererCommand { get; }
-    public ReactiveCommand<Unit, Unit> ShowSettingsCommand { get; }
     public ReactiveCommand<Unit, Unit> RemoveTrackCommand { get; }
     public ReactiveCommand<Unit, Unit> MoveUpCommand { get; }
     public ReactiveCommand<Unit, Unit> MoveDownCommand { get; }
@@ -108,7 +104,6 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
         SelectPhonemizerCommand = ReactiveCommand.CreateFromTask<Control?>(SelectPhonemizer).DisposeWith(_disposable);
         // 选择渲染器命令
         SelectRendererCommand = ReactiveCommand.CreateFromTask(SelectRenderer).DisposeWith(_disposable);
-        ShowSettingsCommand = ReactiveCommand.CreateFromTask(() => TrackHeaderService.Inst.ShowTrackSettingsAsync(_track)).DisposeWith(_disposable);
         // 删除命令
         RemoveTrackCommand = ReactiveCommand.Create(RemoveTrack).DisposeWith(_disposable);
         // 上移命令
@@ -129,14 +124,22 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
         USinger? originalSinger = _track.Singer;
         URenderSettings originalSettings = _track.RendererSettings.Clone();
         string? originalGraph = _track.ExpressionGraph;
-        USinger? singer = await TrackHeaderService.Inst.PickSingerAsync(originalSinger);
-        if (singer == null || !pickerOwner.IsCurrent || ReferenceEquals(singer, originalSinger)
+        SingerPickerResult? result = await TrackHeaderService.Inst.PickSingerAsync(originalSinger);
+        if (result == null || _disposed || !pickerOwner.IsCurrent
             || !ReferenceEquals(project, DocManager.Inst.Project) || !project.tracks.Contains(_track)
             || !ReferenceEquals(originalSinger, _track.Singer) || originalGraph != _track.ExpressionGraph
             || originalSettings.renderer != _track.RendererSettings.renderer
             || originalSettings.resampler != _track.RendererSettings.resampler
             || originalSettings.wavtool != _track.RendererSettings.wavtool || DocManager.Inst.HasOpenUndoGroup) return;
-        await SetSingerAsync(singer);
+        if (result.Singer is { } singer)
+        {
+            await SetSingerAsync(singer);
+        }
+        else
+        {
+            TrackHeaderService.ClearSinger(project, _track);
+            Refresh();
+        }
     }
 
     /// <summary>切换歌手，并在同一撤销事务中校验轨道的表情图。</summary>
@@ -397,47 +400,18 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
     }
 
     /// <summary>只在头像数据变化时请求后台解码，避免刷新轨道头时阻塞 UI。</summary>
-    private void RefreshAvatar()
+    private async void RefreshAvatar()
     {
         if (_disposed) return;
-        byte[]? avatarData = _track.Singer?.AvatarData;
-        if (_avatarInitialized && ReferenceEquals(_avatarData, avatarData)) return;
-        _avatarInitialized = true;
-        _avatarData = avatarData;
-        _avatarLoading?.Cancel();
-        _avatarLoading = null;
-        Bitmap? previous = SingerIcon;
+        Task<Bitmap?> request = SingerAvatarCache.GetAsync(_track.Singer);
+        if (ReferenceEquals(_avatarRequest, request)) return;
+        _avatarRequest = request;
         SingerIcon = null;
-        previous?.Dispose();
         HasSingerAvatar = false;
-        if (avatarData is { Length: > 0 }) _ = LoadAvatarAsync(avatarData);
-    }
-
-    /// <summary>过时或已释放轨道头的解码结果不再进入绑定，并立即释放。</summary>
-    private async Task LoadAvatarAsync(byte[] avatarData)
-    {
-        using CancellationTokenSource loading = new();
-        _avatarLoading = loading;
-        try
-        {
-            Bitmap bitmap = await BitmapLoader.DecodeAsync(avatarData, loading.Token);
-            if (_disposed || loading.IsCancellationRequested || !ReferenceEquals(_avatarLoading, loading))
-            {
-                bitmap.Dispose();
-                return;
-            }
-            SingerIcon = bitmap;
-            HasSingerAvatar = true;
-        }
-        catch (OperationCanceledException) when (loading.IsCancellationRequested) { }
-        catch (Exception e)
-        {
-            Log.Error(e, "Failed to decode avatar.");
-        }
-        finally
-        {
-            if (ReferenceEquals(_avatarLoading, loading)) _avatarLoading = null;
-        }
+        Bitmap? bitmap = await request;
+        if (!ReferenceEquals(_avatarRequest, request)) return;
+        SingerIcon = bitmap;
+        HasSingerAvatar = bitmap != null;
     }
 
     /// <summary>
@@ -452,8 +426,8 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
             RefreshMixFields();
 
             USinger? singer = _track.Singer;
-            SingerName = singer?.Name ?? string.Empty; // 为什么 Core 项目里面乱写null啊啊啊啊！！！~~~
-            SingerAvatarName = singer?.LocalizedName ?? string.Empty;
+            SingerName = singer?.LocalizedName ?? string.Empty;
+            SingerAvatarName = SingerName;
             SingerType = singer?.SingerType ?? USingerType.Classic;
             HasSinger = singer != null;
             PhonemizerTag = _track.Phonemizer?.Tag ?? string.Empty;
@@ -473,13 +447,9 @@ public class TrackHeaderViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _disposed = true;
-        _avatarLoading?.Cancel();
-        _avatarLoading = null;
+        _avatarRequest = null;
         _disposable.Dispose();
-        Bitmap? previous = SingerIcon;
         SingerIcon = null;
-        previous?.Dispose();
-        _avatarData = null;
         GC.SuppressFinalize(this);
     }
 

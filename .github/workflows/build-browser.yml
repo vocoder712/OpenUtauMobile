@@ -1,4 +1,4 @@
-name: Reusable Browser Build
+name: 浏览器版构建
 
 on:
   workflow_call:
@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   browser:
+    name: 构建浏览器版 WASM
     runs-on: ubuntu-24.04
     env:
       AVALONIA_TELEMETRY_OPTOUT: "1"
@@ -34,29 +35,29 @@ jobs:
       SourceCommit: ${{ inputs.source_sha || github.sha }}
       ActionRunId: ${{ inputs.action_run_id || github.run_id }}
     steps:
-      - uses: actions/checkout@v4
+      - name: 检出代码
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - name: 配置 .NET SDK
+        uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-      - uses: ./.github/actions/setup-worldline
-      - name: Install WebAssembly workload
-        run: dotnet workload install wasm-tools
-      - name: Publish Browser with Worldline
+      - name: 配置 Bazel 原生构建工具
+        uses: ./.github/actions/setup-worldline
+      - name: 安装 WebAssembly 工作负荷
+        run: dotnet workload install wasm-tools-net10
+      - name: 生成含 Worldline 的浏览器版发布文件
         run: |
           dotnet publish OpenUtauMobile.Browser/OpenUtauMobile.Browser.csproj \
             -o artifacts/publish/browser-wasm
-      - name: Package Browser static files
-        run: |
-          tar -C artifacts/publish/browser-wasm/wwwroot -czf artifacts/OpenUtauMobile-browser-wasm.tar.gz .
-          cd artifacts
-          sha256sum OpenUtauMobile-browser-wasm.tar.gz > OpenUtauMobile-browser-wasm.tar.gz.sha256
-      - name: Upload Browser package
-        uses: actions/upload-artifact@v4
+      - name: 打包浏览器版静态文件
+        run: tar -C artifacts/publish/browser-wasm/wwwroot -czf artifacts/OpenUtauMobile-${{ inputs.version }}-browser-wasm.tar.gz .
+      - name: 上传浏览器版压缩包
+        uses: actions/upload-artifact@v7.0.2
         with:
-          name: OpenUtauMobile-browser-wasm
-          path: |
-            artifacts/OpenUtauMobile-browser-wasm.tar.gz
-            artifacts/OpenUtauMobile-browser-wasm.tar.gz.sha256
+          name: OpenUtauMobile-${{ inputs.version }}-browser-wasm
+          path: artifacts/OpenUtauMobile-${{ inputs.version }}-browser-wasm.tar.gz
           if-no-files-found: error
+          archive: true
+          compression-level: 1

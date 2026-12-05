@@ -252,7 +252,7 @@ namespace OpenUtau.Core.Util {
             /// </summary>
             public bool DiffSingerMergeNearbyPhrases = false;
             public bool Metronome = false;
-            public bool SkipRenderingMutedTracks = false;
+            public bool SkipRenderingMutedTracks = true;
             public string Language = "system";
             public string? SortingOrder = null;
             public List<string> RecentFiles = new List<string>();

@@ -40,6 +40,8 @@ public class DialogShell : HeaderedContentControl
 
     public static readonly StyledProperty<Control?> FooterProperty =
         AvaloniaProperty.Register<DialogShell, Control?>(nameof(Footer));
+    public static readonly StyledProperty<Control?> HeaderActionProperty =
+        AvaloniaProperty.Register<DialogShell, Control?>(nameof(HeaderAction));
 
     public ICommand? CloseCommand
     {
@@ -53,18 +55,25 @@ public class DialogShell : HeaderedContentControl
         set => SetValue(FooterProperty, value);
     }
 
+    /// <summary>显示在关闭按钮左侧的标题栏操作。</summary>
+    public Control? HeaderAction
+    {
+        get => GetValue(HeaderActionProperty);
+        set => SetValue(HeaderActionProperty, value);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == FooterProperty)
+        if (change.Property == FooterProperty || change.Property == HeaderActionProperty)
         {
-            if (change.OldValue is Control oldFooter)
+            if (change.OldValue is Control oldControl)
             {
-                LogicalChildren.Remove(oldFooter);
+                LogicalChildren.Remove(oldControl);
             }
-            if (change.NewValue is Control newFooter)
+            if (change.NewValue is Control newControl)
             {
-                LogicalChildren.Add(newFooter);
+                LogicalChildren.Add(newControl);
             }
         }
     }

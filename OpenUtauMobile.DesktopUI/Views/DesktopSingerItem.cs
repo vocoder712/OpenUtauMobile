@@ -1,32 +1,28 @@
 using System;
 using System.Globalization;
-using System.IO;
-using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using IconPacks.Avalonia.PhosphorIcons;
 using OpenUtau.Core.Ustx;
+using OpenUtauMobile.Controls;
 using OpenUtauMobile.Tools;
-using Serilog;
 
 namespace OpenUtauMobile.DesktopUI.Views
 {
-    /// <summary>歌手下拉项共用头像与名称布局；位图随控件挂载和移除释放。</summary>
+    /// <summary>歌手下拉项共用头像与名称布局，头像进入视口时读取。</summary>
     internal sealed class DesktopSingerItem : UserControl
     {
-        private static readonly ConditionalWeakTable<USinger, Bitmap> AvatarThumbnails = new();
-        private const int AvatarThumbnailSize = 64;
-        private readonly USinger? _singer;
-        private readonly Image _avatar = new() { Name = "SingerAvatarImage", Width = 40, Height = 40, Stretch = Stretch.UniformToFill };
+        private readonly AsyncAvatarImage _avatar = new() { Name = "SingerAvatarImage", Stretch = Stretch.UniformToFill };
         private readonly PackIconPhosphorIcons _placeholder = new() { Name = "SingerAvatarPlaceholder", Kind = PackIconPhosphorIconsKind.User, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        private Bitmap? _bitmap;
-
         public DesktopSingerItem(USinger? singer, double portraitSize = 40)
         {
-            _singer = singer;
+            _avatar.DataContext = singer;
+            _avatar.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == Image.SourceProperty) _placeholder.IsVisible = _avatar.Source == null;
+            };
             _avatar.Width = _avatar.Height = portraitSize;
             _placeholder.Width = _placeholder.Height = portraitSize / 2;
             Grid row = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = 12 };
@@ -50,37 +46,6 @@ namespace OpenUtauMobile.DesktopUI.Views
             }
             Grid.SetColumn(text, 1); row.Children.Add(text);
             Content = row;
-            AttachedToVisualTree += (_, _) => LoadAvatar();
-            DetachedFromVisualTree += (_, _) => { _avatar.Source = null; _bitmap = null; _placeholder.IsVisible = true; };
-        }
-
-        private void LoadAvatar()
-        {
-            if (_bitmap != null || _singer == null) return;
-            try
-            {
-                _singer.EnsureAvatarLoaded();
-                if (_singer.AvatarData is not { Length: > 0 } data) return;
-                _bitmap = AvatarThumbnails.GetValue(_singer, _ => CreateThumbnail(data));
-                _avatar.Source = _bitmap;
-                _placeholder.IsVisible = false;
-            }
-            catch (Exception error) { Log.Warning(error, "读取歌手下拉项头像失败：{Singer}", _singer.Name); }
-        }
-
-        private static Bitmap CreateThumbnail(byte[] data)
-        {
-            using MemoryStream stream = new(data);
-            Bitmap original = new(stream);
-            double scale = Math.Min(AvatarThumbnailSize / original.Size.Width, AvatarThumbnailSize / original.Size.Height);
-            if (scale >= 1) return original;
-            try
-            {
-                int width = Math.Max(1, (int)Math.Round(original.Size.Width * scale));
-                int height = Math.Max(1, (int)Math.Round(original.Size.Height * scale));
-                return original.CreateScaledBitmap(new PixelSize(width, height));
-            }
-            finally { original.Dispose(); }
         }
     }
 }

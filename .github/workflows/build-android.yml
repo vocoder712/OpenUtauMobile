@@ -1,30 +1,30 @@
-name: Reusable Android Build
+name: Android 构建
 
 on:
   workflow_call:
     inputs:
       version:
-        description: User-visible product version
+        description: 用户可见的产品版本
         required: true
         type: string
       build_number:
-        description: Build number supplied by the caller workflow
+        description: 调用方传入的构建号
         required: true
         type: number
       source_sha:
-        description: Exact commit being built
+        description: 本次构建的提交 SHA
         required: true
         type: string
       action_run_id:
-        description: Caller workflow run ID
+        description: 调用方工作流的运行 ID
         required: true
         type: string
       arch:
-        description: Artifact architecture name
+        description: 构建产物的目标架构
         required: true
         type: string
       rid:
-        description: .NET Android runtime identifier
+        description: .NET Android 运行时标识符
         required: true
         type: string
       version_lyrics:
@@ -33,7 +33,7 @@ on:
         default: ''
         type: string
       release_signing:
-        description: Use the release Android keystore; PR validation uses debug signing
+        description: 使用 Android 发布签名密钥库，PR 验证使用调试签名
         type: boolean
         default: true
     secrets:
@@ -53,51 +53,51 @@ env:
   AVALONIA_TELEMETRY_OPTOUT: "1"
   VersionLyrics: ${{ inputs.version_lyrics }}
   Configuration: Release
-  RuntimeIdentifier: ${{ inputs.rid }}
   Version: ${{ inputs.version }}
   BuildNumber: ${{ inputs.build_number }}
+  PACKAGE_NAME: OpenUtauMobile-${{ github.event_name == 'push' && inputs.build_number || inputs.version }}-android-${{ inputs.arch }}
   SourceCommit: ${{ inputs.source_sha }}
   ActionRunId: ${{ inputs.action_run_id }}
 
 jobs:
   build:
-    name: Android ${{ inputs.arch }}
+    name: 构建 Android ${{ inputs.arch }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: 检出代码
         uses: actions/checkout@v7
 
-      - name: Setup .NET
+      - name: 配置 .NET SDK
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
-      - name: Setup Java
+      - name: 配置 Java
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
-      - name: Setup Android SDK command-line tools
+      - name: 配置 Android SDK 命令行工具
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
           log-accepted-android-sdk-licenses: false
 
-      - name: Install Android workload
+      - name: 安装 Android 工作负荷
         run: dotnet workload install android
 
-      - name: Setup native Bazel build tools
+      - name: 配置 Bazel 原生构建工具
         uses: ./.github/actions/setup-worldline
 
-      - name: Install Android native toolchain
+      - name: 安装 Android NDK
         shell: bash
         run: |
           set -euo pipefail
           sdkmanager "ndk;$(tr -d '\r\n' < native/android-ndk-version.txt)"
 
-      - name: Create Swap Space
+      - name: 创建交换空间
         shell: bash
         run: |
           SWAP_FILE=/runner-swapfile
@@ -106,20 +106,20 @@ jobs:
           sudo mkswap "$SWAP_FILE"
           sudo swapon "$SWAP_FILE"
 
-      - name: Collect Build Metadata
+      - name: 收集构建元数据
         shell: bash
         run: |
           echo "BuildTimestamp=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
           echo "BuildMachine=${RUNNER_OS} / $(uname -srm)" >> "$GITHUB_ENV"
 
-      - name: Decode Android Keystore
+      - name: 解码 Android 签名密钥库
         if: inputs.release_signing
         shell: bash
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > signing.keystore
 
-      - name: Publish Android ${{ inputs.arch }}
+      - name: 生成 Android ${{ inputs.arch }} APK
         shell: bash
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -137,34 +137,25 @@ jobs:
               "-p:AndroidSigningKeyPass=$KEY_PASSWORD")
           fi
           dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            --runtime "${{ inputs.rid }}" \
             "${signing_args[@]}"
 
-      - name: Prepare Android artifact
+      - name: 整理 Android 产物
         shell: bash
         run: |
           set -euo pipefail
 
-          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net10.0-android36.0/${{ inputs.rid }}/publish"
+          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net11.0-android37.0/${{ inputs.rid }}/publish"
           ARTIFACT_DIR="artifacts/android-${{ inputs.arch }}"
           mkdir -p "$ARTIFACT_DIR"
           SIGNED_APK="$(find "$PUBLISH_DIR" -maxdepth 1 -type f -iname '*-signed.apk' -print -quit)"
-          cp "$SIGNED_APK" \
-            "$ARTIFACT_DIR/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk"
+          cp "$SIGNED_APK" "$ARTIFACT_DIR/$PACKAGE_NAME.apk"
 
-      - name: Generate Android SHA-256 checksum
-        shell: bash
-        working-directory: artifacts/android-${{ inputs.arch }}
-        run: |
-          set -euo pipefail
-          PACKAGE="OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk"
-          sha256sum "$PACKAGE" > "$PACKAGE.sha256"
-
-      - name: Upload Android ${{ inputs.arch }}
-        uses: actions/upload-artifact@v7
+      - name: 上传 Android ${{ inputs.arch }} APK
+        uses: actions/upload-artifact@v7.0.2
         with:
-          name: OpenUtauMobile-android-${{ inputs.arch }}
-          path: |
-            artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk
-            artifacts/android-${{ inputs.arch }}/OpenUtauMobile-build${{ inputs.build_number }}-android-${{ inputs.arch }}.apk.sha256
+          name: ${{ env.PACKAGE_NAME }}
+          path: artifacts/android-${{ inputs.arch }}/${{ env.PACKAGE_NAME }}.apk
           if-no-files-found: error
-          compression-level: 0
+          archive: true
+          compression-level: 1

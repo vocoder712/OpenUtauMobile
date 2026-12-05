@@ -33,15 +33,19 @@
                                                       TextElement.FontSize="{x:Static components:DialogTokens.TitleSize}"
                                                       TextElement.FontWeight="SemiBold"
                                                       TextElement.Foreground="{DynamicResource Sem.Color.OnSurface}" />
-                                    <Button Grid.Column="1" Classes="icon DialogClose"
-                                            Command="{TemplateBinding CloseCommand}"
-                                            IsVisible="{Binding CloseCommand, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                            ToolTip.Tip="{DynamicResource Common.Close}"
-                                            AutomationProperties.Name="{DynamicResource Common.Close}">
-                                        <icons:PackIconPhosphorIcons Kind="X"
-                                                                     Width="{x:Static semantic:IconTokens.Standard}"
-                                                                     Height="{x:Static semantic:IconTokens.Standard}" />
-                                    </Button>
+                                    <!-- 标题栏操作位于关闭按钮左侧。 -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ContentPresenter Content="{TemplateBinding HeaderAction}" VerticalAlignment="Center" />
+                                        <Button Classes="icon DialogClose"
+                                                Command="{TemplateBinding CloseCommand}"
+                                                IsVisible="{Binding CloseCommand, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                ToolTip.Tip="{DynamicResource Common.Close}"
+                                                AutomationProperties.Name="{DynamicResource Common.Close}">
+                                            <icons:PackIconPhosphorIcons Kind="X"
+                                                                         Width="{x:Static semantic:IconTokens.Standard}"
+                                                                         Height="{x:Static semantic:IconTokens.Standard}" />
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
                             <ContentPresenter Name="PART_ContentPresenter" Grid.Row="1"
@@ -155,7 +159,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnError}" />
     </Style>
 
-    <Style Selector="Button.DialogClose, Button.DialogNavigation">
+    <Style Selector="Button.DialogClose, Button.DialogNavigation, Button.DialogHeaderAction">
         <Setter Property="Width" Value="{x:Static components:DialogTokens.ControlMinSize}" />
         <Setter Property="Height" Value="{x:Static components:DialogTokens.ControlMinSize}" />
         <Setter Property="Padding" Value="12" />
