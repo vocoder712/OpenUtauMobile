@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:ustx="clr-namespace:OpenUtau.Core.Ustx;assembly=OpenUtau.Core"
+             x:Class="OpenUtauMobile.Views.OtoEditorView"
+             x:DataType="vm:OtoEditorViewModel">
+    <!-- 顶部：返回 / 标题 / 保存；中部列表；底部参数编辑 -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource Sem.Color.Surface}">
+        <Border Classes="TopBar">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Button Classes="TopBarBtn" Command="{Binding BackCommand}" Content="{icons:PhosphorIcons ArrowLeft}"
+                        ToolTip.Tip="{DynamicResource Common.Back}" AutomationProperties.Name="{DynamicResource Common.Back}" />
+                <TextBlock Grid.Column="1" Classes="TopBarTitle" Text="{Binding Title}" />
+                <Button Grid.Column="2" Classes="TopBarBtn" Command="{Binding SaveCommand}"
+                        ToolTip.Tip="保存" AutomationProperties.Name="保存">
+                    <TextBlock Text="保存" FontSize="13" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1" Margin="16,8" Spacing="4">
+            <TextBox Text="{Binding SearchText}" Watermark="搜索别名 / 音素 / 文件名" />
+            <!-- 结果计数：空结果时提示可用的查询方式 -->
+            <TextBlock Text="{Binding ResultSummary}" FontSize="11" Opacity="0.6" Margin="4,0,0,0" />
+        </StackPanel>
+
+        <!-- 条目列表：别名 + 音源文件 -->
+        <ListBox Grid.Row="2" ItemsSource="{Binding Otos}" SelectedItem="{Binding SelectedOto, Mode=TwoWay}"
+                 Margin="8,0">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="ustx:UOto">
+                    <StackPanel Spacing="2" Margin="4,6">
+                        <TextBlock Text="{Binding Alias}" FontSize="14" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DisplayFile}" FontSize="11" Opacity="0.5"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- 参数编辑：只对当前条目生效，改动即标脏 -->
+        <Border Grid.Row="3" Classes="InfoCard" Margin="12" Padding="16,12">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                    <TextBlock Text="Offset" FontSize="11" Opacity="0.6" />
+                    <NumericUpDown Value="{Binding SelectedOto.Offset, Mode=TwoWay}" FormatString="0.0" Increment="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2">
+                    <TextBlock Text="Overlap" FontSize="11" Opacity="0.6" />
+                    <NumericUpDown Value="{Binding SelectedOto.Overlap, Mode=TwoWay}" FormatString="0.0" Increment="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2">
+                    <TextBlock Text="Preutterance" FontSize="11" Opacity="0.6" />
+                    <NumericUpDown Value="{Binding SelectedOto.Preutter, Mode=TwoWay}" FormatString="0.0" Increment="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                    <TextBlock Text="Consonant" FontSize="11" Opacity="0.6" />
+                    <NumericUpDown Value="{Binding SelectedOto.Consonant, Mode=TwoWay}" FormatString="0.0" Increment="1" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="0" Spacing="2">
+                    <TextBlock Text="Cutoff" FontSize="11" Opacity="0.6" />
+                    <NumericUpDown Value="{Binding SelectedOto.Cutoff, Mode=TwoWay}" FormatString="0.0" Increment="1" />
+                </StackPanel>
+                <Button Grid.Row="2" Grid.Column="1" Classes="tonal" HorizontalAlignment="Stretch"
+                        VerticalAlignment="Bottom" Command="{Binding PreviewCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                        <icons:PhosphorIcons Kind="Play" Width="16" Height="16" />
+                        <TextBlock Text="试听" FontSize="13" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
