@@ -3,27 +3,36 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using OpenUtau.Core;
+using OpenUtau.Core.Ustx;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime;
 using OpenUtauMobile.Themes.OpenUtauMobile.Runtime.Resources;
-using OpenUtauMobile.ViewModels;
 using ReactiveUI;
 
 namespace OpenUtauMobile.Controls;
 
 /// <summary>
-/// 走带编曲区横向背景，深浅交错，用于区分轨道
+/// 绘制走带编曲区的选中轨道底色和轨道分隔线。
 /// </summary>
 public class TrackBackground : Control, ICmdSubscriber
 {
-    private EditorViewModel? _boundViewModel;
     private IDisposable? _themeSubscription;
-    private bool _isAttached;
 
     public static readonly StyledProperty<double> TrackHeightProperty =
         AvaloniaProperty.Register<TrackBackground, double>(nameof(TrackHeight));
 
     public static readonly StyledProperty<double> TrackOffsetProperty =
         AvaloniaProperty.Register<TrackBackground, double>(nameof(TrackOffset));
+
+    /// <summary>当前选中的轨道。</summary>
+    public static readonly StyledProperty<UTrack?> SelectedTrackProperty =
+        AvaloniaProperty.Register<TrackBackground, UTrack?>(nameof(SelectedTrack));
+
+    /// <summary>按轨道引用跟随重排，空选区不绘制底色。</summary>
+    public UTrack? SelectedTrack
+    {
+        get => GetValue(SelectedTrackProperty);
+        set => SetValue(SelectedTrackProperty, value);
+    }
 
     public double TrackHeight
     {
@@ -37,6 +46,11 @@ public class TrackBackground : Control, ICmdSubscriber
         set => SetValue(TrackOffsetProperty, value);
     }
 
+    static TrackBackground()
+    {
+        AffectsRender<TrackBackground>(SelectedTrackProperty, TrackHeightProperty, TrackOffsetProperty);
+    }
+
     public TrackBackground()
     {
         IsHitTestVisible = false;
@@ -46,8 +60,6 @@ public class TrackBackground : Control, ICmdSubscriber
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _isAttached = true;
-        UpdateViewModelSubscription();
         _themeSubscription = MessageBus.Current.Listen<ThemeChangedEvent>()
             .Subscribe(_ => InvalidateVisual());
         DocManager.Inst.AddSubscriber(this);
@@ -56,56 +68,18 @@ public class TrackBackground : Control, ICmdSubscriber
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        _isAttached = false;
-        UpdateViewModelSubscription();
         _themeSubscription?.Dispose();
         _themeSubscription = null;
         DocManager.Inst.RemoveSubscriber(this);
         base.OnDetachedFromVisualTree(e);
     }
 
-    protected override void OnDataContextChanged(EventArgs e)
-    {
-        base.OnDataContextChanged(e);
-        UpdateViewModelSubscription();
-        InvalidateVisual();
-    }
-
-    /// <summary>
-    /// 仅在画布挂载时订阅当前编辑器，切换上下文或卸载时解除旧订阅。
-    /// </summary>
-    private void UpdateViewModelSubscription()
-    {
-        if (_boundViewModel != null)
-        {
-            _boundViewModel.RequestInvalidateVisual -= InvalidateVisual;
-        }
-
-        _boundViewModel = _isAttached ? DataContext as EditorViewModel : null;
-        if (_boundViewModel != null)
-        {
-            _boundViewModel.RequestInvalidateVisual += InvalidateVisual;
-        }
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == TrackHeightProperty ||
-            change.Property == TrackOffsetProperty)
-        {
-            InvalidateVisual();
-        }
-    }
-
+    /// <summary>轨道增删改变分隔线数量，重排可能只改变选中轨道的序号。</summary>
     public void OnNext(UCommand cmd, bool isUndo)
     {
-        switch (cmd)
-        {
-            case TrackCommand:
-                InvalidateVisual();
-                break;
-        }
+        if (cmd is LoadProjectNotification or AddTrackCommand or RemoveTrackCommand ||
+            SelectedTrack != null && cmd is MoveTrackCommand or SetTrackNoCommand)
+            InvalidateVisual();
     }
 
     public override void Render(DrawingContext context)
@@ -120,20 +94,24 @@ public class TrackBackground : Control, ICmdSubscriber
         double width = Bounds.Width;
         double height = Bounds.Height;
 
-        int firstIdx = (int)Math.Floor(trackOffset / trackHeight);
-        int lastIdx = Math.Min((int)Math.Ceiling((trackOffset + height) / trackHeight),
-            trackCount);
-
-        // Ensure we handle negative offsets gracefully if they occur (though trackOffset usually >= 0)
-        if (firstIdx < 0) firstIdx = 0;
-
-        IPen pen = ThemeResources.GetPen("Sem.Color.Primary", 1.5);
-
-        for (int i = firstIdx; i <= lastIdx; i++)
+        if (SelectedTrack is { } track)
         {
-            if (i == 0) continue;
-            double y = Math.Round(i * trackHeight - trackOffset) + 0.5;
-            context.DrawLine(pen, new Point(0, y), new Point(width, y));
+            double top = track.TrackNo * trackHeight - trackOffset;
+            using (context.PushOpacity(0.08))
+                context.FillRectangle(ThemeResources.GetBrush("Sem.Color.Primary"), new Rect(0, top, width, trackHeight));
+        }
+
+        // 仅绘制视口内的轨道下边界，弱化分隔线以突出选中底色。
+        int first = Math.Max(1, (int)Math.Ceiling(trackOffset / trackHeight));
+        int last = Math.Min(trackCount, (int)Math.Floor((trackOffset + height) / trackHeight));
+        IPen pen = ThemeResources.GetPen("Sem.Color.OutlineVariant", 1);
+        using (context.PushOpacity(0.55))
+        {
+            for (int i = first; i <= last; i++)
+            {
+                double y = Math.Round(i * trackHeight - trackOffset) + 0.5;
+                context.DrawLine(pen, new Point(0, y), new Point(width, y));
+            }
         }
     }
 }

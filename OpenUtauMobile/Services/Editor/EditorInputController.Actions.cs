@@ -22,7 +22,7 @@ namespace OpenUtauMobile.Services.Editor
                 Key.C or Key.X => selected,
                 Key.Delete => piano && vm.PianoRollViewModel.UseDesktopMouseInput ? vm.PianoRollViewModel.CanDeleteDesktopSelection : selected,
                 Key.A => piano ? vm.PianoRollViewModel.EditingVoicePart!.notes.Count > 0 : DocManager.Inst.Project.parts.Count > 0,
-                Key.V => piano ? DocManager.Inst.NotesClipboard?.Any() == true : DocManager.Inst.PartsClipboard?.Any() == true,
+                Key.V => piano ? DocManager.Inst.NotesClipboard?.Any() == true : vm.CanPasteParts,
                 _ => false
             };
         }

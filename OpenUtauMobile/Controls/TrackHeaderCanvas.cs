@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
@@ -47,7 +48,6 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
     #region 内部字段
 
     private readonly Dictionary<UTrack, TrackHeader> _trackHeaders = new();
-    private TrackAdder? _trackAdder;
 
     #endregion
 
@@ -63,7 +63,6 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
     private void FullUpdate()
     {
         Reset();
-        _trackAdder = null;
         IList<UTrack> tracks = DocManager.Inst.Project.tracks;
         foreach (UTrack track in tracks)
         {
@@ -76,12 +75,7 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
             _trackHeaders.Add(track, view);
         }
 
-        _trackAdder = new TrackAdder
-        {
-            IsExpanded = IsExpanded
-        };
-        Children.Add(_trackAdder);
-        InvalidateArrange();
+        InvalidateMeasure();
     }
     /// <summary>
     /// 添加一个轨道头
@@ -98,7 +92,7 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
         };
         Children.Add(view);
         _trackHeaders.Add(track, view);
-        InvalidateArrange();
+        InvalidateMeasure();
     }
     /// <summary>
     /// 删除指定轨道头
@@ -109,7 +103,7 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
         header.Dispose();
         _trackHeaders.Remove(track);
         Children.Remove(header);
-        InvalidateArrange();
+        InvalidateMeasure();
     }
     /// <summary>
     /// 通知指定的轨道头刷新自身属性
@@ -127,12 +121,6 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
     {
         foreach (UTrack t in new List<UTrack>(_trackHeaders.Keys))
             Remove(t);
-        if (_trackAdder != null)
-        {
-            Children.Remove(_trackAdder);
-            _trackAdder = null;
-        }
-        InvalidateArrange();
     }
     #endregion
 
@@ -216,14 +204,13 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
         base.OnPropertyChanged(change);
 
         if (change.Property == TrackOffsetProperty || change.Property == TrackHeightProperty)
-            InvalidateArrange();
+            InvalidateMeasure();
 
         if (change.Property == IsExpandedProperty)
         {
             bool expanded = IsExpanded;
             foreach (TrackHeader header in _trackHeaders.Values)
                 header.IsExpanded = expanded;
-            _trackAdder?.IsExpanded = expanded;
         }
     }
     #endregion
@@ -231,10 +218,8 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
     #region 布局
 
     /// <summary>
-    /// avalonia问控件：我给你可用空间有这么多，实际上你需要多少？
+    /// 仅占用从视口顶部到最后一条轨道下沿的高度，供侧栏投影和新增按钮定位。
     /// </summary>
-    /// <param name="availableSize">可用</param>
-    /// <returns>需要</returns>
     protected override Size MeasureOverride(Size availableSize)
     {
         // availableSize.Width 在 Auto 列下可能是无穷大，用有限宽度保护
@@ -242,14 +227,13 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
         if (w <= 0) w = ViewConstants.TrackHeaderWidthCollapsed;
         foreach (Control child in Children)
             child.Measure(new Size(w, TrackHeight));
-        return new Size(w, TrackHeight * (DocManager.Inst.Project.tracks.Count + 1));
+        return new Size(w, Math.Max(0, TrackHeight * _trackHeaders.Count - TrackOffset));
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
         double trackHeight = TrackHeight;
         double trackOffset = TrackOffset;
-        int trackCount = DocManager.Inst.Project.tracks.Count;
         List<UTrack> tracks = DocManager.Inst.Project.tracks;
 
         for (int i = 0; i < tracks.Count; i++)
@@ -261,10 +245,6 @@ public class TrackHeaderCanvas : Panel, ICmdSubscriber
                 header.Arrange(new Rect(0, y, finalSize.Width, trackHeight));
             }
         }
-
-        // TrackAdder 紧跟最后一个轨道下方
-        _trackAdder?.Arrange(new Rect(0, trackCount * trackHeight - trackOffset, finalSize.Width,
-            trackHeight));
 
         return finalSize;
     }
