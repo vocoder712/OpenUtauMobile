@@ -1842,7 +1842,7 @@
   <data name="ImportTracks.AppendHint" xml:space="preserve"><value>Append as new tracks at their original positions without replacing existing tracks.</value></data>
   <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>Existing expression definitions take precedence; otherwise the first selected file wins. Missing definitions will be imported.</value></data>
   <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>Use source tempo and time signatures (off: keep current settings)</value></data>
-  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Tempo and time signature source</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Tempo and time signatures come from the first project in the list with selected tracks:</value></data>
   <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>Initial {0} BPM · {1}/{2}; {3} tempo markers, {4} time signature markers</value></data>
   <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>Position {0} ticks: {1} BPM</value></data>
   <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>Bar {0}: {1}/{2}</value></data>
@@ -1855,7 +1855,7 @@
   <data name="ImportTracks.Importing" xml:space="preserve"><value>Importing tracks…</value></data>
   <data name="ImportTracks.Success" xml:space="preserve"><value>Imported {0} tracks</value></data>
   <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>The current project changed. Start the import again.</value></data>
-  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Like the desktop app, importing tracks clears undo/redo history and resets the playhead. Tempo and time signatures come from the first imported project.</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Importing tracks cannot be undone. It clears the undo and redo history and moves the playhead to the start of the project.</value></data>
   <data name="VoiceMapping.Title" xml:space="preserve"><value>Voice color mapping</value></data>
   <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>Imported vocal mode mapping</value></data>
   <data name="VoiceMapping.Hint" xml:space="preserve"><value>Map original voice colors to the current singer. Skipping leaves imported tracks in place.</value></data>
@@ -2040,7 +2040,7 @@
   <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>Enable vibrato</value></data>
   <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>Enable vibrato only on long notes</value></data>
   <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>Minimum note duration (ticks)</value></data>
-  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Used when changing length or enabling vibrato. As on desktop, the first selected note is exempt.</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Applies when changing the vibrato length or enabling vibrato. The duration limit does not apply to the first selected note.</value></data>
   <data name="NoteProperties.PresetName" xml:space="preserve"><value>Preset name</value></data>
   <data name="NoteProperties.SavePreset" xml:space="preserve"><value>Save preset</value></data>
   <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>Delete preset</value></data>

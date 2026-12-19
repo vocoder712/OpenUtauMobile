@@ -1794,7 +1794,7 @@
   <data name="ImportTracks.AppendHint" xml:space="preserve"><value>Додати нові доріжки на початкових позиціях, не замінюючи наявні.</value></data>
   <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>Пріоритет мають наявні визначення параметрів, потім перший вибраний файл. Відсутні визначення буде додано.</value></data>
   <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>Використати темп і розміри джерела (вимк.: зберегти поточні)</value></data>
-  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Джерело темпу й розмірів</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Темп і розміри беруться з першого проєкту в списку, у якому вибрано доріжки:</value></data>
   <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>Початок: {0} BPM · {1}/{2}; маркерів темпу: {3}, розміру: {4}</value></data>
   <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>Позиція {0} тіків: {1} BPM</value></data>
   <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>Такт {0}: {1}/{2}</value></data>
@@ -1807,7 +1807,7 @@
   <data name="ImportTracks.Importing" xml:space="preserve"><value>Імпорт доріжок…</value></data>
   <data name="ImportTracks.Success" xml:space="preserve"><value>Імпортовано доріжок: {0}</value></data>
   <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>Поточний проєкт змінився. Почніть імпорт знову.</value></data>
-  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Як і в настільній версії, імпорт очищає історію скасування/повторення та скидає позицію відтворення. Темп і розміри беруться з першого імпортованого проєкту.</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Імпорт доріжок не можна скасувати. Історію скасування та повторення дій буде очищено, а курсор відтворення повернеться на початок проєкту.</value></data>
   <data name="VoiceMapping.Title" xml:space="preserve"><value>Зіставлення тембрів</value></data>
   <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>Зіставлення імпортованих вокальних режимів</value></data>
   <data name="VoiceMapping.Hint" xml:space="preserve"><value>Зіставте початкові тембри з поточним банком. Пропуск зберігає імпортовані доріжки.</value></data>
@@ -1992,7 +1992,7 @@
   <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>Увімкнути вібрато</value></data>
   <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>Вібрато лише для довгих нот</value></data>
   <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>Мінімальна тривалість (тики)</value></data>
-  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Діє при зміні довжини або увімкненні вібрато. Як на ПК, перша вибрана нота не обмежується тривалістю.</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Діє під час зміни довжини або ввімкнення вібрато. Обмеження тривалості не поширюється на першу вибрану ноту.</value></data>
   <data name="NoteProperties.PresetName" xml:space="preserve"><value>Назва пресета</value></data>
   <data name="NoteProperties.SavePreset" xml:space="preserve"><value>Зберегти пресет</value></data>
   <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>Видалити пресет</value></data>
