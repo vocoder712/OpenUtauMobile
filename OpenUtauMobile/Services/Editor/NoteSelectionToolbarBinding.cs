@@ -45,7 +45,7 @@ public sealed class NoteSelectionToolbarBinding : IDisposable
                 handler => editor.PianoRollViewModel.RequestInvalidateVisual -= handler)
             .Subscribe(_ => UpdateNoteToolbarAnchor())
             .DisposeWith(_subscriptions);
-        editor.PianoRollViewModel.WhenAnyValue(model => model.NoteToolbarActions)
+        editor.PianoRollViewModel.WhenAnyValue(model => model.NoteToolbarActions, model => model.IsNoteToolbarExpanded)
             .Subscribe(_ => UpdateNoteToolbarAnchor())
             .DisposeWith(_subscriptions);
     }

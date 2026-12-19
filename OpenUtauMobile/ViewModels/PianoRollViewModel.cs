@@ -1036,6 +1036,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         this.WhenAnyValue(x => x.EditMode)
             .Subscribe(_ =>
             {
+                IsNoteToolbarExpanded = false;
                 RebuildPianoRollContextActions();
             })
             .DisposeWith(_disposables);
@@ -1803,6 +1804,10 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 {
                     SelectedNotes.Clear();
                     SelectedNotes.Add(hit);
+                }
+                else
+                {
+                    IsNoteToolbarExpanded = !IsNoteToolbarExpanded;
                 }
 
                 break;

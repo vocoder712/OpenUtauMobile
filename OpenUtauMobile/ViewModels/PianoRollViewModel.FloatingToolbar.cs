@@ -19,12 +19,22 @@ public partial class PianoRollViewModel
     [Reactive]
     public IReadOnlyList<FloatingToolbarAction> NoteToolbarActions { get; private set; } = [];
 
+    /// <summary>音符画笔模式下，再次单击已选音符时切换工具栏显隐。</summary>
+    [Reactive]
+    public bool IsNoteToolbarExpanded { get; private set; }
+
     /// <summary>最后加入选区的音符；拖拽时内部重排集合不改变工具栏的锚点。</summary>
     public UNote? NoteToolbarAnchorNote { get; private set; }
 
     /// <summary>跟踪实际新增选择，集合重置时优先保留仍在选区中的锚点。</summary>
     private void UpdateNoteToolbarSelection(NotifyCollectionChangedEventArgs change)
     {
+        // 移动音符时选区会重排，仅在选区成员改变时收起工具栏。
+        if (IsNoteToolbarExpanded && !_selectedNoteLookup.SetEquals(SelectedNotes))
+        {
+            IsNoteToolbarExpanded = false;
+        }
+
         if (change.NewItems is { Count: > 0 } added)
         {
             NoteToolbarAnchorNote = (UNote)added[^1]!;
@@ -131,6 +141,7 @@ public partial class PianoRollViewModel
     {
         if (EditingVoicePart == null || NoteToolbarActions.Count == 0) return null;
         if (IsNoteCreationPreviewVisible) return NoteCreationPreviewRect;
+        if (EditMode == PianoRollEditMode.Note && !IsNoteToolbarExpanded) return null;
         if (EditMode is not (PianoRollEditMode.Note or PianoRollEditMode.MultiSelect) || NoteToolbarAnchorNote is not { } note) return null;
         return new Rect(TickPitchToPoint(EditingVoicePart.position + note.position, note.AdjustedTone), TickToneToSize(note.duration, 1));
     }
