@@ -2702,6 +2702,8 @@ Applying replaces the source of this input.</value></data>
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>Plugin settings</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>Open in system browser</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Go back in webpage</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Reload webpage</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>Web settings are currently unavailable.</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>The plugin returned an invalid web address.</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>Could not open plugin settings.</value></data>

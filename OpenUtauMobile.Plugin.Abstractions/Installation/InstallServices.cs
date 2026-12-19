@@ -30,7 +30,7 @@ namespace OpenUtauMobile.Plugin.Abstractions
     }
 
     /// <summary>已发现歌手的位置，不代替最终目标文件冲突检查。</summary>
-    public sealed record InstalledSingerLocation(SingerReference Singer, string Location, SingerAvailability Availability);
+    public sealed record InstalledSingerLocation(SingerReference Singer, string Location);
 
     /// <summary>用于安装前身份提示的只读目录查询。</summary>
     public interface IInstalledSingerLookup

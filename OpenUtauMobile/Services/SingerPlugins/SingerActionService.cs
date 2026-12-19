@@ -19,7 +19,7 @@ internal static class SingerActionService
             return [];
         try
         {
-            return provider.GetActions(candidate.Entry, Context(registration));
+            return provider.GetActions(candidate.Singer, Context(registration));
         }
         catch (Exception exception)
         {
@@ -36,10 +36,10 @@ internal static class SingerActionService
                 throw new InvalidOperationException("歌手条目已改变，请刷新后重试。");
 
             SingerActionContext context = Context(registration);
-            if (!provider.GetActions(candidate.Entry, context).Contains(action))
+            if (!provider.GetActions(candidate.Singer, context).Contains(action))
                 throw new InvalidOperationException("歌手操作已改变，请重新确认。");
 
-            await provider.ExecuteActionAsync(candidate.Entry, action, context, default);
+            await provider.ExecuteActionAsync(candidate.Singer, action, context, default);
             await ServiceHub.FlushFileSystemAsync();
         }));
 
@@ -48,6 +48,6 @@ internal static class SingerActionService
 
     private static SingerActionContext Context(RegisteredSingerProvider provider) => new(
         SingerPluginRuntime.Roots(),
-        [.. SingerDiscoveryService.Instance.Candidates.Where(item => item.ProviderId == provider.Id).Select(item => item.Entry)],
+        [.. SingerDiscoveryService.Instance.Candidates.Where(item => item.ProviderId == provider.Id).Select(item => item.Singer)],
         CultureInfo.CurrentUICulture, new SingerPluginRuntime.PluginLog(provider.PluginId));
 }

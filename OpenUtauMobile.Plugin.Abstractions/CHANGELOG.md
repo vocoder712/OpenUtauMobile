@@ -1,5 +1,12 @@
 # 歌手插件契约变更记录
 
+## 契约 7
+
+- `ISingerProvider.DiscoverAsync` 直接返回 `ImmutableArray<USinger>`。移除 `SingerDiscoveryResult`、`SingerDiscoveryEntry` 和 `SingerAvailability`。
+- 卸载与歌手操作接口直接接收 `USinger`，`SingerActionContext.Singers` 提供同一提供方的发现快照。
+- 安装提交后由宿主在后台重新发现歌手。插件负责报告歌手资源问题，`InstalledSingerLocation` 只提供身份和位置。
+- 最低兼容版本提高到 7，旧版插件需要迁移并重新编译。
+
 ## v6
 
 - 新增 `ISingerActionProvider`。提供方可为每个歌手声明操作、说明、确认文案和危险标记。宿主在用户确认后执行操作，并刷新歌手列表。 

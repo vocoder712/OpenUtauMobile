@@ -13,12 +13,12 @@ namespace OpenUtauMobile.Services.SingerPlugins
     {
         /// <summary>按实例或稳定身份及位置找到当前条目。</summary>
         public static SingerCandidate? Find(USinger singer) => SingerDiscoveryService.Instance.Candidates.FirstOrDefault(item =>
-            ReferenceEquals(item.Entry.Singer, singer) || (item.Entry.Singer?.Id == singer.Id
-                && item.Entry.Singer?.SingerType == singer.SingerType && item.Entry.Location == singer.Location));
+            ReferenceEquals(item.Singer, singer) || (item.Singer.Id == singer.Id
+                && item.Singer.SingerType == singer.SingerType && item.Singer.Location == singer.Location));
 
         /// <summary>取得刷新后的同一位置，不能把重复 ID 的另一个位置当作删除目标。</summary>
         public static SingerCandidate? Current(SingerCandidate candidate) => SingerDiscoveryService.Instance.Candidates.FirstOrDefault(item =>
-            item.ProviderId == candidate.ProviderId && item.Entry.Location == candidate.Entry.Location);
+            item.ProviderId == candidate.ProviderId && item.Singer.Location == candidate.Singer.Location);
 
         /// <summary>绑定阶段隔离提供方错误，不因能力查询失败使详情页面崩溃。</summary>
         public static bool CanDelete(SingerCandidate candidate)
@@ -26,7 +26,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
             try
             {
                 return SingerPluginService.Registry.Snapshot.Providers.TryGetValue(candidate.ProviderId, out RegisteredSingerProvider? provider)
-                    && provider.Instance.CanDelete(candidate.Entry);
+                    && provider.Instance.CanDelete(candidate.Singer);
             }
             catch (Exception exception) { Log.Warning(exception, "Failed to query singer deletion capability {Provider}", candidate.ProviderId); return false; }
         }
@@ -38,7 +38,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
             if (!CanDelete(current) || !SingerPluginService.Registry.Snapshot.Providers.TryGetValue(current.ProviderId, out RegisteredSingerProvider? provider))
                 throw new InvalidOperationException("此歌手不允许删除。");
             await SingerDiscoveryService.Instance.MaintainAsync(() => Task.Run(async () =>
-                await provider.Instance.DeleteAsync(current.Entry, new SingerDeletionContext(SingerPluginRuntime.Roots(),
+                await provider.Instance.DeleteAsync(current.Singer, new SingerDeletionContext(SingerPluginRuntime.Roots(),
                     new SingerPluginRuntime.PluginLog(provider.PluginId)), cancellationToken), cancellationToken));
         }
     }

@@ -102,7 +102,7 @@ public class SingerDetailViewModel : NavigateViewModelBase, IDisposable
     {
         if (!_isProviderSinger) return;
         Services.SingerPlugins.SingerCandidate? candidate = Services.SingerPlugins.SingerDeletionService.Find(_singer);
-        if (candidate?.Entry.Singer is not { } current)
+        if (candidate?.Singer is not { } current)
         {
             Navigator.NavigateBack(this);
             return;

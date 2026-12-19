@@ -27,6 +27,7 @@ namespace OpenUtauMobile.ViewModels
         private const string moreId = "host:more-installers";
         private bool selecting;
         private readonly CancellationTokenSource lifetime = new();
+        private readonly SingerDiscoveryService discovery = SingerDiscoveryService.Instance;
         private bool disposed;
         public ReactiveCommand<Unit, Unit> BackCommand { get; }
         public ReactiveCommand<Unit, Unit> AddSingerCommand { get; }
@@ -43,7 +44,9 @@ namespace OpenUtauMobile.ViewModels
             AddSingerCommand = ReactiveCommand.CreateFromTask(() => ChooseInstallerAsync());
             RefreshCommand = ReactiveCommand.CreateFromTask(ReloadSingersAsync, this.WhenAnyValue(item => item.IsRefreshing).Select(value => !value));
             OpenSingerCommand = ReactiveCommand.Create<USinger>(singer => Navigator.Navigate(new SingerDetailViewModel(Navigator, singer)));
-            SingerDiscoveryService.Instance.Changed += RefreshSnapshot;
+            discovery.Changed += RefreshSnapshot;
+            discovery.RefreshStateChanged += UpdateRefreshState;
+            UpdateRefreshState();
             RefreshSnapshot();
         }
 
@@ -67,15 +70,15 @@ namespace OpenUtauMobile.ViewModels
         /// <summary>手动重扫目录，发布后由变更通知更新列表。</summary>
         private async Task ReloadSingersAsync()
         {
-            IsRefreshing = true;
             try
             {
-                await SingerDiscoveryService.Instance.RefreshAsync(lifetime.Token);
+                await discovery.RefreshAsync(lifetime.Token);
             }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
             catch (Exception exception) { if (!disposed) ShowError(exception); }
-            finally { IsRefreshing = false; }
         }
+
+        private void UpdateRefreshState() => IsRefreshing = discovery.IsRefreshing;
 
         private void RefreshSnapshot()
         {
@@ -89,7 +92,7 @@ namespace OpenUtauMobile.ViewModels
             InstallerActions = actions;
         }
 
-        /// <summary>菜单直接指定安装器；更多项复用现有搜索列表。</summary>
+        /// <summary>菜单直接指定安装器；更多项从单击即选的列表返回。</summary>
         public Task InvokeInstallerAsync(string id) => id == moreId ? ChooseInstallerAsync(overflowOnly: true) : InstallSelectedAsync(id);
 
         /// <summary>桌面拖放也必须手动选择，不按后缀自动挑选安装器。</summary>
@@ -101,6 +104,14 @@ namespace OpenUtauMobile.ViewModels
             {
                 InstallChoice[] options = overflowOnly ? [.. Installers().Skip(5)] : Installers();
                 if (options.Length == 0) return;
+                if (overflowOnly)
+                {
+                    OptionConfirmPopupViewModel list = new(L.S("SingerSetup.SelectInstaller"), "",
+                        options.Select(item => new OptionConfirmOption(item.DisplayName, item.Id)));
+                    string? installerId = await PopupService.Show<string>(new SingerInstallerListPopup(), list);
+                    if (installerId != null) await OpenInstallerAsync(installerId, sourcePath);
+                    return;
+                }
                 string? selected = null;
                 using GraphItemPickerViewModel picker = new(L.S("SingerSetup.SelectInstaller"), "",
                     [.. options.Select(item => new GraphPickerItem(item.Id, item.DisplayName,
@@ -158,7 +169,8 @@ namespace OpenUtauMobile.ViewModels
         {
             disposed = true;
             lifetime.Cancel();
-            SingerDiscoveryService.Instance.Changed -= RefreshSnapshot;
+            discovery.Changed -= RefreshSnapshot;
+            discovery.RefreshStateChanged -= UpdateRefreshState;
             BackCommand.Dispose(); AddSingerCommand.Dispose(); RefreshCommand.Dispose(); OpenSingerCommand.Dispose();
         }
     }

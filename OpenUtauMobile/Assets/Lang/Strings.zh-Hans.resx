@@ -2702,6 +2702,8 @@
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>可用</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>插件设置</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>在系统浏览器打开</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>网页后退</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>刷新网页</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>当前插件没有可用的网页设置。</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>插件返回了无效的网页地址。</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>无法打开插件设置。</value></data>

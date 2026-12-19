@@ -22,7 +22,7 @@ namespace OpenUtauMobile.Plugin.Abstractions
     {
         /// <summary>可由系统 WebView 或外部浏览器打开的 HTTP/HTTPS 地址。</summary>
         Uri Address { get; }
-        /// <summary>关闭设置后是否重新发现歌手，默认刷新。</summary>
+        /// <summary>释放会话后读取，表示宿主是否需要重新发现歌手，默认刷新。</summary>
         bool ReloadResourcesOnClose => true;
     }
 }

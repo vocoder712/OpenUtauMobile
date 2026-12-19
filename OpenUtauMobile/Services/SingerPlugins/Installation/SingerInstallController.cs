@@ -164,16 +164,12 @@ namespace OpenUtauMobile.Services.SingerPlugins.Installation
             try
             {
                 await ServiceHub.FlushFileSystemAsync();
-                progress.Report(new(InstallPhase.Refreshing, ""));
-                await SingerDiscoveryService.Instance.RefreshAsync();
-                foreach (SingerReference singer in result.Singers.IsDefault ? [] : result.Singers)
-                {
-                    ImmutableArray<InstalledSingerLocation> matches = await context.InstalledSingers.FindAsync(singer, CancellationToken.None);
-                    if (matches.All(item => item.Availability != SingerAvailability.Ready))
-                        result = AddFailure(result, "install.not-discovered", $"已安装，但读取失败：{singer.SingerId}");
-                }
             }
-            catch (Exception exception) { result = AddFailure(result, "install.refresh-failed", exception.Message); }
+            catch (Exception exception)
+            {
+                return AddFailure(result, "install.flush-failed", exception.Message);
+            }
+            SingerDiscoveryService.Instance.RequestRefresh();
             return result;
         });
 
@@ -243,9 +239,10 @@ namespace OpenUtauMobile.Services.SingerPlugins.Installation
             public ValueTask<ImmutableArray<InstalledSingerLocation>> FindAsync(SingerReference singer, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return ValueTask.FromResult(SingerDiscoveryService.Instance.Candidates
-                    .Where(item => item.ProviderId == singer.ProviderId && item.Entry.Singer?.Id == singer.SingerId)
-                    .Select(item => new InstalledSingerLocation(singer, item.Entry.Location, item.Entry.Availability)).ToImmutableArray());
+                ImmutableArray<InstalledSingerLocation> locations = [.. SingerDiscoveryService.Instance.Candidates
+                    .Where(item => item.ProviderId == singer.ProviderId && item.Singer.Id == singer.SingerId)
+                    .Select(item => new InstalledSingerLocation(singer, item.Singer.Location))];
+                return ValueTask.FromResult(locations);
             }
         }
     }

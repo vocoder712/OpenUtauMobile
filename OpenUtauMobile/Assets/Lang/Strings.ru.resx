@@ -2640,6 +2640,8 @@ Applying replaces the source of this input.</value></data>
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>Готов</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>Настройки плагина</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>Открыть в системном браузере</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Назад по истории страницы</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Обновить веб-страницу</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>Веб-настройки сейчас недоступны.</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>Плагин вернул недопустимый веб-адрес.</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>Не удалось открыть настройки плагина.</value></data>

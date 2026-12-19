@@ -2681,6 +2681,8 @@ Applying replaces the source of this input.</value></data>
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>利用可能</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>プラグイン設定</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>システムブラウザーで開く</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>前のウェブページに戻る</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>ウェブページを再読み込み</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>現在、Web 設定は利用できません。</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>プラグインの Web アドレスが無効です。</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>プラグイン設定を開けませんでした。</value></data>

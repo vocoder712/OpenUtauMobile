@@ -67,7 +67,9 @@ OpenUtau Mobile 加载 .NET DLL 插件。歌手插件可以：
 
 `Register` 同步提交能力描述；目录扫描、网络访问和安装工作放在对应的运行时方法中。
 
-`ISingerProvider.DiscoverAsync` 接收歌手根目录、语言、存储、日志和取消令牌，返回 `SingerDiscoveryResult`。每个条目包含位置、名称、可用状态和可选的 `USinger`。宿主将发现结果汇入歌手列表，位置和状态也用于安装定位与删除。实现 `CanDelete` 和 `DeleteAsync` 即可提供删除能力；删除时根据 `SingerDeletionContext.Roots` 中的当前路径与写入权限处理文件。
+`ISingerProvider.DiscoverAsync` 接收歌手根目录、语言、存储、日志和取消令牌，直接返回要加入目录的 `ImmutableArray<USinger>`。插件自行检查资源并报告问题。资源有问题但仍可识别的歌手可以保留在目录，插件通过 `USinger.OtherInfo` 和警告通知说明问题，并在渲染时报告错误。
+
+`CanDelete`、`DeleteAsync` 和 `ISingerActionProvider` 的操作方法直接接收 `USinger`。删除时根据 `SingerDeletionContext.Roots` 中的当前路径与写入权限处理文件。`SingerActionContext.Singers` 提供同一提供方的发现快照。
 
 安装时，用户先选择安装器，再按其 `Extensions` 选择文件。安装器创建会话，宿主依次调用：
 
@@ -77,7 +79,7 @@ OpenUtau Mobile 加载 .NET DLL 插件。歌手插件可以：
 4. `InstallAsync`：使用 `PlanId` 提交该计划，返回实际发布位置及歌手引用。
 5. `DisposeAsync`：释放会话资源，宿主清理临时工作区。
 
-字段或目标变化后重新准备计划，每个计划提交一次。`SingerInstallContext` 提供文件流、本地包路径、临时工作区、可写目标和已安装歌手查询；使用 `Files.PublishAsync` 将准备好的文件或目录发布到目标。歌手引用由提供方 ID 和歌手 ID 组成，用于安装后刷新定位。
+字段或目标变化后重新准备计划，每个计划提交一次。`SingerInstallContext` 提供文件流、本地包路径、临时工作区、可写目标和已安装歌手查询；使用 `Files.PublishAsync` 将准备好的文件或目录发布到目标。歌手引用由提供方 ID 和歌手 ID 组成。安装提交后，宿主在后台重新扫描并更新歌手目录，安装结果在扫描期间即可返回。
 
 ### 设置、存储与通知
 

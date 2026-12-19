@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Plugin.Abstractions;
 using OpenUtauMobile.Services;
@@ -17,25 +19,26 @@ namespace OpenUtauMobile.ViewModels;
 /// <summary>独立网页设置页面，拥有一次插件会话和取消令牌。</summary>
 public sealed class PluginWebSettingsViewModel : NavigateViewModelBase, IDisposable
 {
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> sessionGates = new();
     private readonly RegisteredSingerPlugin plugin;
     private readonly CancellationTokenSource lifetime = new();
+    private SemaphoreSlim? sessionGate;
     private IPluginWebSettingsSession? session;
     private Task opening = Task.CompletedTask;
-    private Task? closing;
     private bool started;
     private bool disposed;
     public string Title { get; }
     [Reactive] public Uri? Address { get; private set; }
     [Reactive] public bool IsBusy { get; private set; } = true;
     [Reactive] public string Error { get; private set; } = "";
-    public ReactiveCommand<Unit, Unit> BackCommand { get; }
+    public ReactiveCommand<Unit, Unit> CloseCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenBrowserCommand { get; }
 
     public PluginWebSettingsViewModel(MainViewModel navigator, RegisteredSingerPlugin plugin, string title) : base(navigator)
     {
         this.plugin = plugin;
         Title = title;
-        BackCommand = ReactiveCommand.Create(OnBackRequested);
+        CloseCommand = ReactiveCommand.Create(OnBackRequested);
         OpenBrowserCommand = ReactiveCommand.CreateFromTask(OpenBrowserAsync, this.WhenAnyValue(vm => vm.Address).Select(value => value != null));
     }
 
@@ -48,8 +51,11 @@ public sealed class PluginWebSettingsViewModel : NavigateViewModelBase, IDisposa
     {
         try
         {
+            SemaphoreSlim gate = sessionGates.GetOrAdd(plugin.PluginId, static _ => new(1, 1));
+            await gate.WaitAsync(lifetime.Token);
+            sessionGate = gate;
             session = await PluginWebSettingsService.OpenAsync(plugin, lifetime.Token);
-            if (!lifetime.IsCancellationRequested) Address = session.Address;
+            if (!disposed) Address = session.Address;
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception exception)
@@ -67,50 +73,38 @@ public sealed class PluginWebSettingsViewModel : NavigateViewModelBase, IDisposa
         if (!result.Succeeded) Error = L.S("PluginWebSettings.BrowserFailed");
     }
 
-    /// <summary>系统 WebView 不可用时保留外部浏览器入口。</summary>
-    public void ReportWebViewFailure() => Error = L.S("PluginWebSettings.WebViewFailed");
-
-    public override void OnBackRequested() => _ = LeaveAsync();
-
-    private async Task LeaveAsync()
-    {
-        await CloseAsync();
-        if (!disposed) Navigator.NavigateBack(this);
-    }
-
-    /// <summary>关闭任务只创建一次，等服务释放后再刷新资源。</summary>
-    private Task CloseAsync() => closing ??= CloseCoreAsync();
-
-    private async Task CloseCoreAsync()
-    {
-        lifetime.Cancel();
-        await opening;
-        IPluginWebSettingsSession? current = session;
-        session = null;
-        if (current == null) return;
-        bool refresh = current.ReloadResourcesOnClose;
-        try { await current.DisposeAsync(); }
-        catch (Exception exception) { Log.Error(exception, "Failed to close plugin web settings {PluginId}", plugin.PluginId); }
-        try
-        {
-            await ServiceHub.FlushFileSystemAsync();
-            if (refresh) await SingerDiscoveryService.Instance.RefreshAsync();
-        }
-        catch (Exception exception) { Log.Error(exception, "Failed to refresh resources after plugin settings {PluginId}", plugin.PluginId); }
-    }
+    /// <summary>系统 WebView 加载失败时保留外部浏览器入口，重试成功后清除提示。</summary>
+    internal void ReportWebViewNavigation(bool succeeded) => Error = succeeded ? "" : L.S("PluginWebSettings.WebViewFailed");
 
     public void Dispose()
     {
         if (disposed) return;
         disposed = true;
-        _ = FinishDisposeAsync();
-        BackCommand.Dispose();
+        Dispatcher.UIThread.Post(() => _ = CloseAsync());
+        CloseCommand.Dispose();
         OpenBrowserCommand.Dispose();
     }
 
-    private async Task FinishDisposeAsync()
+    /// <summary>离页后关闭本次会话；同一插件的下次打开等待本次设置保存完成。</summary>
+    private async Task CloseAsync()
     {
-        try { await CloseAsync(); }
-        finally { lifetime.Dispose(); }
+        try
+        {
+            await lifetime.CancelAsync();
+            await opening;
+            if (session is not { } current) return;
+
+            try { await Task.Run(async () => await current.DisposeAsync()); }
+            catch (Exception exception) { Log.Error(exception, "Failed to close plugin web settings {PluginId}", plugin.PluginId); }
+
+            await ServiceHub.FlushFileSystemAsync();
+            if (current.ReloadResourcesOnClose) SingerDiscoveryService.Instance.RequestRefresh();
+        }
+        catch (Exception exception) { Log.Error(exception, "Failed to finish plugin web settings {PluginId}", plugin.PluginId); }
+        finally
+        {
+            sessionGate?.Release();
+            lifetime.Dispose();
+        }
     }
 }
