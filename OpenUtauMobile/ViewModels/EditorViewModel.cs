@@ -1166,7 +1166,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         TickWidth = Math.Clamp(TickWidth, ViewConstants.TickWidthMin, ViewConstants.TickWidthMax);
         TrackHeight = Math.Clamp(TrackHeight, ViewConstants.TrackHeightMin, ViewConstants.TrackHeightMax);
         EnsureMaxOffsets(); // 缓存命中则 O(1)，否则重算
-        TickOffset = Math.Clamp(TickOffset, 0, _cachedMaxTickOffset);
+        // 拖动分片边界时保持横向视口稳定，避免视口回移改变下一次指针换算出的 Tick。
+        if (_inputState != TrackInputState.ResizingParts)
+        {
+            TickOffset = Math.Clamp(TickOffset, 0, _cachedMaxTickOffset);
+        }
         TrackOffset = Math.Clamp(TrackOffset, 0, _cachedMaxTrackOffset);
     }
 
@@ -1675,7 +1679,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// <param name="timestamp"></param>
     public void OnGestureDragEnd(Point point, ulong timestamp)
     {
-        if (_inputState == TrackInputState.MovingParts || _inputState == TrackInputState.ResizingParts)
+        bool wasResizing = _inputState == TrackInputState.ResizingParts;
+        if (_inputState == TrackInputState.MovingParts || wasResizing)
         {
             DocManager.Inst.EndUndoGroup();
         }
@@ -1685,6 +1690,10 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
 
         _inputState = TrackInputState.Idle;
+        if (wasResizing)
+        {
+            ApplyViewportLimits();
+        }
         _movingParts = [];
         _movingPartOrigins = [];
         _resizingReferencePartIndex = 0;
