@@ -650,6 +650,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>Развернуть/свернуть заголовок трека</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Выберите партию</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Выберите партию для редактирования или дорожку для создания новой партии.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Начните создавать</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Создать партию</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>Выбрано партий: {0}</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Для редактирования выберите одну партию.</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>Сейчас ничего не редактируется</value>
   </data>

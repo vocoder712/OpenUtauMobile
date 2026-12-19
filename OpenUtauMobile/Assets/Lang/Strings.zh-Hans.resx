@@ -730,6 +730,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>展开/收起轨道头</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>选择一个分片</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>点击分片开始编辑，或选择一条轨道来创建新分片。</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>开始创作</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>新建分片</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>已选择 {0} 个分片</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>选择单个分片进行编辑。</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>没有正在编辑的分片</value>
   </data>

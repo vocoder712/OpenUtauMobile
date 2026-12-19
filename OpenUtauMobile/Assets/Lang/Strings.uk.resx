@@ -650,6 +650,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>Розгорнути/згорнути заголовок треку</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Виберіть партію</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Виберіть партію для редагування або доріжку для створення нової партії.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Почніть творити</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Створити партію</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>Вибрано партій: {0}</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Для редагування виберіть одну партію.</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>Жодна партія не редагується</value>
   </data>

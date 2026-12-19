@@ -730,6 +730,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>Expand/Collapse Track Header</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Select a part</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Select a part to edit it, or choose a track to create a new one.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Start creating</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Create part</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>{0} parts selected</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Select a single part to edit it.</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>No part is being edited</value>
   </data>

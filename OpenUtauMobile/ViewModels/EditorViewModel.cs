@@ -58,6 +58,14 @@ public enum PartResizeEdge
 
 public readonly record struct PartResizeHandleHit(UPart Part, PartResizeEdge Edge);
 
+/// <summary>钢琴卷帘没有活动分片时的提示。播放头独立更新，避免每帧重建提示。</summary>
+public sealed record PartEmptyState(string Title, string? Hint = null,
+    string? TrackName = null, Avalonia.Media.IBrush? TrackColor = null)
+{
+    /// <summary>仅选中轨道且没有分片选区时显示创建入口。</summary>
+    public bool CanCreate => TrackColor != null;
+}
+
 public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, IDisposable, IEditorViewport
 {
     private readonly Services.NoteExtraction.NoteExtractionAction noteExtraction = new();
@@ -162,6 +170,12 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
     /// <summary>编曲区的粘贴目标，独立于分片选区，随轨道重排保留。</summary>
     [Reactive] public UTrack? SelectedTrack { get; private set; }
+
+    /// <summary>无活动分片时的操作和提示，进入编辑后移除遮罩。</summary>
+    [Reactive] public PartEmptyState? EmptyPart { get; private set; }
+
+    /// <summary>在选中轨道的播放头位置创建歌声分片。</summary>
+    public ReactiveCommand<Unit, Unit> CreatePartAtPlayheadCommand { get; }
 
     /// <summary>粘贴按钮与编曲区快捷键共用的可用条件。</summary>
     public bool CanPasteParts => SelectedTrack != null && DocManager.Inst.PartsClipboard is { Count: > 0 };
@@ -417,6 +431,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         EditBpmCommand = ReactiveCommand.CreateFromTask(EditBpmAsync);
         EditTimeSignatureCommand = ReactiveCommand.CreateFromTask(EditTimeSignatureAsync);
         EditKeyCommand = ReactiveCommand.CreateFromTask(EditKeyAsync);
+        CreatePartAtPlayheadCommand = ReactiveCommand.Create(() =>
+        {
+            if (SelectedTrack != null && SelectedParts.Count == 0)
+                CreateVoicePart(SelectedTrack, PlayPosTick);
+        });
         AddTrackCommand = ReactiveCommand.Create(() =>
         {
             DocManager.Inst.StartUndoGroup();
@@ -488,7 +507,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
 
         // 粘贴入口由轨道和剪贴板决定，分片工具栏单独跟随编辑模式与选区。
         this.WhenAnyValue(x => x.SelectedTrack)
-            .Subscribe(_ => RebuildTrackContextActions())
+            .Subscribe(_ =>
+            {
+                RebuildTrackContextActions();
+                RefreshEmptyPart();
+            })
             .DisposeWith(_disposables);
         this.WhenAnyValue(x => x.TrackEditMode)
             .Subscribe(_ =>
@@ -506,6 +529,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                     : null;
                 EditingVoicePart = part as UVoicePart;
                 EditingWavePart = part as UWavePart;
+                RefreshEmptyPart();
                 RebuildPartToolbarActions();
             })
             .DisposeWith(_disposables);
@@ -688,6 +712,10 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 break;
             case TrackChangeRenderSettingCommand renderer:
                 ResetTrackPhraseProgress(renderer.track);
+                break;
+            case RenameTrackCommand rename when rename.track == SelectedTrack:
+            case ChangeTrackColorCommand color when color.track == SelectedTrack:
+                RunOnUiThread(RefreshEmptyPart);
                 break;
             case AddTrackCommand addTrack when isUndo:
                 RunOnUiThread(() =>
@@ -1438,23 +1466,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 // 双击空白：退出编辑，清空选择，创建新分片
                 else
                 {
-                    SelectedParts.Clear();
                     SelectTrackAt(point, null);
                     if (SelectedTrack != null)
-                    {
-                        // 创建4小节的新分片
-                        UVoicePart newPart = new()
-                        {
-                            position = SnapToRound((int)CanvasXToTick(point.X)),
-                            trackNo = SelectedTrack.TrackNo,
-                            Duration = DocManager.Inst.Project.resolution * 4 * 4,
-                            name = L.S("Editor.NewPart")
-                        };
-                        DocManager.Inst.StartUndoGroup();
-                        DocManager.Inst.ExecuteCmd(new AddPartCommand(DocManager.Inst.Project, newPart));
-                        DocManager.Inst.EndUndoGroup();
-                        SelectedParts.Add(newPart);
-                    }
+                        CreateVoicePart(SelectedTrack, SnapToRound((int)CanvasXToTick(point.X)));
+                    else
+                        SelectedParts.Clear();
                 }
 
                 break;
@@ -1915,6 +1931,37 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 HoldCommand = ReactiveCommand.Create(ClearPartsClipboard)
             }]
             : [];
+    }
+
+    /// <summary>优先保留已有的分片编辑状态，多选时显示数量而不提供新建操作。</summary>
+    private void RefreshEmptyPart()
+    {
+        EmptyPart = (EditingVoicePart, EditingWavePart, SelectedParts.Count, SelectedTrack) switch
+        {
+            (not null, _, _, _) or (_, not null, _, _) => null,
+            (_, _, > 1, _) => new(string.Format(L.S("Editor.EmptyPart.Multiple"), SelectedParts.Count),
+                L.S("Editor.EmptyPart.EditOne")),
+            (_, _, _, { } track) => new(L.S("Editor.EmptyPart.Start"),
+                TrackName: track.TrackName, TrackColor: TrackPalette.GetTrackColor(track.TrackColor).AccentColor),
+            _ => new(L.S("Editor.EmptyPart.Select"), L.S("Editor.EmptyPart.Hint"))
+        };
+    }
+
+    /// <summary>双击与空状态入口共用默认长度和撤销操作，各自决定起始位置。</summary>
+    private void CreateVoicePart(UTrack track, int tick)
+    {
+        UProject project = DocManager.Inst.Project;
+        UVoicePart part = new()
+        {
+            position = tick,
+            trackNo = track.TrackNo,
+            Duration = project.resolution * 4 * 4,
+            name = L.S("Editor.NewPart")
+        };
+        DocManager.Inst.StartUndoGroup();
+        DocManager.Inst.ExecuteCmd(new AddPartCommand(project, part));
+        DocManager.Inst.EndUndoGroup();
+        ReplaceSelectedParts([part]);
     }
 
     /// <summary>在当前撤销组内追加一条轨道，手动新增和多轨粘贴共用配色逻辑。</summary>
