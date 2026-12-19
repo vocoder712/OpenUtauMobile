@@ -13,7 +13,8 @@
     <!-- Root 根 -->
     <!-- 弹窗容器，覆盖在导航页之上 -->
     <!-- 保留背景模糊并叠加共享遮罩，点击外部不关闭，支持多重弹窗。 -->
-    <Panel>
+    <!-- 页面、弹窗和浮层共享可用区域，外层背景仍铺满窗口。 -->
+    <Panel x:Name="ContentArea">
         <dialogHostAvalonia:DialogHost x:Name="MainDialogHost" BlurBackground="True"
                                        CloseOnClickAway="False"
                                        Identifier="MainDialogHost"

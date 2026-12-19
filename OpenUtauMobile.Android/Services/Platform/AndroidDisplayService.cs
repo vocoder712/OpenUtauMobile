@@ -1,6 +1,7 @@
 using System;
 using Android.Views;
 using AndroidX.Core.View;
+using Avalonia;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.Services.Platform;
 
@@ -12,9 +13,37 @@ internal sealed class AndroidDisplayService : IPlatformDisplayService
     private readonly Func<MainActivity?> _getActivity;
     private bool _isEditorActive;
 
+    private bool UseFullscreen => Preferences.Default.AndroidFullscreenMode switch
+    {
+        1 => _isEditorActive,
+        2 => false,
+        _ => true,
+    };
+
     public AndroidDisplayService(Func<MainActivity?> getActivity)
     {
         _getActivity = getActivity;
+    }
+
+    /// <inheritdoc />
+    public Thickness GetContentInsets(double renderScaling)
+    {
+        if (_getActivity()?.Window?.DecorView is not { } decor ||
+            ViewCompat.GetRootWindowInsets(decor) is not { } insets)
+        {
+            return default;
+        }
+
+        // 按边取遮挡的并集，避免键盘与导航栏重复占位。沉浸模式临时滑出的系统栏不挤压编辑器。
+        int types = WindowInsetsCompat.Type.DisplayCutout() | WindowInsetsCompat.Type.Ime()
+            | WindowInsetsCompat.Type.CaptionBar();
+        if (!UseFullscreen)
+        {
+            types |= WindowInsetsCompat.Type.SystemBars();
+        }
+        var area = insets.GetInsets(types)!;
+        return new Thickness(area.Left / renderScaling, area.Top / renderScaling,
+            area.Right / renderScaling, area.Bottom / renderScaling);
     }
 
     public void SetEditorActive(bool isEditorActive)
@@ -43,18 +72,10 @@ internal sealed class AndroidDisplayService : IPlatformDisplayService
             return;
         }
 
-        int fullscreenMode = Preferences.Default.AndroidFullscreenMode;
-        bool useFullscreen = fullscreenMode switch
-        {
-            1 => _isEditorActive,
-            2 => false,
-            _ => true,
-        };
-
         WindowInsetsControllerCompat? controller = WindowCompat.GetInsetsController(window, decorView);
         if (controller != null)
         {
-            if (useFullscreen)
+            if (UseFullscreen)
             {
                 controller.Hide(WindowInsetsCompat.Type.SystemBars());
                 controller.SystemBarsBehavior =
@@ -62,8 +83,10 @@ internal sealed class AndroidDisplayService : IPlatformDisplayService
             }
             else
             {
+                controller.SystemBarsBehavior = WindowInsetsControllerCompat.BehaviorDefault;
                 controller.Show(WindowInsetsCompat.Type.SystemBars());
             }
+            ViewCompat.RequestApplyInsets(decorView);
         }
 
         bool keepScreenAwake =
