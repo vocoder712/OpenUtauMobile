@@ -56,15 +56,19 @@
                                             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
                                                 <icons:PackIconPhosphorIcons Kind="Plugs" />
                                                 <StackPanel Grid.Column="1" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                    <TextBlock Text="{Binding FileName}" FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
-                                                    <TextBlock Text="{Binding RelativePath}" TextTrimming="CharacterEllipsis"
-                                                               ToolTip.Tip="{Binding RelativePath}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                    <TextBlock Text="{Binding Id}" FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
+                                                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RelativePath}" />
+                                                    <TextBlock Text="{Binding Version}" IsVisible="{Binding HasVersion}"
+                                                               Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
                                                     <TextBlock Text="{Binding SizeText}" FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
                                                                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
                                                     <TextBlock Classes="PluginStatus" Classes.enabled="{Binding IsEnabled}"
                                                                Text="{Binding EnabledText}" />
                                                     <TextBlock IsVisible="{Binding IsPendingDeletion}" Text="{DynamicResource PluginManager.PendingDeletion}"
+                                                               TextWrapping="Wrap" Foreground="{DynamicResource Sem.Color.Error}" />
+                                                    <TextBlock IsVisible="{Binding HasPendingUpdate}" Text="{Binding PendingUpdateText}"
+                                                               TextWrapping="Wrap" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                    <TextBlock IsVisible="{Binding HasConflict}" Text="{Binding Conflict}"
                                                                TextWrapping="Wrap" Foreground="{DynamicResource Sem.Color.Error}" />
                                                 </StackPanel>
                                                 <icons:PackIconPhosphorIcons Grid.Column="2" Kind="CaretRight" />

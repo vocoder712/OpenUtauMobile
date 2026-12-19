@@ -151,6 +151,7 @@ namespace OpenUtau.Core.Render {
             return gapMs < headMs + tailMs;
         }
 
+        /// <summary>渲染指定乐句。宿主请求取消后，任务可以进入已取消状态，也可以正常结束。此时宿主会丢弃结果。</summary>
         Task<RenderResult> Render(RenderPhrase phrase, Progress progress, int trackNo, CancellationTokenSource cancellation, bool isPreRender = false, RenderPhraseEvents? renderEvents = null);
         RenderPitchResult LoadRenderedPitch(RenderPhrase phrase);
         RenderPitchResult LoadRenderedPitch(RenderPhrase phrase, HashSet<int> selectedNotePositions) { return LoadRenderedPitch(phrase); }

@@ -707,12 +707,15 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                     _renderedPhrases.Remove(voicePart);
                 RunOnUiThread(() =>
                 {
-                    UPart[] remainingSelection = SelectedParts
-                        .Select(part => cmd is ReplacePartCommand replacement &&
-                            ReferenceEquals(part, isUndo ? replacement.newPart : replacement.part)
+                    UPart[] remainingSelection =
+                    [
+                        .. SelectedParts
+                            .Select(part => cmd is ReplacePartCommand replacement &&
+                                            ReferenceEquals(part, isUndo ? replacement.newPart : replacement.part)
                                 ? isUndo ? replacement.part : replacement.newPart
                                 : part)
-                        .Where(part => DocManager.Inst.Project.parts.Contains(part)).ToArray();
+                            .Where(part => DocManager.Inst.Project.parts.Contains(part))
+                    ];
                     if (!remainingSelection.SequenceEqual(SelectedParts))
                     {
                         ReplaceSelectedParts(remainingSelection);

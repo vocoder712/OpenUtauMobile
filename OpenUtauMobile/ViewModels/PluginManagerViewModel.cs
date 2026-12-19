@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reactive;
 using System.Threading.Tasks;
 using DynamicData.Binding;
@@ -58,9 +58,14 @@ public class PluginManagerViewModel : NavigateViewModelBase, IDisposable
     {
         try
         {
-            IReadOnlyList<PluginFileEntry> entries = await Task.Run(PluginManagementService.ListFiles);
-            Plugins.Load([.. System.Linq.Enumerable.Select(entries, entry => new PluginCardViewModel(entry))]);
-            IsEmpty = entries.Count == 0;
+            PluginCardViewModel[] entries = await Task.Run<PluginCardViewModel[]>(() =>
+                [.. PluginManagementService.ListFiles().Select(entry =>
+                {
+                    PluginAssemblyIdentity? identity = PluginManagementService.ReadInstalledIdentity(entry.RelativePath);
+                    return new PluginCardViewModel(entry, identity?.PackageId, identity?.Version.ToNormalizedString());
+                })]);
+            Plugins.Load(entries);
+            IsEmpty = entries.Length == 0;
             HasError = false;
             ErrorMessage = string.Empty;
         }
@@ -78,17 +83,28 @@ public class PluginManagerViewModel : NavigateViewModelBase, IDisposable
         if (IsBusy) return;
         IsBusy = true;
         bool installed = false;
+        bool update = false;
         try
         {
             try
             {
                 string path = await FilePicker.PickSingleFileAsync(L.S("PluginManager.SelectFile"), ["*.dll"]);
                 if (string.IsNullOrEmpty(path)) return;
+                PluginInstallPlan? offer = null;
                 await LoadingPopupService.RunAsync(L.S("PluginManager.Checking"),
-                    _ => Task.Run(() => PluginManagementService.ValidateForInstall(path)));
+                    async _ => offer = await Task.Run(() => PluginManagementService.ValidateForInstall(path)));
+                PluginInstallPlan plan = offer!;
+                if (plan.AlreadyInstalled)
+                {
+                    ToastService.Enqueue(L.S("PluginManager.SamePluginInstalled"));
+                    return;
+                }
+                update = plan.IsUpdate;
                 string? answer = await OptionConfirmPopupService.ShowAsync(
-                    L.S("PluginManager.TrustTitle"),
-                    string.Format(L.S("PluginManager.TrustQuestion"), Path.GetFileName(path))
+                    L.S(update ? "PluginManager.UpdateTitle" : "PluginManager.TrustTitle"),
+                    (update
+                        ? string.Format(L.S("PluginManager.UpdateQuestion"), plan.PackageId, plan.CurrentVersion, plan.Version, plan.RelativePath)
+                        : string.Format(L.S("PluginManager.TrustQuestion"), Path.GetFileName(path)))
                         + Environment.NewLine + Environment.NewLine + L.S("PluginManager.TrustMessage"),
                     [
                         new OptionConfirmOption(L.S("Common.Cancel"), "cancel", isDefault: true),
@@ -97,7 +113,7 @@ public class PluginManagerViewModel : NavigateViewModelBase, IDisposable
                 if (answer != "continue") return;
                 await LoadingPopupService.RunAsync(L.S("PluginManager.Checking"), 0, async loading =>
                 {
-                    await Task.Run(() => PluginManagementService.InstallAsync(path, loading));
+                    await Task.Run(() => PluginManagementService.InstallAsync(path, plan, loading));
                     await ServiceHub.FlushFileSystemAsync();
                     loading.UpdateProgress(100, L.S("PluginManager.Completed"));
                 });
@@ -114,7 +130,7 @@ public class PluginManagerViewModel : NavigateViewModelBase, IDisposable
             if (installed)
             {
                 await OptionConfirmPopupService.ShowAsync(
-                    L.S("PluginManager.InstallSucceeded"), L.S("PluginManager.RestartToActivate"),
+                    L.S(update ? "PluginManager.UpdateQueued" : "PluginManager.InstallSucceeded"), L.S("PluginManager.RestartToActivate"),
                     [new OptionConfirmOption(L.S("Common.Confirm"), "ok", isPrimary: true, isDefault: true)]);
             }
         }

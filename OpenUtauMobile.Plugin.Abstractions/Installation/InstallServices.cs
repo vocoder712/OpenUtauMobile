@@ -8,6 +8,8 @@ namespace OpenUtauMobile.Plugin.Abstractions
     {
         /// <summary>展示名称，不用于推导歌手身份。</summary>
         string DisplayName { get; }
+        /// <summary>文件选择器返回的原始本地路径。没有可直接访问的本地路径时为空。</summary>
+        string? OriginalPath => null;
         /// <summary>已知长度，无法取得时为空。</summary>
         long? Length { get; }
         /// <summary>返回独立读取流，调用方负责释放。</summary>

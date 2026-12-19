@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:api="clr-namespace:OpenUtauMobile.Plugin.Abstractions;assembly=OpenUtauMobile.Plugin.Abstractions"
              xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
              xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
              mc:Ignorable="d"
@@ -147,6 +148,32 @@
 
                         <!-- 鈹€鈹€ Details Card 鈹€鈹€ -->
                         <shared:SingerDetailInfo />
+
+                        <!-- 插件为当前歌手声明的声库操作。 -->
+                        <Border Classes="InfoCard" Margin="0,12,0,0" IsVisible="{Binding HasSingerActions}">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <TextBlock Text="{DynamicResource SingerDetail.Actions}" FontWeight="SemiBold" />
+                                <ItemsControl ItemsSource="{Binding SingerActions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="api:SingerActionDescriptor">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                                <Button Content="{Binding DisplayName}" HorizontalAlignment="Stretch" MinHeight="44"
+                                                        Classes.tonal="{Binding !IsDangerous}" Classes.destructive="{Binding IsDangerous}"
+                                                        Command="{Binding $parent[UserControl].((vm:SingerDetailViewModel)DataContext).SingerActionCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
 
                         <!-- 鈹€鈹€ Danger Zone 鈹€鈹€ -->
                         <Border Classes="InfoCard" Margin="0,12,0,0" IsVisible="{Binding CanDelete}">

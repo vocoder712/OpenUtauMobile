@@ -4,7 +4,11 @@
 
 ## 插件版本与宿主兼容性
 
-OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.Abstractions` 和向插件提供的 `OpenUtau.Core` API。宿主在加载 DLL 前读取 `SingerPluginAttribute` 中声明的契约版本，只接受闭区间 `[MinimumCompatibleVersion, Version]` 内的版本。这两个常量由 `SingerPluginContract` 定义，当前均为 **4**。使用契约 3 或更早版本的歌手插件需要更新并重新编译。
+OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.Abstractions` 和向插件提供的 `OpenUtau.Core` API。宿主在加载 DLL 前读取 `SingerPluginAttribute` 中声明的契约版本，只接受闭区间 `[MinimumCompatibleVersion, Version]` 内的版本。当前契约版本为 **6**，最低兼容版本为 **4**。使用契约 3 或更早版本的歌手插件需要更新并重新编译。
+
+契约 6 新增 `ISingerActionProvider`。提供方可为每个歌手声明操作、说明、确认文案和危险标记。宿主在用户确认后执行操作，并刷新歌手列表。
+
+契约 5 新增安装源原始路径、终止安装的错误标记、资源异常歌手的保留选项，以及单选按钮和选项说明。
 
 | 宿主变更 | 契约版本规则 |
 | --- | --- |
@@ -15,6 +19,10 @@ OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.A
 省略 `SingerPluginAttribute` 的 `contractVersion` 参数时，编译器会写入所引用 SDK 的 `SingerPluginContract.Version`。如果插件只使用较早版本已经提供的契约和 Core API，并已在该版本的宿主验证运行，可以显式声明较早的版本，例如 `[assembly: SingerPlugin(typeof(PluginEntry), contractVersion: 4)]`。插件仍需使用宿主提供的程序集，程序集版本和插件自身的发布版本各自独立。
 
 传统 OpenUtau 插件沿用原有的加载规则，无需声明 OpenUtau Mobile 歌手插件契约版本。
+
+## 更新 DLL
+
+安装器根据包 ID 匹配已安装的 DLL，并在重启后替换原文件。项目可用 `AssemblyMetadata` 声明 `OpenUtauMobile.PackageId`、`OpenUtauMobile.PluginVersion` 和 `OpenUtauMobile.PluginId`。未声明包 ID 时使用程序集简单名称。未声明发布版本时优先使用可解析的程序集产品版本，其次使用程序集版本。发布版本按 NuGet 规则比较。声明的插件 ID 必须和入口返回的 ID 一致。
 
 ## 插件能力
 

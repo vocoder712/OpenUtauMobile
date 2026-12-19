@@ -658,6 +658,9 @@
   <data name="SingerDetail.Location" xml:space="preserve">
     <value>Storage Location</value>
   </data>
+  <data name="SingerDetail.Actions" xml:space="preserve">
+    <value>Voicebank actions</value>
+  </data>
   <data name="SingerDetail.DangerZone" xml:space="preserve">
     <value>Danger Zone</value>
   </data>
@@ -2301,6 +2304,20 @@
   <data name="PluginManager.BuiltinNotAllowed" xml:space="preserve">
     <value>Built-in plugins are managed by the app and cannot be installed here.</value>
   </data>
+  <data name="PluginManager.UnsupportedContract" xml:space="preserve"><value>Plugin contract {0} is unsupported. This host accepts {1}–{2}.</value></data>
+  <data name="PluginManager.PackageConflict" xml:space="preserve"><value>Package {0} conflicts with {1}.</value></data>
+  <data name="PluginManager.CapabilityConflict" xml:space="preserve"><value>{0} conflicts with plugin {1}.</value></data>
+  <data name="PluginManager.UpdatePendingDeletion" xml:space="preserve"><value>Cancel the scheduled uninstall before updating this plugin.</value></data>
+  <data name="PluginManager.UpdateAlreadyPending" xml:space="preserve"><value>Restart to finish the pending plugin update first.</value></data>
+  <data name="PluginManager.Downgrade" xml:space="preserve"><value>The installed version is {0}. Version {1} is older.</value></data>
+  <data name="PluginManager.InstallChanged" xml:space="preserve"><value>The source or installed plugin changed. Review the installation again.</value></data>
+  <data name="PluginManager.SamePluginInstalled" xml:space="preserve"><value>This plugin file is already installed.</value></data>
+  <data name="PluginManager.UpdateTitle" xml:space="preserve"><value>Update plugin</value></data>
+  <data name="PluginManager.UpdateQuestion" xml:space="preserve"><value>Replace {0} ({1} → {2}) at {3} the next time the app starts?</value></data>
+  <data name="PluginManager.UpdateQueued" xml:space="preserve"><value>Plugin update scheduled</value></data>
+  <data name="PluginManager.PendingUpdate" xml:space="preserve"><value>Update to {0} pending restart</value></data>
+  <data name="PluginManager.PendingRestore" xml:space="preserve"><value>Restart to restore the previous version</value></data>
+  <data name="PluginManager.PendingUpdateFailed" xml:space="preserve"><value>Some plugins could not be updated. Check the plugin list.</value></data>
   <data name="PluginManager.AlreadyExists" xml:space="preserve">
     <value>A plugin with this filename already exists or is pending deletion. Delete it and restart the app before installing.</value>
   </data>

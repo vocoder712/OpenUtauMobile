@@ -22,7 +22,11 @@ namespace OpenUtauMobile.Plugin.Abstractions
         string Location,
         string DisplayName,
         SingerAvailability Availability,
-        USinger? Singer = null);
+        USinger? Singer = null)
+    {
+        /// <summary>资源有异常时仍保留已登记的歌手，交由渲染器报告错误。实例及渲染器必须有效。</summary>
+        public bool KeepInCatalog { get; init; }
+    }
 
     /// <summary>提供方返回的发现条目；扫描诊断通过日志记录，不通过发现结果发布。</summary>
     public sealed record SingerDiscoveryResult(

@@ -104,7 +104,8 @@ namespace OpenUtauMobile.Services.SingerPlugins
                                     if (!seen) { owned.Add(singer); offered.Add(singer); }
                                     bool validType = registry.TypesByBridge.TryGetValue(singer.SingerType, out RegisteredSingerType? type)
                                         && provider.SingerTypeIds.Contains(type.Descriptor.Id);
-                                    bool invalidReady = entry.Availability == SingerAvailability.Ready &&
+                                    bool publish = entry.Availability == SingerAvailability.Ready || entry.KeepInCatalog;
+                                    bool invalidReady = publish &&
                                         (type?.Descriptor.IsAvailable != true || !singer.Found || !RendererReady(singer));
                                     if (seen || !validType || string.IsNullOrWhiteSpace(singer.Id) ||
                                         invalidReady)
@@ -116,7 +117,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
                                             Availability = SingerAvailability.Unavailable
                                         };
                                     }
-                                    else if (entry.Availability == SingerAvailability.Ready) found.Add(singer);
+                                    else if (publish) found.Add(singer);
                                 }
                                 else if (entry.Availability == SingerAvailability.Ready)
                                 {

@@ -78,7 +78,12 @@ namespace OpenUtauMobile.Services.SingerPlugins.Installation
             RequireSubmission(submission);
             if (!View!.CanGoNext) throw new InvalidOperationException("当前步骤不能前进。");
             Plan = null;
-            return Accept(await session!.NextAsync(submission, progress, token));
+            try { return Accept(await session!.NextAsync(submission, progress, token)); }
+            catch (SingerInstallException exception) when (exception.IsTerminal)
+            {
+                await FinishAsync();
+                throw;
+            }
         });
 
         /// <summary>回退后旧计划永远失效。</summary>

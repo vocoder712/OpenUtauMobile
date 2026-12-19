@@ -658,6 +658,9 @@
   <data name="SingerDetail.Location" xml:space="preserve">
     <value>存储位置</value>
   </data>
+  <data name="SingerDetail.Actions" xml:space="preserve">
+    <value>声库操作</value>
+  </data>
   <data name="SingerDetail.DangerZone" xml:space="preserve">
     <value>危险操作</value>
   </data>
@@ -2301,6 +2304,20 @@
   <data name="PluginManager.BuiltinNotAllowed" xml:space="preserve">
     <value>内置插件由应用管理，不能在此安装。</value>
   </data>
+  <data name="PluginManager.UnsupportedContract" xml:space="preserve"><value>插件契约版本 {0} 不受支持。当前宿主支持 {1} 至 {2}。</value></data>
+  <data name="PluginManager.PackageConflict" xml:space="preserve"><value>包 {0} 与 {1} 冲突。</value></data>
+  <data name="PluginManager.CapabilityConflict" xml:space="preserve"><value>{0} 与插件 {1} 冲突。</value></data>
+  <data name="PluginManager.UpdatePendingDeletion" xml:space="preserve"><value>请先取消待执行的卸载，再更新插件。</value></data>
+  <data name="PluginManager.UpdateAlreadyPending" xml:space="preserve"><value>请先重启以完成当前插件更新。</value></data>
+  <data name="PluginManager.Downgrade" xml:space="preserve"><value>已安装版本为 {0}，选中的版本 {1} 更旧。</value></data>
+  <data name="PluginManager.InstallChanged" xml:space="preserve"><value>选中的 DLL 或已安装的插件已发生变化，请重新检查安装。</value></data>
+  <data name="PluginManager.SamePluginInstalled" xml:space="preserve"><value>该插件文件已安装。</value></data>
+  <data name="PluginManager.UpdateTitle" xml:space="preserve"><value>更新插件</value></data>
+  <data name="PluginManager.UpdateQuestion" xml:space="preserve"><value>下次启动时在 {3} 替换 {0}（{1} → {2}）？</value></data>
+  <data name="PluginManager.UpdateQueued" xml:space="preserve"><value>已安排插件更新</value></data>
+  <data name="PluginManager.PendingUpdate" xml:space="preserve"><value>重启后更新至 {0}</value></data>
+  <data name="PluginManager.PendingRestore" xml:space="preserve"><value>重启后恢复到上一版本</value></data>
+  <data name="PluginManager.PendingUpdateFailed" xml:space="preserve"><value>部分插件更新失败，请查看插件列表。</value></data>
   <data name="PluginManager.AlreadyExists" xml:space="preserve">
     <value>同名插件已存在或正在等待删除。请先删除并重启程序后再安装。</value>
   </data>

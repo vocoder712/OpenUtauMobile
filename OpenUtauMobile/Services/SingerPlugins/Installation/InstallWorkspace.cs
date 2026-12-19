@@ -62,6 +62,7 @@ namespace OpenUtauMobile.Services.SingerPlugins.Installation
         private string? localPath;
         private readonly SemaphoreSlim materialize = new(1, 1);
         public string DisplayName => Path.GetFileName(originalPath);
+        public string OriginalPath => originalPath;
         public long? Length => new FileInfo(localPath ?? originalPath).Length;
         public async ValueTask<Stream> OpenReadAsync(CancellationToken cancellationToken) =>
             File.OpenRead(await GetLocalPathAsync(cancellationToken));

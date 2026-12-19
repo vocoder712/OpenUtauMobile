@@ -158,6 +158,9 @@ public static class PluginInformationService
         return new(plugin.PluginId, snapshot.Plugins[plugin.PluginId].DisplayName, [.. capabilities]);
     }
 
+    internal static string? KnownPluginId(string relativePath, Guid module) =>
+        (CurrentRegistration(relativePath) ?? ReadCached(module))?.Id;
+
     private static PluginRegistrationInfo? ReadCached(Guid module)
     {
         try
@@ -171,7 +174,7 @@ public static class PluginInformationService
     private static string CachePath(Guid module) => Path.Combine(PathManager.Inst.DataPath, "PluginInfoCache", $"{module:N}.json");
 
     /// <summary>只沿元数据继承链识别可导出的能力，不解析或加载外部依赖。</summary>
-    private static bool DerivesFrom(MetadataReader reader, EntityHandle handle, string expectedNamespace, string expectedName)
+    internal static bool DerivesFrom(MetadataReader reader, EntityHandle handle, string expectedNamespace, string expectedName)
     {
         HashSet<EntityHandle> visited = [];
         while (!handle.IsNil && visited.Add(handle))

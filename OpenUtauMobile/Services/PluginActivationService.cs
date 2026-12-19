@@ -51,9 +51,11 @@ public static class PluginActivationService
     public static async Task PrepareStartupAsync()
     {
         IReadOnlyList<PluginFileEntry> files = await Task.Run(PluginManagementService.ListFiles);
+        await Task.Run(PluginManagementService.PrepareStartupConflicts);
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             startupPaths = [with(Preferences.Default.EnabledPlugins, PathComparer)];
+            startupPaths.RemoveWhere(PluginManagementService.HasStartupConflict);
         });
         HashSet<Guid> disabled = [];
         foreach (PluginFileEntry file in files)
