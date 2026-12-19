@@ -15,7 +15,7 @@
                     BorderBrush="{DynamicResource FlyoutBorderThemeBrush}" BorderThickness="1"
                     CornerRadius="{DynamicResource OverlayCornerRadius}" RenderTransformOrigin="50%,50%">
                 <ScrollViewer x:Name="ModeScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="ModeContent" Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
                         <TextBlock x:Name="ModeTitle" FontSize="{x:Static semantic:TypographyTokens.LabelLSize}"
                                    FontWeight="SemiBold" TextWrapping="Wrap" />
                         <WrapPanel x:Name="ModeItems" HorizontalAlignment="Left"

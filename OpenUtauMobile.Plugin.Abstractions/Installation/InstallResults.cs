@@ -47,6 +47,8 @@ namespace OpenUtauMobile.Plugin.Abstractions
     {
         /// <summary>稳定错误代码，不通过本地化消息判断逻辑。</summary>
         public string Code { get; } = code;
+        /// <summary>结束当前安装会话并显示失败结果。</summary>
+        public bool IsTerminal { get; init; }
         /// <summary>可以定位到具体输入字段。</summary>
         public string? FieldId { get; } = fieldId;
     }

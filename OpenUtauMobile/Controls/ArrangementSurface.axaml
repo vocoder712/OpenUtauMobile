@@ -100,10 +100,13 @@
                 <c:TrackBackground
                     ClipToBounds="True"
                     Margin="0,24,0,0"
+                    SelectedTrack="{Binding SelectedTrack}"
                     TrackHeight="{Binding TrackHeight}"
                     TrackOffset="{Binding TrackOffset}" />
 
                 <c:TickBackground
+                    TrackHeight="{Binding TrackHeight}"
+                    TrackOffset="{Binding TrackOffset}"
                     TickWidth="{Binding TickWidth}"
                     TickOffset="{Binding TickOffset}"
                     SnapDiv="{Binding SnapDiv}"
@@ -136,14 +139,16 @@
 
             </Panel>
             
-            <!-- 固定轨道头侧栏承载统一阴影，内部裁剪滚动内容。 -->
-            <c:EditorRailSurface Grid.Row="1" Grid.Column="0"
-                                 ShadowColor="{DynamicResource Sem.Value.Shadow}">
-                <c:TrackHeaderCanvas x:Name="TrackHeaders" ClipToBounds="True"
-                                     IsExpanded="{Binding IsTrackHeaderExpanded}"
-                                     TrackHeight="{Binding TrackHeight}"
-                                     TrackOffset="{Binding TrackOffset}" />
-            </c:EditorRailSurface>
+            <!-- 仅轨道头共用侧栏阴影，新增按钮紧跟在投影容器下方。 -->
+            <StackPanel Grid.Row="1" Grid.Column="0">
+                <c:EditorRailSurface ShadowColor="{DynamicResource Sem.Value.Shadow}">
+                    <c:TrackHeaderCanvas x:Name="TrackHeaders" ClipToBounds="True"
+                                         IsExpanded="{Binding IsTrackHeaderExpanded}"
+                                         TrackHeight="{Binding TrackHeight}"
+                                         TrackOffset="{Binding TrackOffset}" />
+                </c:EditorRailSurface>
+                <c:TrackAdder Height="{Binding TrackHeight}" IsExpanded="{Binding IsTrackHeaderExpanded}" />
+            </StackPanel>
 
             <Border x:Name="ArrangementInputRuler" Grid.Row="0" Grid.Column="1" Background="Transparent"
                     IsVisible="False" />

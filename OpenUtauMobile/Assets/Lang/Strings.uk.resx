@@ -61,8 +61,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>Назад</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>Згорнути</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Розгорнути або згорнути бічну панель</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>Оновити</value>
@@ -356,6 +356,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>Виберіть бекенд аудіовиходу. Режим «Авто» вибере найкращий варіант для платформи</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>Низька затримка AudioTrack</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Зменшує затримку відтворення, але може збільшити споживання енергії. Щоб застосувати зміни, перезапустіть застосунок.</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>Пристрій виведення</value>
   </data>
@@ -644,6 +650,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>Розгорнути/згорнути заголовок треку</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Виберіть партію</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Виберіть партію для редагування або доріжку для створення нової партії.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Почніть творити</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Створити партію</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>Вибрано партій: {0}</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Для редагування виберіть одну партію.</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>Жодна партія не редагується</value>
   </data>
@@ -1516,9 +1528,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>Закріплені</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>Підтвердити</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>Текст</value>
   </data>
@@ -1540,8 +1549,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>Введіть коректне число в допустимому діапазоні.</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>Ця операція змінює або скидає дані нот. Натисніть «Підтвердити» для продовження.</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>Поточний рендерер не підтримує операцію «{0}».</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>Виконання «{0}»…</value>
@@ -1791,7 +1800,7 @@
   <data name="ImportTracks.AppendHint" xml:space="preserve"><value>Додати нові доріжки на початкових позиціях, не замінюючи наявні.</value></data>
   <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>Пріоритет мають наявні визначення параметрів, потім перший вибраний файл. Відсутні визначення буде додано.</value></data>
   <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>Використати темп і розміри джерела (вимк.: зберегти поточні)</value></data>
-  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Джерело темпу й розмірів</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Темп і розміри беруться з першого проєкту в списку, у якому вибрано доріжки:</value></data>
   <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>Початок: {0} BPM · {1}/{2}; маркерів темпу: {3}, розміру: {4}</value></data>
   <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>Позиція {0} тіків: {1} BPM</value></data>
   <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>Такт {0}: {1}/{2}</value></data>
@@ -1804,7 +1813,7 @@
   <data name="ImportTracks.Importing" xml:space="preserve"><value>Імпорт доріжок…</value></data>
   <data name="ImportTracks.Success" xml:space="preserve"><value>Імпортовано доріжок: {0}</value></data>
   <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>Поточний проєкт змінився. Почніть імпорт знову.</value></data>
-  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Як і в настільній версії, імпорт очищає історію скасування/повторення та скидає позицію відтворення. Темп і розміри беруться з першого імпортованого проєкту.</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Імпорт доріжок не можна скасувати. Історію скасування та повторення дій буде очищено, а курсор відтворення повернеться на початок проєкту.</value></data>
   <data name="VoiceMapping.Title" xml:space="preserve"><value>Зіставлення тембрів</value></data>
   <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>Зіставлення імпортованих вокальних режимів</value></data>
   <data name="VoiceMapping.Hint" xml:space="preserve"><value>Зіставте початкові тембри з поточним банком. Пропуск зберігає імпортовані доріжки.</value></data>
@@ -1989,7 +1998,7 @@
   <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>Увімкнути вібрато</value></data>
   <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>Вібрато лише для довгих нот</value></data>
   <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>Мінімальна тривалість (тики)</value></data>
-  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Діє при зміні довжини або увімкненні вібрато. Як на ПК, перша вибрана нота не обмежується тривалістю.</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Діє під час зміни довжини або ввімкнення вібрато. Обмеження тривалості не поширюється на першу вибрану ноту.</value></data>
   <data name="NoteProperties.PresetName" xml:space="preserve"><value>Назва пресета</value></data>
   <data name="NoteProperties.SavePreset" xml:space="preserve"><value>Зберегти пресет</value></data>
   <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>Видалити пресет</value></data>
@@ -2016,6 +2025,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>Зняти вибір</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>Вибрано: {0} з {1}</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>Експорт</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Експорт…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>Завантаження журналів…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>Журналів ще немає</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>Журнали з’являться тут після їх створення застосунком.</value></data>
@@ -2024,10 +2034,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>Виберіть місце для архіву журналів</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>Експортовано файлів журналів: {0}</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>Не вдалося експортувати журнали</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>Експортувати журнали збоїв Android</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>Виберіть місце для архіву журналів збоїв</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>Діагностику збоїв експортовано (записів про аварійне завершення: {0})</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>Не вдалося експортувати журнали збоїв</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Додати журнали збоїв Android</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Збоїв: {0}</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>Бігунок перетинається з однією або більше нотами. Продовжити поділ у найближчій позиції після бігунка, де немає нот?</value>
   </data>
@@ -2640,6 +2648,8 @@ Applying replaces the source of this input.</value></data>
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>Готовий</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>Налаштування плагіна</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>Відкрити в системному браузері</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Назад в історії перегляду</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Перезавантажити вебсторінку</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>Вебналаштування зараз недоступні.</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>Плагін повернув недійсну вебадресу.</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>Не вдалося відкрити налаштування плагіна.</value></data>

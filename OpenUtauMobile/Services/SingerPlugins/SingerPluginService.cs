@@ -104,6 +104,9 @@ namespace OpenUtauMobile.Services.SingerPlugins
                         throw new InvalidOperationException("歌手插件入口必须是当前程序集内实现 ISingerPlugin 的公开非抽象类型，并有公开无参构造函数。");
                     }
                     ISingerPlugin plugin = (ISingerPlugin)Activator.CreateInstance(entry)!;
+                    if (PluginManagementService.ExpectedStartupPluginId(assembly.ManifestModule.ModuleVersionId) is { } expected
+                        && plugin.Descriptor?.Id != expected)
+                        throw new InvalidOperationException($"歌手插件 ID 与已安装的身份不符。预期 ID 为 {expected}。");
                     Registry.Register(plugin, assembly);
                 }
                 catch (Exception exception)

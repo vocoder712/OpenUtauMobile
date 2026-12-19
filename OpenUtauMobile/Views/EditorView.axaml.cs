@@ -36,6 +36,7 @@ public partial class EditorView : UserControl
     private double _portraitHandleAxisRatio = 0.5;
     private double _landscapeHandleAxisRatio = 0.5;
     private bool _isLandscape;
+    private Color _detailShadowColor;
     private bool _responsiveLayoutInitialized;
     private MixerPanel? _mixerPanel;
 
@@ -148,6 +149,12 @@ public partial class EditorView : UserControl
         _viewModelSubscription?.Dispose();
         CompositeDisposable disp = new();
         _viewModelSubscription = disp;
+        this.GetResourceObservable("Sem.Value.Shadow").Subscribe(value =>
+        {
+            if (value is not Color color) return;
+            _detailShadowColor = color;
+            UpdateDetailShadow();
+        }).DisposeWith(disp);
         new PartSelectionToolbarBinding(PartToolbar, EditorPageLayer, Arrangement.PartsCanvas, vm,
             () => Arrangement.IsEffectivelyVisible, () => _input.ActiveArea = EditorInputController.EditArea.Tracks).DisposeWith(disp);
         new NoteSelectionToolbarBinding(NoteToolbar, EditorPageLayer, PianoSurface.NotesCanvas, PianoSurface.NoteCreationPreview, vm,
@@ -298,6 +305,7 @@ public partial class EditorView : UserControl
         }
 
         UpdateSplitHandleOrientation();
+        UpdateDetailShadow();
         UpdateSplitHandleCursor();
         UpdateSplitOverlayVisual();
     }
@@ -324,6 +332,17 @@ public partial class EditorView : UserControl
             + (_isLandscape ? 17 + LandscapeTransportViewport.MaxWidth : 0);
         TopToolbarGrid.ColumnDefinitions[3].MaxWidth = LandscapeProjectActionsViewport.MaxWidth;
         TopToolbarGrid.ColumnDefinitions[3].Width = new GridLength(_isLandscape ? 1 : 0, GridUnitType.Star);
+    }
+
+    /// <summary>MD3 二级海拔朝编曲区投影。拖动分隔条时只移动投影区域，不重建阴影。</summary>
+    private void UpdateDetailShadow()
+    {
+        Color color = _detailShadowColor;
+        int x = _isLandscape ? -1 : 0;
+        int y = _isLandscape ? 0 : -1;
+        DetailShadow.BoxShadow = new(
+            new BoxShadow { OffsetX = x, OffsetY = y, Blur = 2, Color = Color.FromArgb((byte)(color.A * 0.30), color.R, color.G, color.B) },
+            [new BoxShadow { OffsetX = 2 * x, OffsetY = 2 * y, Blur = 6, Spread = 2, Color = Color.FromArgb((byte)(color.A * 0.15), color.R, color.G, color.B) }]);
     }
 
     private void UpdateSplitHandleOrientation()

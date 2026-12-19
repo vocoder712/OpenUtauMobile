@@ -120,8 +120,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>戻る</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>折りたたむ</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>サイドバーを展開・折りたたむ</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>更新</value>
@@ -414,6 +414,12 @@
   </data>
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>オーディオ出力バックエンドを選択します。自動はプラットフォームに最適なバックエンドを選択します</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack 低遅延モード</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>再生の遅延を抑えますが、消費電力が増える場合があります。アプリの再起動後に反映されます。</value>
   </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>出力デバイス</value>
@@ -721,6 +727,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>トラックヘッダーの展開/折りたたみ</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>パートを選択</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>編集するパートを選ぶか、トラックを選んでパートを作成します。</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>制作を始める</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>パートを作成</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>{0} 個のパートを選択中</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>編集するパートを1つ選んでください。</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>編集中のパートはありません</value>
   </data>
@@ -1596,9 +1608,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>ピン留め</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>Confirm</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>Lyric</value>
   </data>
@@ -1620,8 +1629,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>Enter a valid number in the allowed range.</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>This operation changes or resets note data. Select Confirm to continue.</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>現在のレンダラーは「{0}」に対応していません。</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>Running {0}…</value>
@@ -1832,7 +1841,7 @@
   <data name="ImportTracks.AppendHint" xml:space="preserve"><value>既存のトラックを置き換えず、元の位置を保って新しいトラックとして追加します。</value></data>
   <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>同名の表現は現在のプロジェクト、次に先の選択ファイルを優先します。不足する定義を追加します。</value></data>
   <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>元のテンポと拍子を使用（オフ：現在の設定を保持）</value></data>
-  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>テンポと拍子の参照元</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>テンポと拍子には、トラックを選択したプロジェクトのうち、リストの一番上にあるものを使用します。</value></data>
   <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>初期 {0} BPM · {1}/{2}、テンポ {3} 個・拍子 {4} 個のマーカー</value></data>
   <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>位置 {0} tick：{1} BPM</value></data>
   <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>第 {0} 小節：{1}/{2}</value></data>
@@ -1845,7 +1854,7 @@
   <data name="ImportTracks.Importing" xml:space="preserve"><value>トラックをインポート中…</value></data>
   <data name="ImportTracks.Success" xml:space="preserve"><value>{0} トラックをインポートしました</value></data>
   <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>現在のプロジェクトが変更されました。もう一度インポートしてください。</value></data>
-  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>デスクトップ版と同様に、インポートすると元に戻す・やり直しの履歴と再生位置がリセットされます。テンポと拍子は最初のインポート元を使用します。</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>トラックのインポートは取り消せません。操作の取り消しとやり直しの履歴が消去され、再生位置が曲の先頭に戻ります。</value></data>
   <data name="VoiceMapping.Title" xml:space="preserve"><value>音色マッピング</value></data>
   <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>インポートした歌唱スタイルのマッピング</value></data>
   <data name="VoiceMapping.Hint" xml:space="preserve"><value>元の音色を現在のシンガーに割り当てます。スキップしてもインポート済みのトラックは残ります。</value></data>
@@ -2030,7 +2039,7 @@
   <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>ビブラートを有効にする</value></data>
   <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>長いノートのみビブラートを有効にする</value></data>
   <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>最小ノート長（tick）</value></data>
-  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>長さの変更または有効化時に使用します。デスクトップ版と同様、最初の選択ノートは長さ制限の対象外です。</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>ビブラートの長さを変更したとき、またはビブラートを有効にしたときに適用されます。最初の選択ノートは長さ制限の対象外です。</value></data>
   <data name="NoteProperties.PresetName" xml:space="preserve"><value>プリセット名</value></data>
   <data name="NoteProperties.SavePreset" xml:space="preserve"><value>プリセットを保存</value></data>
   <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>プリセットを削除</value></data>
@@ -2057,6 +2066,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>選択を解除</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>{1} 件中 {0} 件を選択</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>エクスポート</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>エクスポート中…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>ログを読み込み中…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>ログはありません</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>アプリがログを作成すると、ここに表示されます。</value></data>
@@ -2065,10 +2075,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>ログアーカイブの保存先を選択</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>{0} 件のログファイルをエクスポートしました</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>ログをエクスポートできませんでした</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>Android クラッシュログをエクスポート</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>クラッシュログアーカイブの保存先を選択</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>クラッシュ診断情報をエクスポートしました（異常終了記録: {0} 件）</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>クラッシュログをエクスポートできませんでした</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Android のクラッシュログも含める</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>クラッシュ {0} 件</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>再生ヘッドと重なっているノートがあります。再生ヘッドより後で、ノートと重ならない最も近い位置で分割しますか？</value>
   </data>
@@ -2681,6 +2689,8 @@ Applying replaces the source of this input.</value></data>
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>利用可能</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>プラグイン設定</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>システムブラウザーで開く</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>前のウェブページに戻る</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>ウェブページを再読み込み</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>現在、Web 設定は利用できません。</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>プラグインの Web アドレスが無効です。</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>プラグイン設定を開けませんでした。</value></data>

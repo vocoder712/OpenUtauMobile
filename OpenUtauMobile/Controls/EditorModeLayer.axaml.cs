@@ -95,17 +95,12 @@ public partial class EditorModeLayer : UserControl
         Width = _host.Bounds.Width;
         Height = _host.Bounds.Height;
         IsVisible = true;
-        ModeSurface.ApplyStyling();
-        double chromeWidth = ModeSurface.Padding.Left + ModeSurface.Padding.Right + 2;
-        double chromeHeight = ModeSurface.Padding.Top + ModeSurface.Padding.Bottom + 2;
-        ModeScroll.MaxWidth = Math.Max(1, available.Width - chromeWidth);
-        ModeScroll.MaxHeight = Math.Max(1, available.Height - chromeHeight);
         ModeScroll.Offset = default;
-        // 直接测量业务内容，首次打开也不依赖 ScrollViewer 模板的延迟初始化。
-        ModeContent.Measure(new Size(ModeScroll.MaxWidth, double.PositiveInfinity));
-        Size size = new(
-            Math.Min(available.Width, ModeContent.DesiredSize.Width + chromeWidth),
-            Math.Min(available.Height, ModeContent.DesiredSize.Height + chromeHeight));
+        // Canvas 不限制子项大小。先限定视口，再从根测量，让首次打开也按实际模板和缩放布局。
+        ModeViewport.MaxWidth = available.Width;
+        ModeViewport.MaxHeight = available.Height;
+        Measure(_host.Bounds.Size);
+        Size size = ModeViewport.DesiredSize;
         double x = placement == PlacementMode.Top ? _triggerRect.Left : _triggerRect.Left - size.Width - 4;
         double y = placement == PlacementMode.Top ? _triggerRect.Top - size.Height - 4 : _triggerRect.Center.Y - size.Height / 2;
         if (placement == PlacementMode.Top && y < available.Top) y = _triggerRect.Bottom + 4;
@@ -115,8 +110,6 @@ public partial class EditorModeLayer : UserControl
             Math.Clamp(x, available.Left, Math.Max(available.Left, available.Right - size.Width)),
             Math.Clamp(y, available.Top, Math.Max(available.Top, available.Bottom - size.Height)),
             size.Width, size.Height);
-        ModeViewport.Width = _finalRect.Width;
-        ModeViewport.Height = _finalRect.Height;
         Canvas.SetLeft(ModeViewport, _finalRect.X);
         Canvas.SetTop(ModeViewport, _finalRect.Y);
         _previousFocus = _topLevel.FocusManager?.GetFocusedElement() as Control;

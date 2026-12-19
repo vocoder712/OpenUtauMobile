@@ -53,6 +53,10 @@
         <Style Selector="^:disabled"><Setter Property="Cursor" Value="Arrow" /></Style>
     </ControlTheme>
     <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+        <!-- Android 返回键会映射为 Escape，避免滑块获得焦点后拦截返回。 -->
+        <Setter Property="Focusable">
+            <OnPlatform x:TypeArguments="x:Boolean" Default="True" Android="False" />
+        </Setter>
         <Setter Property="Background" Value="{DynamicResource SliderTrackFill}" />
         <Setter Property="Foreground" Value="{DynamicResource SliderTrackValueFill}" />
         <Setter Property="FocusAdorner" Value="{x:Null}" />

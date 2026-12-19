@@ -120,8 +120,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>返回</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>收起侧栏</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>展开或收起侧栏</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>刷新</value>
@@ -415,6 +415,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>选择音频输出后端，自动将根据平台选择最佳后端</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack 低延迟模式</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>缩短播放延迟，可能增加耗电。重启应用后生效。</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>输出设备</value>
   </data>
@@ -658,6 +664,9 @@
   <data name="SingerDetail.Location" xml:space="preserve">
     <value>存储位置</value>
   </data>
+  <data name="SingerDetail.Actions" xml:space="preserve">
+    <value>声库操作</value>
+  </data>
   <data name="SingerDetail.DangerZone" xml:space="preserve">
     <value>危险操作</value>
   </data>
@@ -721,6 +730,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>展开/收起轨道头</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>选择一个分片</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>点击分片开始编辑，或选择一条轨道来创建新分片。</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>开始创作</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>新建分片</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>已选择 {0} 个分片</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>选择单个分片进行编辑。</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>没有正在编辑的分片</value>
   </data>
@@ -1596,9 +1611,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>置顶</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>确认</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>歌词</value>
   </data>
@@ -1620,8 +1632,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>请输入允许范围内的有效数字。</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>此操作会修改或重置音符数据，请再次点击“确认”继续。</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>当前渲染器不支持“{0}”。</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>正在执行“{0}”…</value>
@@ -1836,7 +1848,7 @@
   <data name="ImportTracks.AppendHint" xml:space="preserve"><value>追加为新轨道，保留原时间位置，不覆盖现有轨道。</value></data>
   <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>同名表达式沿用当前工程或先导入文件的定义；缺失的定义将一并导入。</value></data>
   <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>使用来源工程的曲速与拍号（关闭则保留当前设置）</value></data>
-  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>曲速与拍号来源</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>曲速与拍号来源（按列表顺序，取首个包含已选轨道的工程）</value></data>
   <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>初始 {0} BPM · {1}/{2}，共 {3} 个曲速标记、{4} 个拍号标记</value></data>
   <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>位置 {0} tick：{1} BPM</value></data>
   <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>第 {0} 小节：{1}/{2}</value></data>
@@ -1849,7 +1861,7 @@
   <data name="ImportTracks.Importing" xml:space="preserve"><value>正在导入轨道…</value></data>
   <data name="ImportTracks.Success" xml:space="preserve"><value>已导入 {0} 条轨道</value></data>
   <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>当前工程已切换，请重新开始导入。</value></data>
-  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>与桌面端一致：导入会清空撤销/重做历史并重置播放位置。曲速与拍号取自首个导入工程。</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>导入操作无法撤销。导入后，撤销和重做记录将清空，播放位置将回到工程开头。</value></data>
   <data name="VoiceMapping.Title" xml:space="preserve"><value>音色映射</value></data>
   <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>导入人声模式映射</value></data>
   <data name="VoiceMapping.Hint" xml:space="preserve"><value>将原音色映射到当前歌手的音色。跳过仅取消本次映射，已导入的轨道将保留。</value></data>
@@ -2034,7 +2046,7 @@
   <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>启用颤音</value></data>
   <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>仅对长音符启用颤音</value></data>
   <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>最短音符时长（tick）</value></data>
-  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>更改颤音长度或开启颤音时生效；与桌面端一致，首个选中音符不受时长限制。</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>更改颤音长度或开启颤音时生效。首个选中的音符不受时长限制。</value></data>
   <data name="NoteProperties.PresetName" xml:space="preserve"><value>预设名称</value></data>
   <data name="NoteProperties.SavePreset" xml:space="preserve"><value>保存预设</value></data>
   <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>删除预设</value></data>
@@ -2061,6 +2073,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>取消全选</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>已选择 {0} / {1}</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>导出</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>正在导出…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>正在读取日志…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>暂无日志</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>应用生成日志后，它们会显示在这里。</value></data>
@@ -2069,10 +2082,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>选择日志压缩包的保存位置</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>已导出 {0} 个日志文件</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>日志导出失败</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>导出 Android 崩溃日志</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>选择崩溃日志压缩包的保存位置</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>已导出崩溃诊断信息（{0} 条异常退出记录）</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>崩溃日志导出失败</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>同时导出 Android 崩溃日志</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>{0} 条崩溃记录</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>有一个或多个音符与播放头重叠。你想要在当前播放头之后最近的没有音符的位置进行分割来继续吗？</value>
   </data>
@@ -2301,6 +2312,20 @@
   <data name="PluginManager.BuiltinNotAllowed" xml:space="preserve">
     <value>内置插件由应用管理，不能在此安装。</value>
   </data>
+  <data name="PluginManager.UnsupportedContract" xml:space="preserve"><value>插件契约版本 {0} 不受支持。当前宿主支持 {1} 至 {2}。</value></data>
+  <data name="PluginManager.PackageConflict" xml:space="preserve"><value>包 {0} 与 {1} 冲突。</value></data>
+  <data name="PluginManager.CapabilityConflict" xml:space="preserve"><value>{0} 与插件 {1} 冲突。</value></data>
+  <data name="PluginManager.UpdatePendingDeletion" xml:space="preserve"><value>请先取消待执行的卸载，再更新插件。</value></data>
+  <data name="PluginManager.UpdateAlreadyPending" xml:space="preserve"><value>请先重启以完成当前插件更新。</value></data>
+  <data name="PluginManager.Downgrade" xml:space="preserve"><value>已安装版本为 {0}，选中的版本 {1} 更旧。</value></data>
+  <data name="PluginManager.InstallChanged" xml:space="preserve"><value>选中的 DLL 或已安装的插件已发生变化，请重新检查安装。</value></data>
+  <data name="PluginManager.SamePluginInstalled" xml:space="preserve"><value>该插件文件已安装。</value></data>
+  <data name="PluginManager.UpdateTitle" xml:space="preserve"><value>更新插件</value></data>
+  <data name="PluginManager.UpdateQuestion" xml:space="preserve"><value>下次启动时在 {3} 替换 {0}（{1} → {2}）？</value></data>
+  <data name="PluginManager.UpdateQueued" xml:space="preserve"><value>已安排插件更新</value></data>
+  <data name="PluginManager.PendingUpdate" xml:space="preserve"><value>重启后更新至 {0}</value></data>
+  <data name="PluginManager.PendingRestore" xml:space="preserve"><value>重启后恢复到上一版本</value></data>
+  <data name="PluginManager.PendingUpdateFailed" xml:space="preserve"><value>部分插件更新失败，请查看插件列表。</value></data>
   <data name="PluginManager.AlreadyExists" xml:space="preserve">
     <value>同名插件已存在或正在等待删除。请先删除并重启程序后再安装。</value>
   </data>
@@ -2685,6 +2710,8 @@
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>可用</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>插件设置</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>在系统浏览器打开</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>网页后退</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>刷新网页</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>当前插件没有可用的网页设置。</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>插件返回了无效的网页地址。</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>无法打开插件设置。</value></data>

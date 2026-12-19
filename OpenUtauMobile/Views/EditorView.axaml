@@ -220,6 +220,13 @@
                 <!-- 走带编曲 -->
                 <c:ArrangementSurface x:Name="Arrangement" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" />
 
+                <!-- 投影跟随下方或右侧编辑区，裁剪在主编辑区内，避免覆盖播放栏和进度栏。 -->
+                <Canvas Grid.RowSpan="2" Grid.ColumnSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+                    <Border x:Name="DetailShadow" Background="Transparent"
+                            Canvas.Left="{Binding #DetailAreaHost.Bounds.X}" Canvas.Top="{Binding #DetailAreaHost.Bounds.Y}"
+                            Width="{Binding #DetailAreaHost.Bounds.Width}" Height="{Binding #DetailAreaHost.Bounds.Height}" />
+                </Canvas>
+
                 <!-- 同层编辑区：钢琴卷帘与混音面板互斥挂载。 -->
                 <Panel x:Name="DetailAreaHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" ClipToBounds="True">
                     <c:PianoRollSurface x:Name="PianoSurface" />

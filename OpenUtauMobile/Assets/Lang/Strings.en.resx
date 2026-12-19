@@ -120,8 +120,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>Back</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>Collapse</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Expand or collapse sidebar</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>Refresh</value>
@@ -415,6 +415,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>Select audio output backend. Auto will choose the best backend for the platform</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack low latency mode</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Reduces playback latency but may use more power. Restart the app to apply.</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>Output Device</value>
   </data>
@@ -658,6 +664,9 @@
   <data name="SingerDetail.Location" xml:space="preserve">
     <value>Storage Location</value>
   </data>
+  <data name="SingerDetail.Actions" xml:space="preserve">
+    <value>Voicebank actions</value>
+  </data>
   <data name="SingerDetail.DangerZone" xml:space="preserve">
     <value>Danger Zone</value>
   </data>
@@ -721,6 +730,12 @@
   <data name="Editor.ToggleTrackHeader" xml:space="preserve">
     <value>Expand/Collapse Track Header</value>
   </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Select a part</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Select a part to edit it, or choose a track to create a new one.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Start creating</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Create part</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>{0} parts selected</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Select a single part to edit it.</value></data>
   <data name="Editor.NoEditingPart" xml:space="preserve">
     <value>No part is being edited</value>
   </data>
@@ -1596,9 +1611,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>Pinned</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>Confirm</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>Lyric</value>
   </data>
@@ -1620,8 +1632,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>Enter a valid number in the allowed range.</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>This operation changes or resets note data. Select Confirm to continue.</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>The current renderer does not support “{0}”.</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>Running {0}…</value>
@@ -1836,7 +1848,7 @@
   <data name="ImportTracks.AppendHint" xml:space="preserve"><value>Append as new tracks at their original positions without replacing existing tracks.</value></data>
   <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>Existing expression definitions take precedence; otherwise the first selected file wins. Missing definitions will be imported.</value></data>
   <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>Use source tempo and time signatures (off: keep current settings)</value></data>
-  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Tempo and time signature source</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Tempo and time signatures come from the first project in the list with selected tracks:</value></data>
   <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>Initial {0} BPM · {1}/{2}; {3} tempo markers, {4} time signature markers</value></data>
   <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>Position {0} ticks: {1} BPM</value></data>
   <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>Bar {0}: {1}/{2}</value></data>
@@ -1849,7 +1861,7 @@
   <data name="ImportTracks.Importing" xml:space="preserve"><value>Importing tracks…</value></data>
   <data name="ImportTracks.Success" xml:space="preserve"><value>Imported {0} tracks</value></data>
   <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>The current project changed. Start the import again.</value></data>
-  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Like the desktop app, importing tracks clears undo/redo history and resets the playhead. Tempo and time signatures come from the first imported project.</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Importing tracks cannot be undone. It clears the undo and redo history and moves the playhead to the start of the project.</value></data>
   <data name="VoiceMapping.Title" xml:space="preserve"><value>Voice color mapping</value></data>
   <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>Imported vocal mode mapping</value></data>
   <data name="VoiceMapping.Hint" xml:space="preserve"><value>Map original voice colors to the current singer. Skipping leaves imported tracks in place.</value></data>
@@ -2034,7 +2046,7 @@
   <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>Enable vibrato</value></data>
   <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>Enable vibrato only on long notes</value></data>
   <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>Minimum note duration (ticks)</value></data>
-  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Used when changing length or enabling vibrato. As on desktop, the first selected note is exempt.</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Applies when changing the vibrato length or enabling vibrato. The duration limit does not apply to the first selected note.</value></data>
   <data name="NoteProperties.PresetName" xml:space="preserve"><value>Preset name</value></data>
   <data name="NoteProperties.SavePreset" xml:space="preserve"><value>Save preset</value></data>
   <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>Delete preset</value></data>
@@ -2061,6 +2073,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>Select none</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>{0} of {1} selected</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>Export</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Exporting…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>Loading logs…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>No logs yet</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>Logs will appear here after the app creates them.</value></data>
@@ -2069,10 +2082,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>Choose where to save the log archive</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>Exported {0} log file(s)</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>Could not export logs</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>Export Android crash logs</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>Choose where to save the crash log archive</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>Exported crash diagnostics ({0} abnormal exit record(s))</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>Could not export crash logs</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Include Android crash logs</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Crashes: {0}</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>There are one or more note(s) overlapping with the playhead. Do you want to continue splitting at the nearest position after the playhead where there are no notes?</value>
   </data>
@@ -2301,6 +2312,20 @@
   <data name="PluginManager.BuiltinNotAllowed" xml:space="preserve">
     <value>Built-in plugins are managed by the app and cannot be installed here.</value>
   </data>
+  <data name="PluginManager.UnsupportedContract" xml:space="preserve"><value>Plugin contract {0} is unsupported. This host accepts {1}–{2}.</value></data>
+  <data name="PluginManager.PackageConflict" xml:space="preserve"><value>Package {0} conflicts with {1}.</value></data>
+  <data name="PluginManager.CapabilityConflict" xml:space="preserve"><value>{0} conflicts with plugin {1}.</value></data>
+  <data name="PluginManager.UpdatePendingDeletion" xml:space="preserve"><value>Cancel the scheduled uninstall before updating this plugin.</value></data>
+  <data name="PluginManager.UpdateAlreadyPending" xml:space="preserve"><value>Restart to finish the pending plugin update first.</value></data>
+  <data name="PluginManager.Downgrade" xml:space="preserve"><value>The installed version is {0}. Version {1} is older.</value></data>
+  <data name="PluginManager.InstallChanged" xml:space="preserve"><value>The source or installed plugin changed. Review the installation again.</value></data>
+  <data name="PluginManager.SamePluginInstalled" xml:space="preserve"><value>This plugin file is already installed.</value></data>
+  <data name="PluginManager.UpdateTitle" xml:space="preserve"><value>Update plugin</value></data>
+  <data name="PluginManager.UpdateQuestion" xml:space="preserve"><value>Replace {0} ({1} → {2}) at {3} the next time the app starts?</value></data>
+  <data name="PluginManager.UpdateQueued" xml:space="preserve"><value>Plugin update scheduled</value></data>
+  <data name="PluginManager.PendingUpdate" xml:space="preserve"><value>Update to {0} pending restart</value></data>
+  <data name="PluginManager.PendingRestore" xml:space="preserve"><value>Restart to restore the previous version</value></data>
+  <data name="PluginManager.PendingUpdateFailed" xml:space="preserve"><value>Some plugins could not be updated. Check the plugin list.</value></data>
   <data name="PluginManager.AlreadyExists" xml:space="preserve">
     <value>A plugin with this filename already exists or is pending deletion. Delete it and restart the app before installing.</value>
   </data>
@@ -2685,6 +2710,8 @@ Applying replaces the source of this input.</value></data>
   <data name="SingerAvailability.Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="PluginWebSettings.Title" xml:space="preserve"><value>Plugin settings</value></data>
   <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>Open in system browser</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Go back in webpage</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Reload webpage</value></data>
   <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>Web settings are currently unavailable.</value></data>
   <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>The plugin returned an invalid web address.</value></data>
   <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>Could not open plugin settings.</value></data>

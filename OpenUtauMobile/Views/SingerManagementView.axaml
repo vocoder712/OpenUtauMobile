@@ -50,7 +50,7 @@
                           SelectSingerCommand="{Binding OpenSingerCommand}" />
         </DockPanel>
 
-        <!-- 安装器先于文件选择；超出菜单容量时转入现有列表选择器。 -->
+        <!-- 安装器先于文件选择；超出菜单容量的条目由「更多」列表承载。 -->
         <c:FabMenu x:Name="InstallerMenu" Actions="{Binding InstallerActions}"
                    IsExpanded="{Binding IsMenuExpanded}" OpenLabel="{DynamicResource SingerManagement.Install}" />
 

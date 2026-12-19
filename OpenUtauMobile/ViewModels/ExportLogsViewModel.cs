@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -10,6 +11,7 @@ using OpenUtau.Core;
 using OpenUtauMobile.Helpers;
 using OpenUtauMobile.Services;
 using OpenUtauMobile.Services.Dialogs;
+using OpenUtauMobile.Services.Platform;
 using OpenUtauMobile.Storage;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
@@ -30,6 +32,7 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
     public bool HasLogs => Logs.Count > 0;
     public bool HasSelection => SelectedCount > 0;
     public bool IsCrashLogExportAvailable => ServiceHub.PlatformCrashLogService != null;
+    [Reactive] public bool IncludeCrashLogs { get; set; } = true;
     public int SelectedCount => Logs.Count(item => item.IsSelected);
     public string SelectionSummary => string.Format(
         L.S("ExportLogs.SelectionSummary"), SelectedCount, Logs.Count);
@@ -39,7 +42,6 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
     public ReactiveCommand<Unit, Unit> SelectAllCommand { get; }
     public ReactiveCommand<Unit, Unit> SelectNoneCommand { get; }
     public ReactiveCommand<Unit, Unit> ExportCommand { get; }
-    public ReactiveCommand<Unit, Unit> ExportCrashLogsCommand { get; }
 
     public ExportLogsViewModel(MainViewModel navigator) : base(navigator)
     {
@@ -52,9 +54,6 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
         ExportCommand = ReactiveCommand.CreateFromTask(ExportAsync,
             this.WhenAnyValue(model => model.HasSelection, model => model.IsExporting,
                 (hasSelection, exporting) => hasSelection && !exporting));
-        ExportCrashLogsCommand = ReactiveCommand.CreateFromTask(ExportCrashLogsAsync,
-            this.WhenAnyValue(model => model.IsExporting, exporting =>
-                !exporting && ServiceHub.PlatformCrashLogService != null));
     }
 
     public override void OnNavigatedTo()
@@ -71,6 +70,11 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
         RefreshSelection();
         try
         {
+            IPlatformCrashLogService? crashLogs = ServiceHub.PlatformCrashLogService;
+            if (crashLogs != null)
+            {
+                await crashLogs.CollectPreviousExitAsync();
+            }
             LogFileInfo[] files = await Task.Run(() =>
             {
                 string directory = PathManager.Inst.LogsPath;
@@ -89,8 +93,13 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
             Logs.Clear();
             foreach (LogFileInfo file in files)
             {
+                // 文件修改时间可能因复制而改变，按 Serilog 每日文件名匹配退出日期。
+                string stem = Path.GetFileNameWithoutExtension(file.Name);
+                DateOnly? logDate = DateOnly.TryParseExact(stem.AsSpan("log".Length), "yyyyMMdd",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date) ? date : null;
+                int crashCount = crashLogs != null && logDate.HasValue ? crashLogs.GetRecordCount(logDate.Value) : 0;
                 Logs.Add(new LogFileItemViewModel(
-                    file.Path, file.Name, file.Size, file.ModifiedAt, RefreshSelection));
+                    file.Path, file.Name, file.Size, file.ModifiedAt, logDate, crashCount, RefreshSelection));
             }
             RefreshSelection();
         }
@@ -117,8 +126,9 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
 
     private async Task ExportAsync()
     {
-        LogFileItemViewModel[] selected = Logs.Where(item => item.IsSelected).ToArray();
+        LogFileItemViewModel[] selected = [.. Logs.Where(item => item.IsSelected)];
         if (selected.Length == 0) return;
+        IPlatformCrashLogService? crashLogs = IncludeCrashLogs ? ServiceHub.PlatformCrashLogService : null;
 
         try
         {
@@ -128,7 +138,7 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
             if (string.IsNullOrEmpty(destination)) return;
 
             IsExporting = true;
-            await Task.Run(() => CreateArchive(destination, selected));
+            await Task.Run(() => CreateArchive(destination, selected, crashLogs));
             await ServiceHub.FlushFileSystemAsync();
             ToastService.Enqueue(string.Format(L.S("ExportLogs.ExportSuccess"), selected.Length));
         }
@@ -143,46 +153,29 @@ public sealed class ExportLogsViewModel : NavigateViewModelBase
         }
     }
 
-    private async Task ExportCrashLogsAsync()
-    {
-        var service = ServiceHub.PlatformCrashLogService;
-        if (service == null) return;
-
-        try
-        {
-            string defaultName = $"OpenUtau-android-crash-{DateTime.Now:yyyyMMdd-HHmmss}";
-            string destination = await FilePicker.SaveFileAsync(
-                L.S("ExportLogs.CrashSaveDialogTitle"), ".zip", defaultName);
-            if (string.IsNullOrEmpty(destination)) return;
-
-            IsExporting = true;
-            int crashCount = await service.ExportAsync(destination);
-            await ServiceHub.FlushFileSystemAsync();
-            ToastService.Enqueue(string.Format(L.S("ExportLogs.CrashExportSuccess"), crashCount));
-        }
-        catch (Exception exception)
-        {
-            Log.Error(exception, "Failed to export Android crash logs");
-            ToastService.Enqueue(L.S("ExportLogs.CrashExportFailed"));
-        }
-        finally
-        {
-            IsExporting = false;
-        }
-    }
-
-    private static void CreateArchive(string destination, LogFileItemViewModel[] selected)
+    /// <summary>按列表顺序写入应用日志，保留文件修改时间，再附加可选的崩溃记录。</summary>
+    private static void CreateArchive(string destination, LogFileItemViewModel[] selected,
+        IPlatformCrashLogService? crashLogs)
     {
         using FileStream output = new(destination, FileMode.Create, FileAccess.Write, FileShare.None);
         using ZipArchive archive = new(output, ZipArchiveMode.Create);
+        HashSet<DateOnly> dates = [];
         foreach (LogFileItemViewModel item in selected)
         {
-            ZipArchiveEntry entry = archive.CreateEntry(item.Name, CompressionLevel.Optimal);
-            using Stream entryStream = entry.Open();
+            string entryName = item.Name;
+            if (item.LogDate is DateOnly date)
+            {
+                dates.Add(date);
+                entryName = FormattableString.Invariant($"{date:yyyy-MM-dd}/{item.Name}");
+            }
+            ZipArchiveEntry entry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
             using FileStream source = new(item.FilePath, FileMode.Open, FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete);
+            entry.LastWriteTime = File.GetLastWriteTime(source.SafeFileHandle);
+            using Stream entryStream = entry.Open();
             source.CopyTo(entryStream);
         }
+        crashLogs?.AddToArchive(archive, dates);
     }
 
     private void RefreshSelection()
@@ -202,8 +195,9 @@ public sealed class LogFileItemViewModel : ReactiveObject
     private readonly Action selectionChanged;
 
     internal string FilePath { get; }
+    internal DateOnly? LogDate { get; }
     public string Name { get; }
-    public string ModifiedAt { get; }
+    public string Details { get; }
     public string Size { get; }
 
     public bool IsSelected
@@ -218,11 +212,16 @@ public sealed class LogFileItemViewModel : ReactiveObject
     }
 
     internal LogFileItemViewModel(string path, string name, long size, DateTime modifiedAt,
-        Action selectionChanged)
+        DateOnly? logDate, int crashCount, Action selectionChanged)
     {
         FilePath = path;
+        LogDate = logDate;
         Name = name;
-        ModifiedAt = modifiedAt.ToString("g", CultureInfo.CurrentCulture);
+        Details = modifiedAt.ToString("g", CultureInfo.CurrentCulture);
+        if (crashCount > 0)
+        {
+            Details += " · " + string.Format(L.S("ExportLogs.CrashCount"), crashCount);
+        }
         Size = FormatFileSize(size);
         this.selectionChanged = selectionChanged;
     }

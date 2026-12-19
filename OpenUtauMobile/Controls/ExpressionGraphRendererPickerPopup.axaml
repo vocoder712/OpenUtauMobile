@@ -7,10 +7,10 @@
             <Border Classes="DialogBodyBorder">
                 <StackPanel Spacing="12">
                     <TextBlock Text="{DynamicResource ExpressionGraph.CreateHint}" TextWrapping="Wrap" />
-                    <ItemsControl ItemsSource="{Binding Renderers}">
+                    <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Renderers}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Button Content="{Binding}" Classes="DialogAction" HorizontalAlignment="Stretch"
+                                <Button Content="{Binding}" Classes="Segment"
                                         Command="{Binding $parent[UserControl].((vm:ExpressionGraphRendererPickerViewModel)DataContext).SelectCommand}"
                                         CommandParameter="{Binding}" />
                             </DataTemplate>

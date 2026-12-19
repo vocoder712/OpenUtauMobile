@@ -582,6 +582,8 @@ namespace OpenUtau.Core {
                     CheckFileWritable(exportPath);
                     WaveFileWriter.CreateWaveFile16(exportPath, new ExportAdapter(projectMix));
                     DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Exported to {exportPath}."));
+                } catch (RenderEngine.ExportCanceledException) {
+                    DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, string.Empty));
                 } catch (IOException ioe) {
                     var customEx = new MessageCustomizableException($"Failed to export {exportPath}.", $"<translate:errors.failed.export>: {exportPath}", ioe);
                     DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(customEx));
@@ -615,6 +617,8 @@ namespace OpenUtau.Core {
                         WaveFileWriter.CreateWaveFile16(file, new ExportAdapter(trackMixes[i]).ToMono(1, 0));
                         DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, $"Exported to {file}."));
                     }
+                } catch (RenderEngine.ExportCanceledException) {
+                    DocManager.Inst.ExecuteCmd(new ProgressBarNotification(0, string.Empty));
                 } catch (IOException ioe) {
                     var customEx = new MessageCustomizableException($"Failed to export {file}.", $"<translate:errors.failed.export>: {file}", ioe);
                     DocManager.Inst.ExecuteCmd(new ErrorMessageNotification(customEx));

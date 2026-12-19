@@ -58,6 +58,14 @@ public enum PartResizeEdge
 
 public readonly record struct PartResizeHandleHit(UPart Part, PartResizeEdge Edge);
 
+/// <summary>钢琴卷帘没有活动分片时的提示。播放头独立更新，避免每帧重建提示。</summary>
+public sealed record PartEmptyState(string Title, string? Hint = null,
+    string? TrackName = null, Avalonia.Media.IBrush? TrackColor = null)
+{
+    /// <summary>仅选中轨道且没有分片选区时显示创建入口。</summary>
+    public bool CanCreate => TrackColor != null;
+}
+
 public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, IDisposable, IEditorViewport
 {
     private readonly Services.NoteExtraction.NoteExtractionAction noteExtraction = new();
@@ -159,6 +167,18 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     [Reactive] public UVoicePart? EditingVoicePart { get; private set; }
     [Reactive] public UWavePart? EditingWavePart { get; private set; }
     [Reactive] public ObservableCollectionExtended<UPart> SelectedParts { get; init; } = [];
+
+    /// <summary>编曲区的粘贴目标，独立于分片选区，随轨道重排保留。</summary>
+    [Reactive] public UTrack? SelectedTrack { get; private set; }
+
+    /// <summary>无活动分片时的操作和提示，进入编辑后移除遮罩。</summary>
+    [Reactive] public PartEmptyState? EmptyPart { get; private set; }
+
+    /// <summary>在选中轨道的播放头位置创建歌声分片。</summary>
+    public ReactiveCommand<Unit, Unit> CreatePartAtPlayheadCommand { get; }
+
+    /// <summary>粘贴按钮与编曲区快捷键共用的可用条件。</summary>
+    public bool CanPasteParts => SelectedTrack != null && DocManager.Inst.PartsClipboard is { Count: > 0 };
 
     /// <summary>
     /// 走带编曲区编辑模式
@@ -411,18 +431,15 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         EditBpmCommand = ReactiveCommand.CreateFromTask(EditBpmAsync);
         EditTimeSignatureCommand = ReactiveCommand.CreateFromTask(EditTimeSignatureAsync);
         EditKeyCommand = ReactiveCommand.CreateFromTask(EditKeyAsync);
+        CreatePartAtPlayheadCommand = ReactiveCommand.Create(() =>
+        {
+            if (SelectedTrack != null && SelectedParts.Count == 0)
+                CreateVoicePart(SelectedTrack, PlayPosTick);
+        });
         AddTrackCommand = ReactiveCommand.Create(() =>
         {
-            UProject project = DocManager.Inst.Project;
-            UTrack newTrack = new UTrack(project) { TrackNo = project.tracks.Count };
-            List<TrackPalette.TrackColorInfo> colors = new(TrackPalette.TrackColors);
-            if (colors.Count > 0)
-            {
-                newTrack.TrackColor = colors[Randomer.Next(colors.Count)].Name;
-            }
-
             DocManager.Inst.StartUndoGroup();
-            DocManager.Inst.ExecuteCmd(new AddTrackCommand(project, newTrack));
+            AppendTrack(DocManager.Inst.Project);
             DocManager.Inst.EndUndoGroup();
         });
         _panMotion.PanDelta = ApplyPanDeltaFromMotion;
@@ -488,12 +505,19 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             })
             .DisposeWith(_disposables);
 
-        // 编辑模式改变时重建
+        // 粘贴入口由轨道和剪贴板决定，分片工具栏单独跟随编辑模式与选区。
+        this.WhenAnyValue(x => x.SelectedTrack)
+            .Subscribe(_ =>
+            {
+                RebuildTrackContextActions();
+                RefreshEmptyPart();
+            })
+            .DisposeWith(_disposables);
         this.WhenAnyValue(x => x.TrackEditMode)
             .Subscribe(_ =>
             {
                 IsPartToolbarExpanded = false;
-                RebuildTrackContextActions();
+                RebuildPartToolbarActions();
             })
             .DisposeWith(_disposables);
         SelectedParts.ObserveCollectionChanges()
@@ -505,7 +529,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                     : null;
                 EditingVoicePart = part as UVoicePart;
                 EditingWavePart = part as UWavePart;
-                RebuildTrackContextActions();
+                RefreshEmptyPart();
+                RebuildPartToolbarActions();
             })
             .DisposeWith(_disposables);
 
@@ -642,9 +667,6 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 }
 
                 SyncPlaybackStateFromAuthority(setPlayPos.waitingRendering);
-
-                // 播放头移动时仅在与按钮显隐相关的状态变化时重建上下文操作。
-                // MaybeRebuildTrackContextActionsForPlayPos();
                 break;
             case ProgressBarNotification progressNotif:
                 RunOnUiThread(() =>
@@ -678,6 +700,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 Preferences.AddRecentFileIfEnabled(loadProjectNotification.project.FilePath);
                 RunOnUiThread(() =>
                 {
+                    SelectedTrack = null;
+                    SelectedParts.Clear();
                     ProjectPath = loadProjectNotification.project.FilePath;
                     RefreshProjectInfo();
                     RequestInvalidateVisual?.Invoke();
@@ -689,11 +713,22 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             case TrackChangeRenderSettingCommand renderer:
                 ResetTrackPhraseProgress(renderer.track);
                 break;
+            case RenameTrackCommand rename when rename.track == SelectedTrack:
+            case ChangeTrackColorCommand color when color.track == SelectedTrack:
+                RunOnUiThread(RefreshEmptyPart);
+                break;
+            case AddTrackCommand addTrack when isUndo:
+                RunOnUiThread(() =>
+                {
+                    if (SelectedTrack == addTrack.track) SelectedTrack = null;
+                });
+                break;
             case RemoveTrackCommand removeTrack when !isUndo:
                 foreach (UVoicePart removed in removeTrack.removedParts.OfType<UVoicePart>())
                     _renderedPhrases.Remove(removed);
                 RunOnUiThread(() =>
                 {
+                    if (SelectedTrack == removeTrack.track) SelectedTrack = null;
                     if (SelectedParts.Any(removeTrack.removedParts.Contains))
                     {
                         ReplaceSelectedParts([.. SelectedParts.Where(part => !removeTrack.removedParts.Contains(part))]);
@@ -707,12 +742,15 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                     _renderedPhrases.Remove(voicePart);
                 RunOnUiThread(() =>
                 {
-                    UPart[] remainingSelection = SelectedParts
-                        .Select(part => cmd is ReplacePartCommand replacement &&
-                            ReferenceEquals(part, isUndo ? replacement.newPart : replacement.part)
+                    UPart[] remainingSelection =
+                    [
+                        .. SelectedParts
+                            .Select(part => cmd is ReplacePartCommand replacement &&
+                                            ReferenceEquals(part, isUndo ? replacement.newPart : replacement.part)
                                 ? isUndo ? replacement.part : replacement.newPart
                                 : part)
-                        .Where(part => DocManager.Inst.Project.parts.Contains(part)).ToArray();
+                            .Where(part => DocManager.Inst.Project.parts.Contains(part))
+                    ];
                     if (!remainingSelection.SequenceEqual(SelectedParts))
                     {
                         ReplaceSelectedParts(remainingSelection);
@@ -726,7 +764,6 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 {
                     RefreshProjectInfo();
                     RefreshPlaybackTime();
-                    // ResetTrackContextActionPlayPosCaches();
                 });
                 RequestInvalidateVisual?.Invoke();
                 break;
@@ -1129,7 +1166,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         TickWidth = Math.Clamp(TickWidth, ViewConstants.TickWidthMin, ViewConstants.TickWidthMax);
         TrackHeight = Math.Clamp(TrackHeight, ViewConstants.TrackHeightMin, ViewConstants.TrackHeightMax);
         EnsureMaxOffsets(); // 缓存命中则 O(1)，否则重算
-        TickOffset = Math.Clamp(TickOffset, 0, _cachedMaxTickOffset);
+        // 拖动分片边界时保持横向视口稳定，避免视口回移改变下一次指针换算出的 Tick。
+        if (_inputState != TrackInputState.ResizingParts)
+        {
+            TickOffset = Math.Clamp(TickOffset, 0, _cachedMaxTickOffset);
+        }
         TrackOffset = Math.Clamp(TrackOffset, 0, _cachedMaxTrackOffset);
     }
 
@@ -1216,6 +1257,13 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     public int CanvasYToTrackNo(double y) => (int)((y + TrackOffset) / TrackHeight);
     public double TickToCanvasX(double tick) => (tick - TickOffset) * TickWidth;
     public double TrackNoToCanvasY(int trackNo) => trackNo * TrackHeight - TrackOffset;
+
+    /// <summary>优先使用分片所属轨道，避免跨行的移动标签选中相邻轨道。</summary>
+    internal void SelectTrackAt(Point point, UPart? hit)
+    {
+        int trackNo = hit?.trackNo ?? CanvasYToTrackNo(point.Y);
+        SelectedTrack = DocManager.Inst.Project.tracks.ElementAtOrDefault(trackNo);
+    }
 
     /// <summary>
     /// 将任意 tick 位置吸附到最近的网格点。
@@ -1365,6 +1413,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     {
         InterruptPanMotionIfRunning();
         UPart? hitTestPart = HitTestMoveLabel(point) ?? HitTestPart(point);
+        SelectTrackAt(point, hitTestPart);
         switch (TrackEditMode)
         {
             case TrackEditMode.Normal:
@@ -1421,23 +1470,11 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
                 // 双击空白：退出编辑，清空选择，创建新分片
                 else
                 {
-                    SelectedParts.Clear();
-                    int trackNo = CanvasYToTrackNo(point.Y);
-                    if (trackNo >= 0 && trackNo < DocManager.Inst.Project.tracks.Count)
-                    {
-                        // 创建4小节的新分片
-                        UVoicePart newPart = new()
-                        {
-                            position = SnapToRound((int)CanvasXToTick(point.X)),
-                            trackNo = trackNo,
-                            Duration = DocManager.Inst.Project.resolution * 4 * 4,
-                            name = L.S("Editor.NewPart")
-                        };
-                        DocManager.Inst.StartUndoGroup();
-                        DocManager.Inst.ExecuteCmd(new AddPartCommand(DocManager.Inst.Project, newPart));
-                        DocManager.Inst.EndUndoGroup();
-                        SelectedParts.Add(newPart);
-                    }
+                    SelectTrackAt(point, null);
+                    if (SelectedTrack != null)
+                        CreateVoicePart(SelectedTrack, SnapToRound((int)CanvasXToTick(point.X)));
+                    else
+                        SelectedParts.Clear();
                 }
 
                 break;
@@ -1642,7 +1679,8 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// <param name="timestamp"></param>
     public void OnGestureDragEnd(Point point, ulong timestamp)
     {
-        if (_inputState == TrackInputState.MovingParts || _inputState == TrackInputState.ResizingParts)
+        bool wasResizing = _inputState == TrackInputState.ResizingParts;
+        if (_inputState == TrackInputState.MovingParts || wasResizing)
         {
             DocManager.Inst.EndUndoGroup();
         }
@@ -1652,6 +1690,10 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
 
         _inputState = TrackInputState.Idle;
+        if (wasResizing)
+        {
+            ApplyViewportLimits();
+        }
         _movingParts = [];
         _movingPartOrigins = [];
         _resizingReferencePartIndex = 0;
@@ -1887,8 +1929,9 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
     /// </summary>
     private void RebuildTrackContextActions()
     {
-        RebuildPartToolbarActions();
-        TrackContextActions = DocManager.Inst.PartsClipboard is { Count: > 0 }
+        bool canPaste = CanPasteParts;
+        if (canPaste == (TrackContextActions.Count > 0)) return;
+        TrackContextActions = canPaste
             ? [new ContextActionItem
             {
                 Icon = PackIconPhosphorIconsKind.Clipboard,
@@ -1899,7 +1942,48 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             : [];
     }
 
-    // ── 操作方法存根 ──────────────────────────────────────────────────
+    /// <summary>优先保留已有的分片编辑状态，多选时显示数量而不提供新建操作。</summary>
+    private void RefreshEmptyPart()
+    {
+        EmptyPart = (EditingVoicePart, EditingWavePart, SelectedParts.Count, SelectedTrack) switch
+        {
+            (not null, _, _, _) or (_, not null, _, _) => null,
+            (_, _, > 1, _) => new(string.Format(L.S("Editor.EmptyPart.Multiple"), SelectedParts.Count),
+                L.S("Editor.EmptyPart.EditOne")),
+            (_, _, _, { } track) => new(L.S("Editor.EmptyPart.Start"),
+                TrackName: track.TrackName, TrackColor: TrackPalette.GetTrackColor(track.TrackColor).AccentColor),
+            _ => new(L.S("Editor.EmptyPart.Select"), L.S("Editor.EmptyPart.Hint"))
+        };
+    }
+
+    /// <summary>双击与空状态入口共用默认长度和撤销操作，各自决定起始位置。</summary>
+    private void CreateVoicePart(UTrack track, int tick)
+    {
+        UProject project = DocManager.Inst.Project;
+        UVoicePart part = new()
+        {
+            position = tick,
+            trackNo = track.TrackNo,
+            Duration = project.resolution * 4 * 4,
+            name = L.S("Editor.NewPart")
+        };
+        DocManager.Inst.StartUndoGroup();
+        DocManager.Inst.ExecuteCmd(new AddPartCommand(project, part));
+        DocManager.Inst.EndUndoGroup();
+        ReplaceSelectedParts([part]);
+    }
+
+    /// <summary>在当前撤销组内追加一条轨道，手动新增和多轨粘贴共用配色逻辑。</summary>
+    private void AppendTrack(UProject project)
+    {
+        IReadOnlyList<TrackPalette.TrackColorInfo> colors = TrackPalette.TrackColors;
+        UTrack track = new(project)
+        {
+            TrackNo = project.tracks.Count,
+            TrackColor = colors[Randomer.Next(colors.Count)].Name
+        };
+        DocManager.Inst.ExecuteCmd(new AddTrackCommand(project, track));
+    }
 
     public void DeleteSelectedParts()
     {
@@ -1947,6 +2031,22 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         }
     }
 
+    /// <summary>音频分片的 Clone 不复制位置和轨号，统一从源分片计算新坐标。</summary>
+    private static UPart ClonePartAtOffset(UPart source, int tickOffset, int trackOffset)
+    {
+        UPart clone = source.Clone();
+        clone.position = source.position + tickOffset;
+        clone.trackNo = source.trackNo + trackOffset;
+        return clone;
+    }
+
+    /// <summary>复制和剪切都保留分片间的时间差和轨道间距。</summary>
+    private void CopyPartsToClipboard()
+    {
+        DocManager.Inst.PartsClipboard = [.. SelectedParts.Select(p => ClonePartAtOffset(p, 0, 0))];
+        RebuildTrackContextActions();
+    }
+
     public void CopySelectedParts()
     {
         if (SelectedParts.Count == 0)
@@ -1954,8 +2054,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             return;
         }
 
-        DocManager.Inst.PartsClipboard = [.. SelectedParts.Select(p => p.Clone())];
-        RebuildTrackContextActions();
+        CopyPartsToClipboard();
         if (!UseDesktopInput)
             ToastService.Enqueue(string.Format(L.S("Editor.Selection.Copied"), SelectedParts.Count), 1000);
     }
@@ -1967,7 +2066,7 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
             return;
         }
 
-        DocManager.Inst.PartsClipboard = [.. SelectedParts.Select(p => p.Clone())];
+        CopyPartsToClipboard();
 
         UPart[] selected = [.. SelectedParts];
         SelectedParts.Clear();
@@ -1992,26 +2091,28 @@ public partial class EditorViewModel : NavigateViewModelBase, ICmdSubscriber, ID
         ToastService.Enqueue(L.S("Editor.Clipboard.Cleared"));
     }
 
+    /// <summary>将最上方轨道对齐选中轨道，最早起点对齐播放头，补轨和粘贴一起撤销。</summary>
     public void PasteParts()
     {
-        if (DocManager.Inst.PartsClipboard == null || DocManager.Inst.PartsClipboard.Count == 0)
-        {
-            return;
-        }
+        if (SelectedTrack == null || DocManager.Inst.PartsClipboard is not { Count: > 0 } parts) return;
 
-        List<UPart> clones = [.. DocManager.Inst.PartsClipboard.Select(p => p.Clone())]; // 读取剪贴板，且深拷贝，避免粘贴后修改原对象
-        // 对齐到播放位置
-        int minPosition = clones.Min(p => p.position);
-        int offset = PlayPosTick - minPosition;
-        clones.ForEach(p => p.position += offset);
+        UProject project = DocManager.Inst.Project;
+        int tickOffset = PlayPosTick - parts.Min(p => p.position);
+        int trackOffset = SelectedTrack.TrackNo - parts.Min(p => p.trackNo);
+        List<UPart> clones = [.. parts.Select(p => ClonePartAtOffset(p, tickOffset, trackOffset))];
+        int lastTrackNo = clones.Max(p => p.trackNo);
 
         DocManager.Inst.StartUndoGroup(deferValidate: true);
-        foreach (UPart part in clones)
+        try
         {
-            DocManager.Inst.ExecuteCmd(new AddPartCommand(DocManager.Inst.Project, part));
+            while (project.tracks.Count <= lastTrackNo) AppendTrack(project);
+            foreach (UPart part in clones)
+                DocManager.Inst.ExecuteCmd(new AddPartCommand(project, part));
         }
-
-        DocManager.Inst.EndUndoGroup();
+        finally
+        {
+            DocManager.Inst.EndUndoGroup();
+        }
 
         ReplaceSelectedParts(clones);
     }

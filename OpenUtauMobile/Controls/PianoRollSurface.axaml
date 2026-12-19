@@ -14,6 +14,15 @@
              x:DataType="vm:EditorViewModel"
              Background="{DynamicResource Sem.Color.SurfaceContainerLow}">
 
+    <UserControl.Styles>
+        <!-- 分屏缩小时优先保留目标轨道和创建按钮。 -->
+        <ContainerQuery Name="PartPlaceholder" Query="max-height:143">
+            <Style Selector="TextBlock.CreationTitle">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+
     <UserControl.Resources>
         <tools:DoubleToGridLengthConverter x:Key="DoubleToGridLengthConverter" />
     </UserControl.Resources>
@@ -235,27 +244,49 @@
                                      Height="{Binding PhonemePanelHeight}"
                                      IsVisible="{Binding IsPhonemePanelVisible}" />
             </Grid>
-
-            <!-- 没有活动分片时的遮罩 -->
-            <Border Grid.Row="0" Grid.RowSpan="4" Grid.Column="0" Grid.ColumnSpan="2"
-                    Background="{DynamicResource Sem.Color.SurfaceVariant}"
-                    ZIndex="150"
-                    IsHitTestVisible="True">
-                <!-- 同时考虑 EditingWavePart 也没有才显示遮罩 -->
-                <Border.IsVisible>
-                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                        <Binding Path="EditingVoicePart" Converter="{x:Static ObjectConverters.IsNull}" />
-                        <Binding Path="EditingWavePart" Converter="{x:Static ObjectConverters.IsNull}" />
-                    </MultiBinding>
-                </Border.IsVisible>
-                <TextBlock Text="{DynamicResource Editor.NoEditingPart}"
-                           Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                           FontSize="16"
-                           FontWeight="Bold"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
-            </Border>
         </Grid>
+
+        <!-- 空状态使用编辑器上下文，切入分片后立即放行钢琴卷帘的输入。 -->
+        <ContentControl Content="{Binding EmptyPart}"
+                        IsVisible="{Binding EmptyPart, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        Container.Name="PartPlaceholder" Container.Sizing="Height" ClipToBounds="True">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="{x:Type vm:PartEmptyState}">
+                    <!-- 背景覆盖下方琴键和参数面板，提示内容随可用高度收缩。 -->
+                    <Border Background="{DynamicResource Sem.Color.SurfaceVariant}" Padding="16,4">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="320"
+                                    Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                            <TextBlock Classes.CreationTitle="{Binding CanCreate}" Text="{Binding Title}"
+                                       Foreground="{DynamicResource Sem.Color.OnSurface}" FontWeight="Medium"
+                                       FontSize="{x:Static semantic:TypographyTokens.TitleLSize}"
+                                       TextAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock IsVisible="{Binding !CanCreate}" Text="{Binding Hint}"
+                                       Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                       FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
+                                       TextAlignment="Center" TextWrapping="Wrap" />
+                            <!-- 轨道名允许截断，播放头位置和操作标签保持完整。 -->
+                            <StackPanel IsVisible="{Binding CanCreate}"
+                                        Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" HorizontalAlignment="Center">
+                                    <Border Width="10" Height="10" CornerRadius="5" Background="{Binding TrackColor}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding TrackName}" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                    <TextBlock Grid.Column="2" Text="·" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                    <TextBlock Grid.Column="3" FontFeatures="tnum" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                               Text="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).PlayPosTick, StringFormat='{}{0} tick'}" />
+                                </Grid>
+                                <Button Classes="filled" HorizontalAlignment="Center"
+                                        MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}"
+                                        Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).CreatePartAtPlayheadCommand}"
+                                        Content="{DynamicResource Editor.EmptyPart.Create}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+
         <!-- 工具在编辑区内浮动，移除侧栏占位并复用原有模式切换行为。 -->
         <c:EditorContextActions x:Name="FloatingActions"
                                 DataContext="{ReflectionBinding PianoRollViewModel}" x:DataType="vm:PianoRollViewModel"

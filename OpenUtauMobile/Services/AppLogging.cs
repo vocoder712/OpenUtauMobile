@@ -16,6 +16,12 @@ public static class AppLogging
     private const int FileBufferSize = 256 * 1024;
     private static readonly TimeSpan FlushInterval = TimeSpan.FromSeconds(2);
 
+    /// <summary>供错误报告复用的启动日志信息。</summary>
+    internal static (string Type, string Version, string Architecture) SystemInfo { get; private set; }
+        = (Unavailable, Unavailable, Unavailable);
+    internal static string AppVersion { get; private set; } = Unavailable;
+    internal static string BuildNumber { get; private set; } = Unavailable;
+
     static AppLogging()
     {
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Log.CloseAndFlush();
@@ -42,7 +48,7 @@ public static class AppLogging
             configuration.WriteTo.File(filePath,
                 rollingInterval: RollingInterval.Day,
                 fileSizeLimitBytes: null,
-                retainedFileCountLimit: null,
+                retainedFileCountLimit: 31,
                 buffered: true,
                 flushToDiskInterval: FlushInterval,
                 encoding: Encoding.UTF8,
@@ -52,11 +58,11 @@ public static class AppLogging
         Avalonia.Logging.Logger.Sink = new AvaloniaLogSink(); // 将 Avalonia 日志转发到 Serilog
         Assembly assembly = typeof(App).Assembly;
         AssemblyMetadataAttribute[] metadata = [.. assembly.GetCustomAttributes<AssemblyMetadataAttribute>()];
+        AppVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? Unavailable;
+        BuildNumber = metadata.FirstOrDefault(attribute => attribute.Key == "BuildNumber")?.Value ?? Unavailable;
         ILogger logger = Log.Logger;
-        logger.Information("应用版本：{AppVersion:l}",
-            assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? Unavailable);
-        logger.Information("构建号：{BuildNumber:l}",
-            metadata.FirstOrDefault(attribute => attribute.Key == "BuildNumber")?.Value ?? Unavailable);
+        logger.Information("应用版本：{AppVersion:l}", AppVersion);
+        logger.Information("构建号：{BuildNumber:l}", BuildNumber);
         logger.Information("OpenUtau 内核版本：{CoreVersion:l}",
             metadata.FirstOrDefault(attribute => attribute.Key == "CoreVersion")?.Value ?? Unavailable);
         logPlatformInfo?.Invoke(logger);
@@ -66,9 +72,11 @@ public static class AppLogging
     public static void LogOperatingSystem(ILogger logger, string? osType, Architecture? architecture,
         string? osVersion, string? kernelVersion, ulong? totalPhysicalMemoryBytes)
     {
-        logger.Information("操作系统类型：{OsType:l}", osType ?? Unavailable);
-        logger.Information("处理器架构：{OsArchitecture:l}", architecture?.ToString().ToLowerInvariant() ?? Unavailable);
-        logger.Information("操作系统版本：{OsVersion:l}", osVersion ?? Unavailable);
+        SystemInfo = (osType ?? Unavailable, osVersion ?? Unavailable,
+            architecture?.ToString().ToLowerInvariant() ?? Unavailable);
+        logger.Information("操作系统类型：{OsType:l}", SystemInfo.Type);
+        logger.Information("处理器架构：{OsArchitecture:l}", SystemInfo.Architecture);
+        logger.Information("操作系统版本：{OsVersion:l}", SystemInfo.Version);
         logger.Information("操作系统内核版本：{OsKernelVersion:l}", kernelVersion ?? Unavailable);
         logger.Information("总物理内存（字节）：{TotalPhysicalMemoryBytes}", (object?)totalPhysicalMemoryBytes ?? Unavailable);
     }

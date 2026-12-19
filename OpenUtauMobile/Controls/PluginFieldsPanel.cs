@@ -47,14 +47,47 @@ namespace OpenUtauMobile.Controls
                         row.Children.Add(number);
                         break;
                     case PluginFieldKind.Selection:
-                        ComboBox combo = new()
+                        if (descriptor.UseRadioButtons)
                         {
-                            ItemsSource = descriptor.Options.IsDefault ? [] : descriptor.Options,
-                            HorizontalAlignment = HorizontalAlignment.Stretch,
-                            ItemTemplate = new FuncDataTemplate<PluginFieldOption>((option, _) => new TextBlock { Text = option?.Label })
-                        };
-                        combo.Bind(ComboBox.SelectedItemProperty, new Binding(nameof(field.Selected)) { Mode = BindingMode.TwoWay });
-                        row.Children.Add(combo);
+                            foreach (PluginFieldOption option in descriptor.Options)
+                            {
+                                RadioButton choice = new()
+                                {
+                                    Content = option.Label,
+                                    MinHeight = 44,
+                                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                                };
+                                choice.Bind(RadioButton.IsCheckedProperty, new Binding(nameof(field.Selected))
+                                {
+                                    Mode = BindingMode.OneWay,
+                                    Converter = new FuncValueConverter<PluginFieldOption, bool>(selected => selected?.Id == option.Id),
+                                });
+                                choice.IsCheckedChanged += (_, _) =>
+                                {
+                                    if (choice.IsChecked == true) field.Selected = option;
+                                };
+                                row.Children.Add(choice);
+                            }
+                        }
+                        else
+                        {
+                            ComboBox combo = new()
+                            {
+                                ItemsSource = descriptor.Options.IsDefault ? [] : descriptor.Options,
+                                HorizontalAlignment = HorizontalAlignment.Stretch,
+                                ItemTemplate = new FuncDataTemplate<PluginFieldOption>((option, _) => new TextBlock { Text = option?.Label })
+                            };
+                            combo.Bind(ComboBox.SelectedItemProperty, new Binding(nameof(field.Selected)) { Mode = BindingMode.TwoWay });
+                            row.Children.Add(combo);
+                        }
+                        if (!descriptor.Options.IsDefault && descriptor.Options.Any(option => !string.IsNullOrEmpty(option.Description)))
+                        {
+                            string path = $"{nameof(field.Selected)}.{nameof(PluginFieldOption.Description)}";
+                            TextBlock description = new() { TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+                            description.Bind(TextBlock.TextProperty, new Binding(path));
+                            description.Bind(IsVisibleProperty, new Binding(path) { Converter = StringConverters.IsNotNullOrEmpty });
+                            row.Children.Add(description);
+                        }
                         break;
                     case PluginFieldKind.MultipleSelection:
                         foreach (PluginFieldOption option in descriptor.Options.IsDefault ? [] : descriptor.Options)

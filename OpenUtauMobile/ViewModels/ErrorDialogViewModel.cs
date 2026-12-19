@@ -17,6 +17,9 @@ namespace OpenUtauMobile.ViewModels;
 /// </summary>
 public class ErrorDialogViewModel : PopupViewModelBase
 {
+    // 报错和用户点击复制之间可能相隔很久。
+    private readonly DateTimeOffset errorTime = DateTimeOffset.Now;
+
     public string Title { get; } = L.S("ErrorDialog.Title");
     public string Message { get; }
     public string Detail { get; }
@@ -84,10 +87,20 @@ public class ErrorDialogViewModel : PopupViewModelBase
         });
     }
 
-    /// <summary>复制与展开详情完全相同的报告，不另行拼接或截断。</summary>
+    /// <summary>在完整报告前附加系统和构建信息，仅用于复制。</summary>
     private async Task CopyErrorAsync()
     {
-        bool copied = await ServiceHub.ClipboardService.SetTextAsync(ReportText);
+        string report = $"""
+            Error Time: {errorTime:yyyy-MM-dd HH:mm:ss zzz}
+            OS: {AppLogging.SystemInfo.Type}
+            OS Version: {AppLogging.SystemInfo.Version}
+            CPU: {AppLogging.SystemInfo.Architecture}
+            OPUM Version: {AppLogging.AppVersion}
+            Build: {AppLogging.BuildNumber}
+
+            {ReportText}
+            """;
+        bool copied = await ServiceHub.ClipboardService.SetTextAsync(report);
         ToastService.Enqueue(L.S(copied
             ? "ErrorDialog.CopySucceeded"
             : "ErrorDialog.CopyFailed"));

@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:local="clr-namespace:OpenUtauMobile"
              xmlns:c="clr-namespace:OpenUtauMobile.Controls"
              xmlns:conv="clr-namespace:OpenUtauMobile.Tools"
              xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
@@ -16,9 +17,8 @@
              x:DataType="vm:SettingsViewModel">
 
     <UserControl.Resources>
-        <x:Double x:Key="SettingsNavItemMinHeight">56</x:Double>
+        <x:Double x:Key="SettingsNavItemMinHeight">48</x:Double>
         <conv:EnumEqualConverter x:Key="EnumEqual" />
-        <conv:EnumNotEqualConverter x:Key="EnumNotEqual" />
     </UserControl.Resources>
 
     <UserControl.Styles>
@@ -50,306 +50,68 @@
                 </ScrollViewer>
             </Border>
 
-            <Grid ColumnDefinitions="Auto,Auto,*">
-
-                <Border Grid.Column="0"
-                        Background="{DynamicResource Sem.Color.SurfaceContainer}"
-                        Width="{Binding NavWidth}">
-                    <Border.Transitions>
-                        <Transitions>
-                            <DoubleTransition Property="Width"
-                                              Duration="{x:Static foundation:MotionTokens.DurationMedium}"
-                                              Easing="CubicEaseInOut" />
-                        </Transitions>
-                    </Border.Transitions>
-
-                    <DockPanel ClipToBounds="True">
-
-                        <Border DockPanel.Dock="Bottom"
-                                Height="1" Opacity="0.08"
-                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                        <Button DockPanel.Dock="Bottom"
-                                Classes="NavToggle"
-                                Command="{Binding ToggleNavCommand}">
-                            <Grid ColumnDefinitions="64,*" MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}">
-                                <Panel Grid.Column="0" Width="64">
-                                    <iconPacks:PackIconPhosphorIcons Width="{x:Static semantic:IconTokens.Compact}" Height="{x:Static semantic:IconTokens.Compact}"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                          Kind="CaretLeft"
-                                          IsVisible="{Binding IsNavExpanded}" />
-                                    <iconPacks:PackIconPhosphorIcons Width="{x:Static semantic:IconTokens.Compact}" Height="{x:Static semantic:IconTokens.Compact}"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                          Kind="CaretRight"
-                                          IsVisible="{Binding !IsNavExpanded}" />
-                                </Panel>
-                                <TextBlock Grid.Column="1"
-                                           Text="{DynamicResource Common.CollapseRail}"
-                                           FontSize="13"
-                                           Opacity="0.60"
-                                           VerticalAlignment="Center"
-                                           IsVisible="{Binding IsNavExpanded}" />
-                            </Grid>
+            <!-- 宽屏侧栏与正文并排，窄屏展开时覆盖正文，收起后保留分类图标。 -->
+            <SplitView x:Name="Navigation"
+                       CompactPaneLength="{x:Static local:ViewConstants.SettingsNavCollapsedWidth}"
+                       OpenPaneLength="{x:Static local:ViewConstants.SettingsNavExpandedWidth}"
+                       PaneBackground="{DynamicResource Sem.Color.SurfaceContainer}">
+                <SplitView.Pane>
+                    <DockPanel Margin="8">
+                        <Button DockPanel.Dock="Top" Classes="NavToggle" Click="OnToggleNavigation"
+                                ToolTip.Tip="{DynamicResource Common.ToggleRail}"
+                                AutomationProperties.Name="{DynamicResource Common.ToggleRail}">
+                            <iconPacks:PackIconPhosphorIcons Kind="List" />
                         </Button>
 
-                        <StackPanel ClipToBounds="True">
-
-                            <Button Classes="NavItem"
-                                    Command="{Binding SelectCategoryCommand}"
-                                    CommandParameter="{x:Static vm:SettingsCategory.EditAndBehaviour}">
-                                <Panel>
-                                    <Border Width="3"
-                                            CornerRadius="0,2,2,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Stretch"
-                                            Background="{DynamicResource Sem.Color.Primary}"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=EditAndBehaviour}" />
-                                    <Border Background="{DynamicResource Sem.Color.Primary}"
-                                            Opacity="0.08"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=EditAndBehaviour}" />
-                                    <Grid Classes="SettingsNavItemLayout" ColumnDefinitions="64,*" MinHeight="{DynamicResource SettingsNavItemMinHeight}">
-                                        <Panel Grid.Column="0" Width="64" HorizontalAlignment="Stretch">
-                                            <Border Width="36" Height="36"
-                                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                                    HorizontalAlignment="Center"
-                                                    Background="{DynamicResource Sem.Color.Primary}"
-                                                    Opacity="0.18"
-                                                    IsVisible="{Binding SelectedCategory,
-                                                        Converter={StaticResource EnumEqual},
-                                                        ConverterParameter=EditAndBehaviour}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.Primary}"
-                                                  Kind="NotePencil"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumEqual},
-                                                      ConverterParameter=EditAndBehaviour}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                                  Kind="NotePencil"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumNotEqual},
-                                                      ConverterParameter=EditAndBehaviour}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                        </Panel>
-                                        <Border Padding="0,0,12,0" Grid.Column="1" IsVisible="{Binding IsNavExpanded}">
-                                            <StackPanel
-                                                        VerticalAlignment="Center"
-                                                        Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                <TextBlock Text="{DynamicResource Settings.Nav.EditAndBehaviour}"
-                                                           FontSize="14" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{DynamicResource Settings.Nav.EditAndBehaviour.Sub}"
-                                                           FontSize="11" Opacity="0.50"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </Border>
+                        <!-- 横屏高度不足时仅滚动分类，保留左上角的开关。 -->
+                        <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="4">
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=EditAndBehaviour}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.EditAndBehaviour}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.EditAndBehaviour}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.EditAndBehaviour}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="NotePencil" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.EditAndBehaviour}" />
                                     </Grid>
-                                </Panel>
-                            </Button>
-
-                            <Button Classes="NavItem"
-                                    Command="{Binding SelectCategoryCommand}"
-                                    CommandParameter="{x:Static vm:SettingsCategory.RenderAndPerformance}">
-                                <Panel>
-                                    <Border Width="3"
-                                            CornerRadius="0,2,2,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Stretch"
-                                            Background="{DynamicResource Sem.Color.Primary}"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=RenderAndPerformance}" />
-                                    <Border Background="{DynamicResource Sem.Color.Primary}"
-                                            Opacity="0.08"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=RenderAndPerformance}" />
-                                    <Grid Classes="SettingsNavItemLayout" ColumnDefinitions="64,*" MinHeight="{DynamicResource SettingsNavItemMinHeight}">
-                                        <Panel Grid.Column="0" Width="64" HorizontalAlignment="Stretch">
-                                            <Border Width="36" Height="36"
-                                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                                    HorizontalAlignment="Center"
-                                                    Background="{DynamicResource Sem.Color.Primary}"
-                                                    Opacity="0.18"
-                                                    IsVisible="{Binding SelectedCategory,
-                                                        Converter={StaticResource EnumEqual},
-                                                        ConverterParameter=RenderAndPerformance}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.Primary}"
-                                                  Kind="Cpu"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumEqual},
-                                                      ConverterParameter=RenderAndPerformance}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                                  Kind="Cpu"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumNotEqual},
-                                                      ConverterParameter=RenderAndPerformance}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                        </Panel>
-                                        <Border Padding="0,0,12,0" Grid.Column="1" IsVisible="{Binding IsNavExpanded}">
-                                            <StackPanel
-                                                        VerticalAlignment="Center"
-                                                        Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                <TextBlock Text="{DynamicResource Settings.Nav.RenderAndPerformance}"
-                                                           FontSize="14" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{DynamicResource Settings.Nav.RenderAndPerformance.Sub}"
-                                                           FontSize="11" Opacity="0.50"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </Border>
+                                </Button>
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=RenderAndPerformance}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.RenderAndPerformance}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.RenderAndPerformance}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.RenderAndPerformance}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="Cpu" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.RenderAndPerformance}" />
                                     </Grid>
-                                </Panel>
-                            </Button>
-
-                            <Button Classes="NavItem"
-                                    Command="{Binding SelectCategoryCommand}"
-                                    CommandParameter="{x:Static vm:SettingsCategory.FileAndStorage}">
-                                <Panel>
-                                    <Border Width="3"
-                                            CornerRadius="0,2,2,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Stretch"
-                                            Background="{DynamicResource Sem.Color.Primary}"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=FileAndStorage}" />
-                                    <Border Background="{DynamicResource Sem.Color.Primary}"
-                                            Opacity="0.08"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=FileAndStorage}" />
-                                    <Grid Classes="SettingsNavItemLayout" ColumnDefinitions="64,*" MinHeight="{DynamicResource SettingsNavItemMinHeight}">
-                                        <Panel Grid.Column="0" Width="64" HorizontalAlignment="Stretch">
-                                            <Border Width="36" Height="36"
-                                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                                    HorizontalAlignment="Center"
-                                                    Background="{DynamicResource Sem.Color.Primary}"
-                                                    Opacity="0.18"
-                                                    IsVisible="{Binding SelectedCategory,
-                                                        Converter={StaticResource EnumEqual},
-                                                        ConverterParameter=FileAndStorage}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.Primary}"
-                                                  Kind="HardDrives"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumEqual},
-                                                      ConverterParameter=FileAndStorage}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                                  Kind="HardDrives"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumNotEqual},
-                                                      ConverterParameter=FileAndStorage}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                        </Panel>
-                                        <Border Padding="0,0,12,0" Grid.Column="1" IsVisible="{Binding IsNavExpanded}">
-                                            <StackPanel
-                                                        VerticalAlignment="Center"
-                                                        Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                <TextBlock Text="{DynamicResource Settings.Nav.FileAndStorage}"
-                                                           FontSize="14" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{DynamicResource Settings.Nav.FileAndStorage.Sub}"
-                                                           FontSize="11" Opacity="0.50"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </Border>
+                                </Button>
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=FileAndStorage}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.FileAndStorage}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.FileAndStorage}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.FileAndStorage}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="HardDrives" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.FileAndStorage}" />
                                     </Grid>
-                                </Panel>
-                            </Button>
-
-                            <Button Classes="NavItem"
-                                    Command="{Binding SelectCategoryCommand}"
-                                    CommandParameter="{x:Static vm:SettingsCategory.AppearanceAndLanguage}">
-                                <Panel>
-                                    <Border Width="3"
-                                            CornerRadius="0,2,2,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Stretch"
-                                            Background="{DynamicResource Sem.Color.Primary}"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=AppearanceAndLanguage}" />
-                                    <Border Background="{DynamicResource Sem.Color.Primary}"
-                                            Opacity="0.08"
-                                            IsVisible="{Binding SelectedCategory,
-                                                Converter={StaticResource EnumEqual},
-                                                ConverterParameter=AppearanceAndLanguage}" />
-                                    <Grid Classes="SettingsNavItemLayout" ColumnDefinitions="64,*" MinHeight="{DynamicResource SettingsNavItemMinHeight}">
-                                        <Panel Grid.Column="0" Width="64" HorizontalAlignment="Stretch">
-                                            <Border Width="36" Height="36"
-                                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                                    HorizontalAlignment="Center"
-                                                    Background="{DynamicResource Sem.Color.Primary}"
-                                                    Opacity="0.18"
-                                                    IsVisible="{Binding SelectedCategory,
-                                                        Converter={StaticResource EnumEqual},
-                                                        ConverterParameter=AppearanceAndLanguage}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.Primary}"
-                                                  Kind="Palette"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumEqual},
-                                                      ConverterParameter=AppearanceAndLanguage}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                            <iconPacks:PackIconPhosphorIcons
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                                  Kind="Palette"
-                                                  IsVisible="{Binding SelectedCategory,
-                                                      Converter={StaticResource EnumNotEqual},
-                                                      ConverterParameter=AppearanceAndLanguage}"  Width="{x:Static semantic:IconTokens.Standard}"  Height="{x:Static semantic:IconTokens.Standard}" />
-                                        </Panel>
-                                        <Border Padding="0,0,12,0" Grid.Column="1" IsVisible="{Binding IsNavExpanded}">
-                                            <StackPanel
-                                                        VerticalAlignment="Center"
-                                                        Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                <TextBlock Text="{DynamicResource Settings.Nav.AppearanceAndLanguage}"
-                                                           FontSize="14" FontWeight="SemiBold"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{DynamicResource Settings.Nav.AppearanceAndLanguage.Sub}"
-                                                           FontSize="11" Opacity="0.50"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </Border>
+                                </Button>
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=AppearanceAndLanguage}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.AppearanceAndLanguage}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.AppearanceAndLanguage}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.AppearanceAndLanguage}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="Palette" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.AppearanceAndLanguage}" />
                                     </Grid>
-                                </Panel>
-                            </Button>
-
-
-
-                        </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
                     </DockPanel>
-                </Border>
+                </SplitView.Pane>
 
-                <Border Grid.Column="1"
-                        Width="1"
-                        Opacity="0.10"
-                        Background="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-
-                <ScrollViewer Grid.Column="2"
-                              IsEnabled="{Binding ArePreferencesInitialized}"
+                <ScrollViewer IsEnabled="{Binding ArePreferencesInitialized}"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               BringIntoViewOnFocusChange="False">
@@ -1258,6 +1020,21 @@
                                             </ComboBox>
                                         </StackPanel>
 
+                                        <!-- 自动选择或使用 AudioTrack 时，允许用户在延迟与功耗之间取舍。 -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}"
+                                              IsVisible="{Binding ShowAudioTrackLowLatency}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Classes="SettingItemTitle" TextWrapping="Wrap"
+                                                           Text="{DynamicResource Settings.Render.AudioTrackLowLatency}" />
+                                                <TextBlock Classes="PlaceholderText" TextWrapping="Wrap"
+                                                           Text="{DynamicResource Settings.Render.AudioTrackLowLatency.Desc}" />
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.AudioTrackLowLatency}"
+                                                          IsChecked="{Binding AudioTrackLowLatency, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+
                                         <Border Height="1"
                                                 Margin="-20,0,-20,0"
                                                 Opacity="0.08"
@@ -1559,9 +1336,7 @@
                         </ContentControl>
                     </Border>
                 </ScrollViewer>
-
-
-            </Grid>
+            </SplitView>
         </DockPanel>
     </Panel>
 </UserControl>

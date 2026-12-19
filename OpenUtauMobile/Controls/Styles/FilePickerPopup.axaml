@@ -9,15 +9,4 @@
         <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-
-    <!-- 鏂囦欢鍒楄〃鏉＄洰鎸夐挳 -->
-    <Style Selector="Button.FileEntry">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
-    </Style>
-
 </Styles>

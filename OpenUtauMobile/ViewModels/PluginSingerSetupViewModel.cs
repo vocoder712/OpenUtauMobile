@@ -170,7 +170,8 @@ namespace OpenUtauMobile.ViewModels
                 Error = exception.Message;
                 if (exception is SingerInstallException failure)
                     Fields.FirstOrDefault(item => item.Descriptor.Id == failure.FieldId)?.SetError(failure.Message);
-                if (controller.View == null) Finish(false, false, false, exception.Message);
+                if (controller.View == null || exception is SingerInstallException { IsTerminal: true })
+                    Finish(false, false, false, exception.Message);
             }
             finally { IsBusy = false; Message = ""; completion.SetResult(); }
         }

@@ -4,16 +4,25 @@
              xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
              x:Class="OpenUtauMobile.Views.PluginWebSettingsView"
              x:DataType="vm:PluginWebSettingsViewModel">
-    <!-- 网页与宿主工具栏分开，系统 WebView 不覆盖返回和外部浏览器入口。 -->
+    <!-- 宿主关闭和网页操作放在独立顶栏，保持在原生 WebView 的可视区域之外。 -->
     <Grid RowDefinitions="Auto,Auto,*" Background="{DynamicResource Sem.Color.Surface}">
         <Border Classes="TopBar">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <Button Classes="TopBarBtn" Command="{Binding BackCommand}" Content="{icons:PhosphorIcons ArrowLeft}"
-                        ToolTip.Tip="{DynamicResource Common.Back}" AutomationProperties.Name="{DynamicResource Common.Back}" />
+                <Button Classes="TopBarBtn" Command="{Binding CloseCommand}" Content="{icons:PhosphorIcons X}"
+                        ToolTip.Tip="{DynamicResource Common.Close}" AutomationProperties.Name="{DynamicResource Common.Close}" />
                 <TextBlock Grid.Column="1" Classes="TopBarTitle" Text="{Binding Title}" />
-                <Button Grid.Column="2" Classes="TopBarBtn" Command="{Binding OpenBrowserCommand}"
-                        Content="{icons:PhosphorIcons ArrowSquareOut}" ToolTip.Tip="{DynamicResource PluginWebSettings.OpenBrowser}"
-                        AutomationProperties.Name="{DynamicResource PluginWebSettings.OpenBrowser}" />
+                <!-- 网页历史和重载直接操作当前 WebView，外部浏览器复用本次会话地址。 -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="WebBackButton" Classes="TopBarBtn" Click="OnWebBackClick" IsEnabled="False"
+                            Content="{icons:PhosphorIcons ArrowLeft}" ToolTip.Tip="{DynamicResource PluginWebSettings.WebBack}"
+                            AutomationProperties.Name="{DynamicResource PluginWebSettings.WebBack}" />
+                    <Button x:Name="WebRefreshButton" Classes="TopBarBtn" Click="OnWebRefreshClick" IsEnabled="False"
+                            Content="{icons:PhosphorIcons ArrowsClockwise}" ToolTip.Tip="{DynamicResource PluginWebSettings.WebRefresh}"
+                            AutomationProperties.Name="{DynamicResource PluginWebSettings.WebRefresh}" />
+                    <Button Classes="TopBarBtn" Command="{Binding OpenBrowserCommand}"
+                            Content="{icons:PhosphorIcons ArrowSquareOut}" ToolTip.Tip="{DynamicResource PluginWebSettings.OpenBrowser}"
+                            AutomationProperties.Name="{DynamicResource PluginWebSettings.OpenBrowser}" />
+                </StackPanel>
             </Grid>
         </Border>
         <!-- 状态层覆盖网页上沿，确保零占位加载条可见；错误栏不显示 URL 或令牌。 -->

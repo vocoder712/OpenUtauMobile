@@ -212,6 +212,9 @@ namespace OpenUtau.Core.Render {
             }, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, uiScheduler);
             if (wait) {
                 task.Wait();
+                if (newCancellation.IsCancellationRequested) {
+                    throw new ExportCanceledException(newCancellation.Token);
+                }
             }
             // 整曲导出使用相同总线；播放则在加入节拍器后再挂载总线。
             var resultMix = new WaveMix(trackOutputs);
@@ -244,6 +247,9 @@ namespace OpenUtau.Core.Render {
                         trackMixes.Add(null);
                     } else {
                         RenderRequests(trackRequests, newCancellation, false, planner);
+                        if (newCancellation.IsCancellationRequested) {
+                            throw new ExportCanceledException(newCancellation.Token);
+                        }
                         trackMixes.Add(planner.GetTrackSource(trackRequests[0].trackNo));
                     }
                 });
@@ -362,8 +368,7 @@ namespace OpenUtau.Core.Render {
                 bool useXsy = phrase.xsy != null && phrase.xsy.Any(x => x > 0);
                 if (!useXsy) {
                     var task = phrase.renderer.Render(phrase, progress, request.trackNo, cancellation, true, renderEvents);
-                    task.Wait();
-                    if (cancellation.IsCancellationRequested) {
+                    if (!WaitForRender(task, cancellation)) {
                         break;
                     }
                     planner.RegisterPcm(request.part, phrase.hash, tuple.offsetMs, tuple.estimatedLengthMs, 1, task.Result.samples);
@@ -372,8 +377,7 @@ namespace OpenUtau.Core.Render {
                         string.Join(",", phrase.phones.Select(p => $"{p.oto2?.Set}:{p.oto2?.Alias}"));
                     if (!XsyBlendCache.TryGetValue(xsyKey, out var blended)) {
                         var taskA = phrase.renderer.Render(phrase, progress, request.trackNo, cancellation, true, renderEvents);
-                        taskA.Wait();
-                        if (cancellation.IsCancellationRequested) {
+                        if (!WaitForRender(taskA, cancellation)) {
                             break;
                         }
                         float[] samplesA = taskA.Result.samples;
@@ -381,8 +385,7 @@ namespace OpenUtau.Core.Render {
                         // substituted, so the live phrase is never mutated.
                         var variant = RenderPhrase.BuildXsyVariant(phrase);
                         var taskB = phrase.renderer.Render(variant, progress, request.trackNo, cancellation, true);
-                        taskB.Wait();
-                        if (cancellation.IsCancellationRequested) {
+                        if (!WaitForRender(taskB, cancellation)) {
                             break;
                         }
                         float[] samplesB = taskB.Result.samples;
@@ -436,6 +439,19 @@ namespace OpenUtau.Core.Render {
             // Immediate final refresh once the pass is done.
             DocManager.Inst.ExecuteCmd(new WaveformReadyNotification());
         }
+
+        /// <summary>等待渲染结束，并在本轮被取消时跳过结果。</summary>
+        private static bool WaitForRender(Task<RenderResult> task, CancellationTokenSource cancellation) {
+            try {
+                task.Wait();
+            } catch (AggregateException) when (task.IsCanceled && cancellation.IsCancellationRequested) {
+                return false;
+            }
+            return !cancellation.IsCancellationRequested;
+        }
+
+        /// <summary>导出渲染已由宿主取消，混音结果不可用于写文件。</summary>
+        internal sealed class ExportCanceledException(CancellationToken token) : OperationCanceledException(token) { }
 
         private RealCurveUpdate[]? PublishRealCurveUpdates(UVoicePart part, RenderPhrase phrase) {
             if (!phrase.renderer.SupportsRealCurve) {

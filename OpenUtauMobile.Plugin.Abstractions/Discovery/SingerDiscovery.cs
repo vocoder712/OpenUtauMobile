@@ -7,27 +7,6 @@ namespace OpenUtauMobile.Plugin.Abstractions
     /// <summary>宿主配置的歌手根目录；读写能力由宿主提供。</summary>
     public sealed record SingerRoot(string Id, string Path, bool CanWrite);
 
-    /// <summary>发现项的状态，独立于 USinger.Found/Loaded。</summary>
-    public enum SingerAvailability
-    {
-        Ready,
-        Unsupported,
-        Invalid,
-        MissingResources,
-        Unavailable,
-    }
-
-    /// <summary>一次发现的条目；位置及状态用于宿主内部的安装定位和卸载，不携带用户诊断。</summary>
-    public sealed record SingerDiscoveryEntry(
-        string Location,
-        string DisplayName,
-        SingerAvailability Availability,
-        USinger? Singer = null);
-
-    /// <summary>提供方返回的发现条目；扫描诊断通过日志记录，不通过发现结果发布。</summary>
-    public sealed record SingerDiscoveryResult(
-        ImmutableArray<SingerDiscoveryEntry> Entries);
-
     /// <summary>发现阶段的进度；总量未知时 Total 为空。</summary>
     public sealed record SingerDiscoveryProgress(string Message, long Completed = 0, long? Total = null);
 
@@ -56,13 +35,13 @@ namespace OpenUtauMobile.Plugin.Abstractions
         string Id { get; }
         /// <summary>该提供方可能返回的类型 ID。</summary>
         ImmutableArray<string> SingerTypeIds { get; }
-        /// <summary>发现根目录中的条目并响应取消；诊断写入上下文日志。</summary>
-        ValueTask<SingerDiscoveryResult> DiscoverAsync(SingerDiscoveryContext context,
+        /// <summary>返回要发布到歌手目录的实例；提供方负责处理资源异常并报告诊断。</summary>
+        ValueTask<ImmutableArray<USinger>> DiscoverAsync(SingerDiscoveryContext context,
             IProgress<SingerDiscoveryProgress> progress, CancellationToken cancellationToken);
-        /// <summary>声明是否可删除当前条目；默认不允许删除。</summary>
-        bool CanDelete(SingerDiscoveryEntry entry) => false;
+        /// <summary>声明是否可删除当前歌手；默认不允许删除。</summary>
+        bool CanDelete(USinger singer) => false;
         /// <summary>执行已由宿主确认的删除，提供方重新校验范围并决定具体文件处理。</summary>
-        ValueTask DeleteAsync(SingerDiscoveryEntry entry, SingerDeletionContext context, CancellationToken cancellationToken) =>
+        ValueTask DeleteAsync(USinger singer, SingerDeletionContext context, CancellationToken cancellationToken) =>
             ValueTask.FromException(new NotSupportedException("此提供方不支持删除歌手。"));
     }
 }

@@ -4,9 +4,6 @@
     <style name="MyTheme">
     </style>
     <style name="MyTheme.NoActionBar" parent="@style/Theme.AppCompat.NoActionBar">
-        <item name="android:windowTranslucentStatus">true</item>
-        <!-- 设置全屏 -->
-        <item name="android:windowFullscreen">true</item>
         <!-- 隐藏 ActionBar -->
         <item name="android:windowActionBar">false</item>
         <!-- 设置窗口背景为 null -->

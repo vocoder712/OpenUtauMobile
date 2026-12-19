@@ -18,7 +18,7 @@ using Serilog;
 namespace OpenUtauMobile.Services.SingerPlugins
 {
     /// <summary>保留提供方归属的发现候选，用于卸载及安装定位。</summary>
-    public sealed record SingerCandidate(string ProviderId, SingerDiscoveryEntry Entry);
+    public sealed record SingerCandidate(string ProviderId, USinger Singer);
 
     /// <summary>串行发现、合并和发布歌手；工程引用更新后才释放被替换实例。</summary>
     public sealed class SingerDiscoveryService : ICmdSubscriber
@@ -28,11 +28,16 @@ namespace OpenUtauMobile.Services.SingerPlugins
         private ImmutableArray<SingerCandidate> candidates = [];
         private bool subscribed;
         private long legacyGeneration;
+        private int pendingRefreshes;
         private readonly ConditionalWeakTable<USinger, object> providerInstances = new();
-        /// <summary>仅供卸载及安装定位使用的内部发现快照，不向管理页发布诊断条目。</summary>
+        /// <summary>保留目录按 ID 合并前的歌手，供操作、卸载及安装定位使用。</summary>
         internal ImmutableArray<SingerCandidate> Candidates => candidates;
         /// <summary>仅在最终目录和工程引用都已更新后触发。</summary>
         public event Action? Changed;
+        /// <summary>是否有正在执行或等待目录锁的扫描。</summary>
+        internal bool IsRefreshing => Volatile.Read(ref pendingRefreshes) > 0;
+        /// <summary>扫描忙碌状态变化时在 UI 线程通知。</summary>
+        internal event Action? RefreshStateChanged;
 
         /// <summary>在 Core 初始化后接入旧通知；新调用方直接等待 RefreshAsync。</summary>
         public void Initialize()
@@ -62,8 +67,27 @@ namespace OpenUtauMobile.Services.SingerPlugins
             finally { gate.Release(); }
         }
 
-        /// <summary>扫描不修改公共目录，所有变更在 UI 线程一次性发布。</summary>
+        /// <summary>安装提交后在后台重扫，扫描独立于安装会话。</summary>
+        internal void RequestRefresh() => _ = RefreshAndLogAsync(scanBuiltins: true);
+
+        /// <summary>刷新歌手目录，从请求排队到结束都记录扫描状态。</summary>
         public async Task RefreshAsync(CancellationToken cancellationToken = default, bool scanBuiltins = true)
+        {
+            if (Interlocked.Increment(ref pendingRefreshes) == 1)
+                Dispatcher.UIThread.Post(() => RefreshStateChanged?.Invoke());
+            try
+            {
+                await Task.Run(() => RefreshCoreAsync(cancellationToken, scanBuiltins), cancellationToken);
+            }
+            finally
+            {
+                if (Interlocked.Decrement(ref pendingRefreshes) == 0)
+                    Dispatcher.UIThread.Post(() => RefreshStateChanged?.Invoke());
+            }
+        }
+
+        /// <summary>扫描不修改公共目录，所有变更在 UI 线程一次性发布。</summary>
+        private async Task RefreshCoreAsync(CancellationToken cancellationToken, bool scanBuiltins)
         {
             await gate.WaitAsync(cancellationToken);
             List<USinger> owned = [];
@@ -88,55 +112,34 @@ namespace OpenUtauMobile.Services.SingerPlugins
                     try
                     {
                         CultureInfo culture = CultureInfo.CurrentUICulture;
-                        SingerDiscoveryResult result = await Task.Run(async () =>
+                        ImmutableArray<USinger> singers = await Task.Run(async () =>
                         {
                             SingerDiscoveryContext context = new(roots, culture, SingerPluginRuntime.Storage(provider.PluginId), log);
                             return await provider.Instance.DiscoverAsync(context, new Progress<SingerDiscoveryProgress>(), cancellationToken);
                         }, cancellationToken);
-                        foreach (SingerDiscoveryEntry entry in result.Entries.IsDefault ? [] : result.Entries)
+                        foreach (USinger singer in singers.IsDefault ? [] : singers)
                         {
                             try
                             {
-                                SingerDiscoveryEntry checkedEntry = entry;
-                                if (entry.Singer is { } singer)
+                                bool seen = providerInstances.TryGetValue(singer, out _) || previous.Contains(singer);
+                                if (!seen)
                                 {
-                                    bool seen = providerInstances.TryGetValue(singer, out _) || previous.Contains(singer);
-                                    if (!seen) { owned.Add(singer); offered.Add(singer); }
-                                    bool validType = registry.TypesByBridge.TryGetValue(singer.SingerType, out RegisteredSingerType? type)
-                                        && provider.SingerTypeIds.Contains(type.Descriptor.Id);
-                                    bool invalidReady = entry.Availability == SingerAvailability.Ready &&
-                                        (type?.Descriptor.IsAvailable != true || !singer.Found || !RendererReady(singer));
-                                    if (seen || !validType || string.IsNullOrWhiteSpace(singer.Id) ||
-                                        invalidReady)
-                                    {
-                                        log.Write(new("discovery.invalid-singer", "歌手实例或渲染器不可用。", Location: entry.Location));
-                                        checkedEntry = entry with
-                                        {
-                                            Singer = null,
-                                            Availability = SingerAvailability.Unavailable
-                                        };
-                                    }
-                                    else if (entry.Availability == SingerAvailability.Ready) found.Add(singer);
+                                    owned.Add(singer);
+                                    offered.Add(singer);
                                 }
-                                else if (entry.Availability == SingerAvailability.Ready)
+                                if (seen || !registry.TypesByBridge.TryGetValue(singer.SingerType, out RegisteredSingerType? type) ||
+                                    !provider.SingerTypeIds.Contains(type.Descriptor.Id) || !type.Descriptor.IsAvailable ||
+                                    string.IsNullOrWhiteSpace(singer.Id) || !singer.Found || !RendererReady(singer))
                                 {
-                                    log.Write(new("discovery.missing-singer", "未返回歌手实例。", Location: entry.Location));
-                                    checkedEntry = entry with
-                                    {
-                                        Availability = SingerAvailability.Invalid
-                                    };
+                                    log.Write(new("discovery.invalid-singer", "歌手实例或渲染器不可用。", Location: singer.Location));
+                                    continue;
                                 }
-                                entries.Add(new(provider.Id, checkedEntry));
+                                found.Add(singer);
+                                entries.Add(new(provider.Id, singer));
                             }
                             catch (Exception exception)
                             {
-                                PluginDiagnostic diagnostic = new("discovery.invalid-entry", exception.Message, Location: entry.Location);
-                                log.Write(diagnostic, exception);
-                                entries.Add(new(provider.Id, entry with
-                                {
-                                    Singer = null,
-                                    Availability = SingerAvailability.Invalid
-                                }));
+                                log.Write(new("discovery.invalid-singer", exception.Message, Location: provider.Id), exception);
                             }
                         }
                     }
@@ -231,14 +234,15 @@ namespace OpenUtauMobile.Services.SingerPlugins
             if (cmd is SingersChangedNotification)
             {
                 Interlocked.Increment(ref legacyGeneration);
-                _ = AdaptLegacyRefreshAsync();
+                _ = RefreshAndLogAsync(scanBuiltins: false);
             }
         }
 
-        private async Task AdaptLegacyRefreshAsync()
+        /// <summary>记录后台目录刷新失败。</summary>
+        private async Task RefreshAndLogAsync(bool scanBuiltins)
         {
-            try { await RefreshAsync(scanBuiltins: false); }
-            catch (Exception exception) { Log.Error(exception, "Failed to refresh singer providers"); }
+            try { await RefreshAsync(scanBuiltins: scanBuiltins); }
+            catch (Exception exception) { Log.Error(exception, "Failed to refresh singer catalog"); }
         }
     }
 }

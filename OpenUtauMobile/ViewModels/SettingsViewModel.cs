@@ -260,7 +260,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
 {
     // ── 导航命令 ───────────────────────────────────────────────────
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
-    public ReactiveCommand<Unit, Unit> ToggleNavCommand { get; }
     public ReactiveCommand<SettingsCategory, Unit> SelectCategoryCommand { get; }
 
     // ── State ────────────────────────────────────────────────────────
@@ -269,18 +268,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     /// </summary>
     [Reactive]
     public SettingsCategory SelectedCategory { get; set; } = SettingsCategory.EditAndBehaviour;
-
-    /// <summary>
-    /// 侧栏是否展开
-    /// </summary>
-    [Reactive]
-    public bool IsNavExpanded { get; set; } = true;
-
-    /// <summary>
-    /// NavRail 当前宽度：展开 220，收起 64。由 View 层宽度自适应或手动切换驱动。
-    /// </summary>
-    [Reactive]
-    public double NavWidth { get; set; } = 220;
 
     // ── Localization ─────────────────────────────────────────────────
     /// <summary>可选语言列表，绑定到语言选择器。</summary>
@@ -690,6 +677,14 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public AudioBackendOption? SelectedAudioBackend { get; set; }
 
+    /// <summary>Android 8 及以上的自动选择和 AudioTrack 后端支持低延迟设置。</summary>
+    public bool ShowAudioTrackLowLatency => OperatingSystem.IsAndroidVersionAtLeast(26)
+        && SelectedAudioBackend?.Value is "" or "AudioTrack";
+
+    /// <summary>下次初始化 AudioTrack 时是否请求低延迟输出。</summary>
+    [Reactive]
+    public bool AudioTrackLowLatency { get; set; }
+
     /// <summary>可用音频设备列表。</summary>
     [Reactive]
     public IReadOnlyList<AudioDeviceOption> AvailableAudioDevices { get; set; } = [];
@@ -742,7 +737,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     public SettingsViewModel(MainViewModel navigator) : base(navigator)
     {
         BackCommand = ReactiveCommand.Create(() => Navigator.NavigateBack(this));
-        ToggleNavCommand = ReactiveCommand.Create(OnToggleNav);
         SelectCategoryCommand = ReactiveCommand.Create<SettingsCategory>(OnSelectCategory);
     }
 
@@ -904,11 +898,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         PresetSeedColors = ThemeSeedPresets.All
             .Select(p => new ThemeSeedPresetOption(p.Id, p.DisplayName, p.Hex, ApplyThemePreset))
             .ToList();
-
-        // 联动 IsNavExpanded → NavWidth
-        this.WhenAnyValue(x => x.IsNavExpanded)
-            .Subscribe(expanded => NavWidth = expanded ? 220 : 64)
-            .DisposeWith(_disposables);
 
         // 初始化当前语言选项
         string savedCode = string.IsNullOrWhiteSpace(Preferences.Default.Language)
@@ -1597,15 +1586,26 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         string savedBackend = Preferences.Default.AudioBackend;
         SelectedAudioBackend = AvailableAudioBackends.FirstOrDefault(b => b.Value == savedBackend)
                                ?? AvailableAudioBackends[0]; // 默认为自动
+        AudioTrackLowLatency = Preferences.Default.AudioTrackLowLatency;
 
         // 监听音频后端变化
         this.WhenAnyValue(x => x.SelectedAudioBackend)
             .WhereNotNull()
             .DistinctUntilChanged(option => option.Value)
+            .Do(_ => this.RaisePropertyChanged(nameof(ShowAudioTrackLowLatency)))
             .Skip(1)
             .Subscribe(opt =>
             {
                 Preferences.Default.AudioBackend = opt.Value;
+                Preferences.Save();
+            })
+            .DisposeWith(_disposables);
+
+        this.WhenAnyValue(x => x.AudioTrackLowLatency)
+            .Skip(1)
+            .Subscribe(enabled =>
+            {
+                Preferences.Default.AudioTrackLowLatency = enabled;
                 Preferences.Save();
             })
             .DisposeWith(_disposables);
@@ -1870,11 +1870,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
                 CacheSize = size;
             }
         });
-    }
-
-    private void OnToggleNav()
-    {
-        IsNavExpanded = !IsNavExpanded;
     }
 
     private void OnSelectCategory(SettingsCategory category)

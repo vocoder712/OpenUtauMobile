@@ -12,15 +12,12 @@
              x:Class="OpenUtauMobile.Views.ExportLogsView"
              x:DataType="vm:ExportLogsViewModel">
     <UserControl.Styles>
-        <Style Selector="Border.LogList">
-            <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainerLow}" />
-            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXL}" />
-            <Setter Property="ClipToBounds" Value="True" />
-        </Style>
-        <Style Selector="Border.LogRow">
-            <Setter Property="Padding" Value="16,8" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Sem.Color.OutlineVariant}" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Style Selector="CheckBox.LogSelection">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="16,0,0,0" />
+            <Setter Property="CornerRadius" Value="2" />
         </Style>
         <Style Selector="Border.ExportFooter">
             <Setter Property="Padding" Value="20,12,20,16" />
@@ -30,7 +27,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Panel Background="{DynamicResource Sem.Color.Surface}">
+    <Panel Background="{DynamicResource Sem.Color.SurfaceContainer}">
         <DockPanel>
             <Border DockPanel.Dock="Top" Classes="TopBar">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
@@ -42,35 +39,43 @@
                     <TextBlock Grid.Column="1"
                                Classes="TopBarTitle"
                                Text="{DynamicResource ExportLogs.Title}" />
-                    <StackPanel Grid.Column="2"
-                                Orientation="Horizontal"
-                                Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
-                        <Button Classes="TopBarBtn"
-                                IsVisible="{Binding IsCrashLogExportAvailable}"
-                                Command="{Binding ExportCrashLogsCommand}"
-                                ToolTip.Tip="{DynamicResource ExportLogs.ExportCrashLogs}"
-                                Content="{iconPacks:PhosphorIcons Bug}" />
-                        <Button Classes="TopBarBtn"
-                                Command="{Binding RefreshCommand}"
-                                ToolTip.Tip="{DynamicResource ExportLogs.Refresh}"
-                                Content="{iconPacks:PhosphorIcons ArrowsClockwise}" />
-                    </StackPanel>
+                    <Button Grid.Column="2" Classes="TopBarBtn"
+                            Command="{Binding RefreshCommand}"
+                            ToolTip.Tip="{DynamicResource ExportLogs.Refresh}"
+                            Content="{iconPacks:PhosphorIcons ArrowsClockwise}" />
                 </Grid>
             </Border>
 
-            <!-- 日志扫描状态固定在顶栏下方，不占用列表或空状态区域。 -->
-            <ProgressBar DockPanel.Dock="Top" Classes="TopBarLoading" IsVisible="{Binding IsLoading}" />
+            <!-- 扫描和导出共用顶栏下方的进度条，导出时保留日志列表。 -->
+            <ProgressBar DockPanel.Dock="Top" Classes="TopBarLoading">
+                <ProgressBar.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                        <Binding Path="IsLoading" />
+                        <Binding Path="IsExporting" />
+                    </MultiBinding>
+                </ProgressBar.IsVisible>
+            </ProgressBar>
 
             <Border DockPanel.Dock="Bottom"
                     Classes="ExportFooter"
                     IsVisible="{Binding HasLogs}">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
-                    <TextBlock Grid.Column="0"
+                <!-- 崩溃日志作为附加选项，与普通日志共用一个导出操作。 -->
+                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                    <CheckBox Grid.ColumnSpan="2" Classes="LogSelection"
+                              IsVisible="{Binding IsCrashLogExportAvailable}"
+                              IsChecked="{Binding IncludeCrashLogs, Mode=TwoWay}"
+                              IsEnabled="{Binding !IsExporting}"
+                              Content="{DynamicResource ExportLogs.IncludeCrashLogs}">
+                        <CheckBox.Resources>
+                            <x:Double x:Key="CheckBoxMinHeight">48</x:Double>
+                        </CheckBox.Resources>
+                    </CheckBox>
+                    <TextBlock Grid.Row="1"
                                VerticalAlignment="Center"
                                Text="{Binding SelectionSummary}"
                                FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
                                Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                    <Button Grid.Column="1"
+                    <Button Grid.Row="1" Grid.Column="1"
                             Classes="filled"
                             MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}"
                             Command="{Binding ExportCommand}">
@@ -78,7 +83,8 @@
                             <iconPacks:PackIconPhosphorIcons Kind="Archive"
                                                             Width="{x:Static semantic:IconTokens.Small}"
                                                             Height="{x:Static semantic:IconTokens.Small}" />
-                            <TextBlock Text="{DynamicResource ExportLogs.Export}" />
+                            <TextBlock IsVisible="{Binding !IsExporting}" Text="{DynamicResource ExportLogs.Export}" />
+                            <TextBlock IsVisible="{Binding IsExporting}" Text="{DynamicResource ExportLogs.Exporting}" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -109,39 +115,30 @@
                                         Command="{Binding SelectNoneCommand}"
                                         Content="{DynamicResource ExportLogs.SelectNone}" />
                             </Grid>
-                            <Border Classes="LogList">
-                                <ItemsControl ItemsSource="{Binding Logs}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:LogFileItemViewModel">
-                                            <Border Classes="LogRow">
-                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                          HorizontalAlignment="Stretch"
-                                                          HorizontalContentAlignment="Stretch"
-                                                          MinHeight="{x:Static semantic:InteractionTokens.TouchTarget}">
-                                                    <Grid ColumnDefinitions="*,Auto"
-                                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
-                                                        <StackPanel Grid.Column="0"
-                                                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                            <TextBlock Text="{Binding Name}"
-                                                                       FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                                                       FontWeight="SemiBold"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{Binding ModifiedAt}"
-                                                                       FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                                                                       Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                                        </StackPanel>
-                                                        <TextBlock Grid.Column="1"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="{Binding Size}"
-                                                                   FontSize="{x:Static semantic:TypographyTokens.LabelMSize}"
-                                                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                                    </Grid>
-                                                </CheckBox>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Border>
+                            <!-- 双行日志项共用一个选择区域，复选框与正文垂直居中。 -->
+                            <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Logs}">
+                                <ItemsControl.Resources>
+                                    <x:Double x:Key="CheckBoxMinHeight">72</x:Double>
+                                </ItemsControl.Resources>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LogFileItemViewModel">
+                                        <Border Classes="Segment TwoLine" Classes.selected="{Binding IsSelected}">
+                                            <CheckBox Classes="LogSelection" Margin="16,0"
+                                                      AutomationProperties.Name="{Binding Name}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"
+                                                      ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Classes="SegmentLabel" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="SegmentDetail" Text="{Binding Details}" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Classes="SegmentMeta" VerticalAlignment="Center" Text="{Binding Size}" />
+                                                </Grid>
+                                            </CheckBox>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>

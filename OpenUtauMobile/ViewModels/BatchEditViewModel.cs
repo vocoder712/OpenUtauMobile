@@ -27,7 +27,6 @@ public sealed class BatchEditItemViewModel : ViewModelBase
     public PackIconPhosphorIconsKind Icon => _descriptor.Icon;
     public bool HasParameter => _descriptor.ParameterKind != BatchEditParameterKind.None;
     public string ParameterLabel => HasParameter ? L.S(_descriptor.ParameterLabelKey) : string.Empty;
-    public bool RequiresConfirmation => _descriptor.RequiresConfirmation;
     public bool SupportsCancellation => _descriptor.SupportsCancellation;
     public bool RequiresNotes => _descriptor.RequiresNotes;
     public bool IsPinned
@@ -51,8 +50,7 @@ public sealed class BatchEditItemViewModel : ViewModelBase
 
     [Reactive] public string ParameterValue { get; set; }
     [Reactive] public string ValidationMessage { get; set; } = string.Empty;
-    [Reactive] public bool IsConfirmationPending { get; set; }
-    [Reactive] public string ExecuteLabel { get; set; } = L.S("BatchEdit.Run");
+    public string ExecuteLabel => L.S("BatchEdit.Run");
 
     public ReactiveCommand<Unit, Unit> ExecuteCommand { get; }
     public ReactiveCommand<Unit, Unit> TogglePinCommand { get; }
@@ -151,21 +149,11 @@ public sealed class BatchEditViewModel : PopupViewModelBase
 
     private void Execute(BatchEditItemViewModel item)
     {
-        if (item.RequiresConfirmation && !item.IsConfirmationPending)
-        {
-            item.IsConfirmationPending = true;
-            item.ExecuteLabel = L.S("BatchEdit.Confirm");
-            item.ValidationMessage = L.S("BatchEdit.Validation.Confirm");
-            return;
-        }
-
         if (!item.TryCreate(out BatchEdit? batchEdit) || batchEdit == null)
         {
             return;
         }
 
-        item.IsConfirmationPending = false;
-        item.ExecuteLabel = L.S("BatchEdit.Run");
         List<UNote> targetNotes = GetCurrentTargetNotes();
         if (item.RequiresNotes && targetNotes.Count == 0)
         {

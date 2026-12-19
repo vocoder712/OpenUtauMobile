@@ -47,6 +47,7 @@ namespace OpenUtauMobile.DesktopUI.Views
     {
         private readonly ExportLogsViewModel _model;
         private readonly ListBox _list;
+        private readonly ProgressBar _progress = new();
         private readonly TextBlock _loading;
         private readonly StackPanel _emptyState;
         private readonly TextBlock _error;
@@ -60,13 +61,13 @@ namespace OpenUtauMobile.DesktopUI.Views
             TextBlock hint = DesktopUi.Label("ExportLogs.Hint");
             hint.Classes.Add("DesktopSecondary");
             toolbar.Children.Add(hint);
-            Button refresh = Command("ExportLogs.Refresh", nameof(model.RefreshCommand));
+            Button refresh = Command(DesktopUi.Label("ExportLogs.Refresh"), nameof(model.RefreshCommand));
             Grid.SetColumn(refresh, 1);
             toolbar.Children.Add(refresh);
-            Button all = Command("Common.SelectAll", nameof(model.SelectAllCommand));
+            Button all = Command(DesktopUi.Label("Common.SelectAll"), nameof(model.SelectAllCommand));
             Grid.SetColumn(all, 2);
             toolbar.Children.Add(all);
-            Button none = Command("ExportLogs.SelectNone", nameof(model.SelectNoneCommand));
+            Button none = Command(DesktopUi.Label("ExportLogs.SelectNone"), nameof(model.SelectNoneCommand));
             Grid.SetColumn(none, 3);
             toolbar.Children.Add(none);
             root.Children.Add(toolbar);
@@ -86,7 +87,7 @@ namespace OpenUtauMobile.DesktopUI.Views
                 row.Children.Add(name);
                 TextBlock modified = new() { VerticalAlignment = VerticalAlignment.Center };
                 modified.Classes.Add("DesktopMetadata");
-                modified.Bind(TextBlock.TextProperty, new Binding(nameof(item.ModifiedAt)));
+                modified.Bind(TextBlock.TextProperty, new Binding(nameof(item.Details)));
                 Grid.SetColumn(modified, 2);
                 row.Children.Add(modified);
                 TextBlock size = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = 64, TextAlignment = TextAlignment.Right };
@@ -98,6 +99,9 @@ namespace OpenUtauMobile.DesktopUI.Views
             }, true);
             Grid.SetRow(_list, 1);
             root.Children.Add(_list);
+            _progress.Classes.Add("TopBarLoading");
+            Grid.SetRow(_progress, 1);
+            root.Children.Add(_progress);
 
             StackPanel states = new() { Spacing = 8, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
             _loading = DesktopUi.Label("ExportLogs.Loading");
@@ -117,17 +121,17 @@ namespace OpenUtauMobile.DesktopUI.Views
             Grid.SetRow(states, 1);
             root.Children.Add(states);
 
-            Grid footer = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8 };
+            Grid footer = new() { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
             TextBlock summary = new();
             summary.Bind(TextBlock.TextProperty, new Binding(nameof(model.SelectionSummary)));
             summary.Classes.Add("DesktopSecondary");
             footer.Children.Add(summary);
-            Button crash = Command("ExportLogs.ExportCrashLogs", nameof(model.ExportCrashLogsCommand));
-            crash.Bind(IsVisibleProperty, new Binding(nameof(model.IsCrashLogExportAvailable)));
-            Grid.SetColumn(crash, 1);
-            footer.Children.Add(crash);
-            Button export = Command("ExportLogs.Export", nameof(model.ExportCommand));
-            Grid.SetColumn(export, 2);
+            TextBlock idle = DesktopUi.Label("ExportLogs.Export");
+            idle.Bind(IsVisibleProperty, new Binding("!IsExporting"));
+            TextBlock exporting = DesktopUi.Label("ExportLogs.Exporting");
+            exporting.Bind(IsVisibleProperty, new Binding(nameof(model.IsExporting)));
+            Button export = Command(new Panel { Children = { idle, exporting } }, nameof(model.ExportCommand));
+            Grid.SetColumn(export, 1);
             footer.Children.Add(export);
             Grid.SetRow(footer, 2);
             root.Children.Add(footer);
@@ -155,15 +159,16 @@ namespace OpenUtauMobile.DesktopUI.Views
 
         private void RefreshStates()
         {
+            _progress.IsVisible = _model.IsLoading || _model.IsExporting;
             _loading.IsVisible = _model.IsLoading;
             _emptyState.IsVisible = !_model.IsLoading && !_model.HasError && !_model.HasLogs;
             _error.IsVisible = !_model.IsLoading && _model.HasError;
             _list.IsVisible = !_model.IsLoading && _model.HasLogs;
         }
 
-        private Button Command(string key, string path)
+        private Button Command(Control content, string path)
         {
-            Button button = new() { Content = DesktopUi.Label(key) };
+            Button button = new() { Content = content };
             button.Classes.Add("DesktopAction");
             button.DataContext = DataContext;
             button.Bind(Button.CommandProperty, new Binding(path));

@@ -18,10 +18,6 @@ public static class SingerDeletePopupService
             : SingerDeletionService.DeleteAsync(SingerDeletionService.Find(singer)
                 ?? throw new InvalidOperationException("歌手条目已改变，请刷新列表。")));
 
-    /// <summary>没有可用歌手实例的候选也沿用同一卸载交互。</summary>
-    public static Task<bool> ShowAsync(SingerCandidate candidate) =>
-        ShowAsync(candidate.Entry.DisplayName, () => SingerDeletionService.DeleteAsync(candidate));
-
     private static async Task<bool> ShowAsync(string name, Func<Task> uninstall)
     {
         string? choice = await OptionConfirmPopupService.ShowAsync(L.S("SingerDetail.UninstallConfirmTitle"),

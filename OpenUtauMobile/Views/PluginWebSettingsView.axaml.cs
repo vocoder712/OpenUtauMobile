@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using OpenUtauMobile.ViewModels;
 
@@ -46,19 +47,39 @@ public partial class PluginWebSettingsView : UserControl
             if (webView == null)
             {
                 webView = new NativeWebView();
-                webView.NavigationCompleted += (_, e) => { if (!e.IsSuccess) model?.ReportWebViewFailure(); };
+                webView.AdapterCreated += OnAdapterCreated;
+                webView.NavigationCompleted += OnNavigationCompleted;
                 WebViewHost.Content = webView;
             }
             webView.Source = model.Address;
         }
-        catch (Exception) { model.ReportWebViewFailure(); }
+        catch (Exception) { model.ReportWebViewNavigation(false); }
     }
+
+    private void OnAdapterCreated(object? sender, WebViewAdapterEventArgs e) => WebRefreshButton.IsEnabled = true;
+
+    private void OnNavigationCompleted(object? sender, WebViewNavigationCompletedEventArgs e)
+    {
+        WebBackButton.IsEnabled = webView?.CanGoBack == true;
+        model?.ReportWebViewNavigation(e.IsSuccess);
+    }
+
+    private void OnWebBackClick(object? sender, RoutedEventArgs e) => webView?.GoBack();
+
+    private void OnWebRefreshClick(object? sender, RoutedEventArgs e) => webView?.Refresh();
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         if (model != null) model.PropertyChanged -= ModelChanged;
+        if (webView != null)
+        {
+            webView.AdapterCreated -= OnAdapterCreated;
+            webView.NavigationCompleted -= OnNavigationCompleted;
+        }
         WebViewHost.Content = null;
         webView = null;
+        WebBackButton.IsEnabled = false;
+        WebRefreshButton.IsEnabled = false;
         base.OnDetachedFromVisualTree(e);
     }
 }

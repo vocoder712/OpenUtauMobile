@@ -15,6 +15,7 @@ using DynamicData.Binding;
 using IconPacks.Avalonia.PhosphorIcons;
 using OpenUtau.Core;
 using OpenUtau.Core.Editing;
+using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.Audio;
@@ -240,7 +241,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
     /// <summary>
     /// 手势解释器，供 NotesCanvas 等视图组件复用
     /// </summary>
-    public GestureInterpreter Gesture { get; private set; } = new(enableAxisLock: true);
+    public GestureInterpreter Gesture { get; private set; } = new(enableAxisLock: true, uniformScale: true);
 
     /// <summary>
     /// 多选模式下选区起始 Tick（相对于 EditingVoicePart）。
@@ -409,7 +410,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
 
     /// <summary>
     /// 若缓存有效直接返回，否则重算。
-    /// MaxTickOffset：分片末尾 + 余量 - 可见宽度（Tick），以绝对 Tick 为单位。
+    /// MaxTickOffset：保留末尾余量，并保证移动端固定播放线能到达内容末尾。
     /// MaxKeyOffset：当 C0 恰好对齐屏幕底端时的偏移值。
     ///   计算公式：KeyOffset_max = MaxTone - 1 - visibleKeys
     ///   其中 visibleKeys = screenHeight / KeyHeight（屏幕能显示的键数）
@@ -419,8 +420,10 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         if (!_maxOffsetsDirty) return;
         int resolution = DocManager.Inst.Project.resolution;
         double visibleTicks = TickWidth > 0 ? _noteAreaWidth / TickWidth : 0;
-        _cachedMaxTickOffset = Math.Max( // 最大X滚动偏移
-            MinTickOffset,
+        // MinTickOffset 对齐第 0 Tick，向右滚动整个内容长度即可让末尾对齐播放线。
+        double requiredOffset = UseDesktopMouseInput ? MinTickOffset : MinTickOffset + ContentEndTick;
+        _cachedMaxTickOffset = Math.Max(
+            requiredOffset,
             ContentEndTick + ViewConstants.SpareQuarterCount * resolution - visibleTicks);
 
         // 计算 KeyOffset 的最大值：使 C0 恰好出现在屏幕底部
@@ -1033,6 +1036,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         this.WhenAnyValue(x => x.EditMode)
             .Subscribe(_ =>
             {
+                IsNoteToolbarExpanded = false;
                 RebuildPianoRollContextActions();
             })
             .DisposeWith(_disposables);
@@ -1801,6 +1805,10 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                     SelectedNotes.Clear();
                     SelectedNotes.Add(hit);
                 }
+                else
+                {
+                    IsNoteToolbarExpanded = !IsNoteToolbarExpanded;
+                }
 
                 break;
             case PianoRollEditMode.PitchPen:
@@ -2285,24 +2293,23 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         EndPitchStroke();
         InterruptPanMotionIfRunning();
 
-        // X 轴：保持 center Tick 不变
-        int centerTick = PointXToTick(center.X);
-        double newTickWidth = Math.Clamp(TickWidth * scaleX,
-            ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax);
-        TickOffset = centerTick - center.X / newTickWidth;
-        ApplyHorizontalZoom(newTickWidth);
+        // 双轴共用一个倍率，任一轴到达边界时同时停止缩放，避免另一轴继续拉伸。
+        if (scaleX == scaleY && scaleX != 1)
+        {
+            scaleX = scaleY = Math.Clamp(scaleX,
+                Math.Max(ViewConstants.PianoRollTickWidthMin / TickWidth, ViewConstants.NoteHeightMin / KeyHeight),
+                Math.Min(ViewConstants.PianoRollTickWidthMax / TickWidth, ViewConstants.NoteHeightMax / KeyHeight));
+        }
 
-        // Y 轴：保持 center Tone 不变
-        double centerTone = PointYToPitch(center.Y);
-        double newKeyHeight = Math.Clamp(KeyHeight * scaleY,
-            ViewConstants.NoteHeightMin, ViewConstants.NoteHeightMax);
-
-        KeyOffset = Math.Max(0, ViewConstants.MaxTone - 0.5 - centerTone - center.Y / newKeyHeight);
-        KeyHeight = newKeyHeight;
-
-        // 双指平移
-        TickOffset -= panDelta.X / newTickWidth;
-        KeyOffset = Math.Max(0, KeyOffset - panDelta.Y / newKeyHeight);
+        // 将上一帧指心下的连续坐标映射到当前指心，避免逐帧取整造成漂移。
+        Point previousCenter = center - panDelta;
+        double tick = TickOffset + previousCenter.X / TickWidth;
+        double key = KeyOffset + previousCenter.Y / KeyHeight;
+        ApplyHorizontalZoom(Math.Clamp(TickWidth * scaleX,
+            ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax));
+        KeyHeight = Math.Clamp(KeyHeight * scaleY, ViewConstants.NoteHeightMin, ViewConstants.NoteHeightMax);
+        TickOffset = tick - center.X / TickWidth;
+        KeyOffset = key - center.Y / KeyHeight;
 
         InvalidateMaxOffsets();
         ApplyViewportLimits();
@@ -2430,6 +2437,34 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 break;
 
             case PianoRollEditMode.Anchor:
+                if (EditingVoicePart != null && SelectedAnchors.Count > 0)
+                {
+                    items.Add(new ContextActionItem
+                    {
+                        Id = "anchor-shape",
+                        Icon = PackIconPhosphorIconsKind.BezierCurve,
+                        Tip = L.S("PianoRoll.Action.ControlPointShape"),
+                        Command = ReactiveCommand.Create(CyclePitchPointShape)
+                    });
+                    items.Add(new ContextActionItem
+                    {
+                        Id = "delete-anchors",
+                        Icon = PackIconPhosphorIconsKind.Trash,
+                        Tip = L.S("Common.Delete"),
+                        IsDanger = true,
+                        Command = ReactiveCommand.Create(DeleteSelectedAnchors)
+                    });
+                    if (GetSingleSelectedFirstAnchorNote() is { } note)
+                    {
+                        items.Add(new ContextActionItem
+                        {
+                            Icon = note.pitch.snapFirst ? PackIconPhosphorIconsKind.MagnetFill : PackIconPhosphorIconsKind.Magnet,
+                            Tip = L.S("PianoRoll.Action.ToggleFirstAnchorSnap"),
+                            Command = ReactiveCommand.Create(ToggleFirstAnchorSnap)
+                        });
+                    }
+                }
+
                 if (!IsDesktopTuning) break;
                 goto case PianoRollEditMode.Vibrato;
 
@@ -2616,15 +2651,24 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
             ToastService.Enqueue(L.S("BatchEdit.Validation.SelectionUnavailable"));
             return;
         }
-        if (Interlocked.CompareExchange(ref _batchEditRunning, 1, 0) != 0) return;
-        string runningMessage = string.Format(
-            CultureInfo.CurrentCulture,
-            L.S("BatchEdit.Status.Running"),
-            request.Title);
+        IRenderer? renderer = project.tracks[part.trackNo].RendererSettings.Renderer;
+        if ((request.Operation is LoadRenderedPitch && renderer is not { SupportsRenderPitch: true }) ||
+            (request.Operation is RefreshRealCurves && renderer is not { SupportsRealCurve: true }))
+        {
+            string message = string.Format(CultureInfo.CurrentCulture,
+                L.S("BatchEdit.Validation.RendererUnsupported"), request.Title);
+            ErrorDialogService.Show(new ErrorDialogViewModel(new ErrorMessageNotification(message)));
+            return;
+        }
 
+        if (Interlocked.CompareExchange(ref _batchEditRunning, 1, 0) != 0) return;
         try
         {
             BatchEditRunningChanged?.Invoke(true);
+            string runningMessage = string.Format(
+                CultureInfo.CurrentCulture,
+                L.S("BatchEdit.Status.Running"),
+                request.Title);
             if (request.Operation.IsAsync)
             {
                 if (request.SupportsCancellation)
@@ -2660,10 +2704,6 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 else
                     RunSynchronousBatchOperation(project, part, request);
             }
-
-        }
-        catch (OperationCanceledException)
-        {
         }
         catch (Exception exception)
         {
@@ -2683,7 +2723,8 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         LoadingPopupViewModel loading,
         CancellationToken cancellationToken)
     {
-        if (!IsBatchEditContextValid(project, part, request)) throw new OperationCanceledException();
+        if (!IsBatchEditContextValid(project, part, request))
+            throw new InvalidOperationException(L.S("BatchEdit.Validation.SelectionUnavailable"));
         try
         {
             await Task.Run(() =>
@@ -2691,7 +2732,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 request.Operation.RunAsync(
                     project,
                     part,
-                    request.TargetNotes.ToList(),
+                    [.. request.TargetNotes],
                     DocManager.Inst,
                     (current, total) =>
                     {
@@ -2705,6 +2746,10 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                     cancellationToken);
             }, cancellationToken);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // 仅忽略用户主动取消，渲染器自身的取消异常仍需提示。
+        }
         finally
         {
             // Core 异步操作会把最终命令投递回 UI 线程；取消时也要排空队列再释放 Loading。
@@ -2712,8 +2757,6 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 () => { },
                 DispatcherPriority.Background);
         }
-
-        cancellationToken.ThrowIfCancellationRequested();
     }
 
     private static Task RunSynchronousBatchBackend(
@@ -2721,24 +2764,24 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         UVoicePart part,
         BatchEditExecutionRequest request)
     {
-        if (!IsBatchEditContextValid(project, part, request)) throw new OperationCanceledException();
         return Task.Run(() => DocManager.Inst.RunWithSynchronousMainThreadDispatch(
             () => RunSynchronousBatchOperation(project, part, request)));
     }
 
     private static void RunSynchronousBatchOperation(UProject project, UVoicePart part, BatchEditExecutionRequest request)
     {
-        if (!IsBatchEditContextValid(project, part, request)) throw new OperationCanceledException();
+        if (!IsBatchEditContextValid(project, part, request))
+            throw new InvalidOperationException(L.S("BatchEdit.Validation.SelectionUnavailable"));
         try
         {
             if (request.Operation is ResetAllExpressions or ResetAll)
             {
-                ResetBatchOperationSafely(project, part, request.TargetNotes.ToList(), DocManager.Inst,
+                ResetBatchOperationSafely(project, part, [.. request.TargetNotes], DocManager.Inst,
                     request.Operation is ResetAll);
             }
             else
             {
-                request.Operation.Run(project, part, request.TargetNotes.ToList(), DocManager.Inst);
+                request.Operation.Run(project, part, [.. request.TargetNotes], DocManager.Inst);
             }
         }
         finally

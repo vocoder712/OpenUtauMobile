@@ -40,6 +40,7 @@ namespace OpenUtauMobile.Controls
             _desktopSelection = vm.SelectedParts.ToArray();
             // 标签绘制在分片内容上方，重叠时优先命中标签。
             UPart? hit = vm.HitTestMoveLabel(_desktopPress) ?? vm.HitTestPart(_desktopPress);
+            if (left) vm.SelectTrackAt(_desktopPress, hit);
             if (!left) { _desktopOperation = DesktopPartOperation.Pan; vm.BeginViewportInput(); }
             else if (vm.TrackEditMode == TrackEditMode.MultiSelect && !additive)
             {

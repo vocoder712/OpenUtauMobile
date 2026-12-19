@@ -34,6 +34,14 @@ public class TickBackground : Control
     public static readonly StyledProperty<double> RulerHeightProperty =
         AvaloniaProperty.Register<TickBackground, double>(nameof(RulerHeight), ViewConstants.TickRulerHeight);
 
+    /// <summary>编曲区的单轨高度，钢琴卷帘不绑定。</summary>
+    public static readonly StyledProperty<double> TrackHeightProperty =
+        TrackBackground.TrackHeightProperty.AddOwner<TickBackground>();
+
+    /// <summary>编曲区纵向滚动的像素偏移。</summary>
+    public static readonly StyledProperty<double> TrackOffsetProperty =
+        TrackBackground.TrackOffsetProperty.AddOwner<TickBackground>();
+
     public static readonly StyledProperty<bool> ShowBarNumberProperty =
         AvaloniaProperty.Register<TickBackground, bool>(nameof(ShowBarNumber), true);
 
@@ -69,6 +77,20 @@ public class TickBackground : Control
     {
         get => GetValue(SnapDivProperty);
         set => SetValue(SnapDivProperty, value);
+    }
+
+    /// <summary>编曲区单轨高度。</summary>
+    public double TrackHeight
+    {
+        get => GetValue(TrackHeightProperty);
+        set => SetValue(TrackHeightProperty, value);
+    }
+
+    /// <summary>与轨道背景同步的纵向偏移。</summary>
+    public double TrackOffset
+    {
+        get => GetValue(TrackOffsetProperty);
+        set => SetValue(TrackOffsetProperty, value);
     }
 
     public double RulerHeight
@@ -121,6 +143,8 @@ public class TickBackground : Control
             change.Property == TickOriginProperty ||
             change.Property == SnapDivProperty ||
             change.Property == RulerHeightProperty ||
+            change.Property == TrackHeightProperty ||
+            change.Property == TrackOffsetProperty ||
             change.Property == ShowBarNumberProperty ||
             change.Property == ShowTempoMarkersProperty ||
             change.Property == ShowTimeSignatureMarkersProperty ||
@@ -154,6 +178,13 @@ public class TickBackground : Control
         UProject project = DocManager.Inst.Project;
         int resolution = project.resolution;
         double rulerHeight = RulerHeight;
+        // 编曲区的纵线止于最后一轨，不延伸到新增轨道按钮或下方空白区。
+        double gridBottom = Bounds.Height + 0.5;
+        if (TrackHeight > 0)
+        {
+            double tracksBottom = Math.Max(0, Math.Round(project.tracks.Count * TrackHeight - TrackOffset));
+            gridBottom = Math.Min(gridBottom, rulerHeight + tracksBottom);
+        }
 
         // 计算吸附单元（Tick 数）。
         // SnapDiv < 0（自动）或 SnapDiv == 0（关）：均使用 GetSnapUnit 根据当前缩放推导最合适的网格密度。
@@ -207,7 +238,7 @@ public class TickBackground : Control
             double x = Math.Round(barTick * TickWidth - pixelOffset) + 0.5;
             if ((bar - timeSig.barPosition) % barStep == 0)
             {
-                context.DrawLine(barPen, new Point(x, -0.5), new Point(x, Bounds.Height + 0.5));
+                context.DrawLine(barPen, new Point(x, -0.5), new Point(x, gridBottom));
                 if (ShowBarNumber)
                 {
                     TextLayout textLayout = TextLayoutCache.Get((bar + 1).ToString(),
@@ -222,7 +253,7 @@ public class TickBackground : Control
             // 分度不能整除一拍时，节拍线与跨拍的吸附线分别绘制。
             int ticksPerLine = ticksPerBeat % snapUnit == 0 ? snapUnit : ticksPerBeat;
 
-            if (nextBarTick > leftTick)
+            if (gridBottom > rulerHeight && nextBarTick > leftTick)
             {
                 // 节拍或细分线低于最小线距时不绘制，避免缩小时挤成一片。
                 if (ticksPerLine >= minLineTick)
@@ -233,7 +264,7 @@ public class TickBackground : Control
                         // 节拍实线、吸附虚线
                         IPen pen = snapRemainingTicks != 0 ? snapGridPen : beatPen;
                         x = Math.Round(tick * TickWidth - pixelOffset) + 0.5;
-                        context.DrawLine(pen, new Point(x, rulerHeight), new Point(x, Bounds.Height + 0.5));
+                        context.DrawLine(pen, new Point(x, rulerHeight), new Point(x, gridBottom));
                     }
                 }
 
@@ -245,7 +276,7 @@ public class TickBackground : Control
                     {
                         if ((tick - barTick) % ticksPerBeat == 0) continue;
                         x = Math.Round(tick * TickWidth - pixelOffset) + 0.5;
-                        context.DrawLine(snapGridPen, new Point(x, rulerHeight), new Point(x, Bounds.Height + 0.5));
+                        context.DrawLine(snapGridPen, new Point(x, rulerHeight), new Point(x, gridBottom));
                     }
                 }
             }

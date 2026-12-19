@@ -104,6 +104,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 ct.ThrowIfCancellationRequested();
                 PostToUI(() => { InitState = L.S("Splash.DocManager"); ProgressPercent = 42; });
                 int pendingDeletionFailures = await PluginManagementService.ApplyPendingDeletionsAsync();
+                bool updatingPlugins = PluginManagementService.HasPendingUpdates;
+                int pendingUpdateFailures = await PluginManagementService.ApplyPendingUpdatesAsync();
                 int pendingDataClearFailures = await PluginDataService.ApplyPendingAsync();
                 await PluginActivationService.PrepareStartupAsync();
                 DocManager.Inst.PluginFileFilter = path =>
@@ -118,6 +120,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 PostToUI(() => { InitState = L.S("Splash.Phonemizer"); ProgressPercent = 57; });
                 EnsureBuiltinLoaded();
                 SingerPluginService.Initialize();
+                pendingUpdateFailures += await PluginManagementService.FinishPendingUpdatesAsync();
+                if (updatingPlugins) await ServiceHub.FlushFileSystemAsync();
                 await Task.Run(PluginInformationService.CacheRegistrations);
                 Log.Information("插件加载完成");
 
@@ -160,6 +164,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                     PluginLoadErrorReporter.Instance.ShowPendingErrors();
                     if (pendingDeletionFailures > 0)
                         ToastService.Enqueue(L.S("PluginManager.PendingDeletionFailed"));
+                    if (pendingUpdateFailures > 0)
+                        ToastService.Enqueue(L.S("PluginManager.PendingUpdateFailed"));
                     if (pendingDataClearFailures > 0)
                         ToastService.Enqueue(L.S("PluginDetails.DataClearFailed"));
                 });

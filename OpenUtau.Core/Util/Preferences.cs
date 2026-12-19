@@ -445,6 +445,9 @@ namespace OpenUtau.Core.Util {
             /// </summary>
             public string AudioBackend = string.Empty;
 
+            /// <summary>在 Android 上请求 AudioTrack 低延迟输出。</summary>
+            public bool AudioTrackLowLatency = true;
+
             /// <summary>
             /// Theme color mode: 0 = FollowSystem, 1 = Custom.
             /// </summary>
