@@ -21,6 +21,7 @@ namespace OpenUtauMobile.ViewModels
                 _useDesktopMouseInput = value;
                 this.RaisePropertyChanged(nameof(UseDesktopMouseInput));
                 this.RaisePropertyChanged(nameof(IsDesktopTuning));
+                InvalidateMaxOffsets();
                 ApplyViewportLimits();
                 RebuildPianoRollContextActions();
                 RequestInvalidateVisual?.Invoke();

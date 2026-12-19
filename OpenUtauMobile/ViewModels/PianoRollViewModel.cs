@@ -241,7 +241,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
     /// <summary>
     /// 手势解释器，供 NotesCanvas 等视图组件复用
     /// </summary>
-    public GestureInterpreter Gesture { get; private set; } = new(enableAxisLock: true);
+    public GestureInterpreter Gesture { get; private set; } = new(enableAxisLock: true, uniformScale: true);
 
     /// <summary>
     /// 多选模式下选区起始 Tick（相对于 EditingVoicePart）。
@@ -410,7 +410,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
 
     /// <summary>
     /// 若缓存有效直接返回，否则重算。
-    /// MaxTickOffset：分片末尾 + 余量 - 可见宽度（Tick），以绝对 Tick 为单位。
+    /// MaxTickOffset：保留末尾余量，并保证移动端固定播放线能到达内容末尾。
     /// MaxKeyOffset：当 C0 恰好对齐屏幕底端时的偏移值。
     ///   计算公式：KeyOffset_max = MaxTone - 1 - visibleKeys
     ///   其中 visibleKeys = screenHeight / KeyHeight（屏幕能显示的键数）
@@ -420,8 +420,10 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         if (!_maxOffsetsDirty) return;
         int resolution = DocManager.Inst.Project.resolution;
         double visibleTicks = TickWidth > 0 ? _noteAreaWidth / TickWidth : 0;
-        _cachedMaxTickOffset = Math.Max( // 最大X滚动偏移
-            MinTickOffset,
+        // MinTickOffset 对齐第 0 Tick，向右滚动整个内容长度即可让末尾对齐播放线。
+        double requiredOffset = UseDesktopMouseInput ? MinTickOffset : MinTickOffset + ContentEndTick;
+        _cachedMaxTickOffset = Math.Max(
+            requiredOffset,
             ContentEndTick + ViewConstants.SpareQuarterCount * resolution - visibleTicks);
 
         // 计算 KeyOffset 的最大值：使 C0 恰好出现在屏幕底部
@@ -2286,24 +2288,23 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         EndPitchStroke();
         InterruptPanMotionIfRunning();
 
-        // X 轴：保持 center Tick 不变
-        int centerTick = PointXToTick(center.X);
-        double newTickWidth = Math.Clamp(TickWidth * scaleX,
-            ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax);
-        TickOffset = centerTick - center.X / newTickWidth;
-        ApplyHorizontalZoom(newTickWidth);
+        // 双轴共用一个倍率，任一轴到达边界时同时停止缩放，避免另一轴继续拉伸。
+        if (scaleX == scaleY && scaleX != 1)
+        {
+            scaleX = scaleY = Math.Clamp(scaleX,
+                Math.Max(ViewConstants.PianoRollTickWidthMin / TickWidth, ViewConstants.NoteHeightMin / KeyHeight),
+                Math.Min(ViewConstants.PianoRollTickWidthMax / TickWidth, ViewConstants.NoteHeightMax / KeyHeight));
+        }
 
-        // Y 轴：保持 center Tone 不变
-        double centerTone = PointYToPitch(center.Y);
-        double newKeyHeight = Math.Clamp(KeyHeight * scaleY,
-            ViewConstants.NoteHeightMin, ViewConstants.NoteHeightMax);
-
-        KeyOffset = Math.Max(0, ViewConstants.MaxTone - 0.5 - centerTone - center.Y / newKeyHeight);
-        KeyHeight = newKeyHeight;
-
-        // 双指平移
-        TickOffset -= panDelta.X / newTickWidth;
-        KeyOffset = Math.Max(0, KeyOffset - panDelta.Y / newKeyHeight);
+        // 将上一帧指心下的连续坐标映射到当前指心，避免逐帧取整造成漂移。
+        Point previousCenter = center - panDelta;
+        double tick = TickOffset + previousCenter.X / TickWidth;
+        double key = KeyOffset + previousCenter.Y / KeyHeight;
+        ApplyHorizontalZoom(Math.Clamp(TickWidth * scaleX,
+            ViewConstants.PianoRollTickWidthMin, ViewConstants.PianoRollTickWidthMax));
+        KeyHeight = Math.Clamp(KeyHeight * scaleY, ViewConstants.NoteHeightMin, ViewConstants.NoteHeightMax);
+        TickOffset = tick - center.X / TickWidth;
+        KeyOffset = key - center.Y / KeyHeight;
 
         InvalidateMaxOffsets();
         ApplyViewportLimits();

@@ -72,7 +72,7 @@ public class GestureInterpreter
     /// 相近 → 双轴同步；双轴都太近 → 放弃缩放（只保留平移）。
     /// 策略在整轮捏合期间固定不变。
     /// </param>
-    /// <param name="uniformScale">按双指欧氏距离等比缩放，优先于锁轴；默认仍使用现有分轴行为。</param>
+    /// <param name="uniformScale">双轴缩放时按两指直线距离计算共同倍率，保留单轴锁定和纯平移。</param>
     public GestureInterpreter(bool enableAxisLock = false, bool uniformScale = false)
     {
         EnableAxisLock = enableAxisLock;
@@ -481,7 +481,7 @@ public class GestureInterpreter
             return;
         }
 
-        if (UniformScale)
+        if (UniformScale && (!EnableAxisLock || _pinchAxisMode == PinchAxisMode.Both))
         {
             scaleX = scaleY = distance / _pinchPrevDistance;
         }
@@ -500,7 +500,6 @@ public class GestureInterpreter
                 case PinchAxisMode.LockX:
                     scaleX = 1.0;
                     break;
-                    // Both：双轴透传，不修改
             }
         }
 
