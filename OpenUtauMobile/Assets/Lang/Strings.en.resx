@@ -415,6 +415,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>Select audio output backend. Auto will choose the best backend for the platform</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack low latency mode</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Reduces playback latency but may use more power. Restart the app to apply.</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>Output Device</value>
   </data>

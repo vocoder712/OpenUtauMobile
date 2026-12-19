@@ -415,6 +415,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>选择音频输出后端，自动将根据平台选择最佳后端</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack 低延迟模式</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>缩短播放延迟，可能增加耗电。重启应用后生效。</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>输出设备</value>
   </data>

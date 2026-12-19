@@ -9,6 +9,7 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using OpenUtau.Audio;
 using OpenUtau.Core;
+using OpenUtauMobile.Services.Performance;
 using OpenUtauMobile.Tools;
 using Serilog;
 using Debug = System.Diagnostics.Debug;
@@ -16,17 +17,24 @@ using Stream = Android.Media.Stream;
 
 namespace OpenUtauMobile.Android.Services.Audio
 {
-    public class AudioTrackOutput : IAudioOutput
+    public class AudioTrackOutput : IAudioOutput, IAudioLatencySource
     {
         private readonly AudioTrack? _audioTrack;
         private Thread? _playbackThread; // 播放线程
-        private bool _isPlaying; // 播放线程是否正在进行
+        private volatile bool _isPlaying; // 播放线程是否正在进行
+        private volatile int _submittedFrames; // 与播放头同步回绕，包含阻塞写入中的帧
         private readonly bool _isInitialized; // 是否已初始化
+        private readonly AudioTimestamp _timestamp = new();
+        private long _nextCalibrationFrame;
+        private long _presentationDelayFrames;
+        private long _lastPresentedFrame;
 
         private ISampleProvider? _sampleProvider; // 样本提供器成员
-        private readonly int _bufferSize; // 缓冲区大小
+        private readonly int _sampleRate;
+        private readonly int _samplesPerWrite;
         private const Encoding WaveFormat = Encoding.PcmFloat;
-        private const int SampleRate = 44100;
+        private const int ProjectSampleRate = 44100;
+        private const int Channels = 2;
 
         /// <summary>
         /// 获取当前播放状态
@@ -46,6 +54,19 @@ namespace OpenUtauMobile.Android.Services.Audio
             }
         }
         public int DeviceNumber { get; set; } = 0; // Android不能选择设备
+
+        /// <summary>从音源取出但播放头尚未经过的音频时长，单位为毫秒。</summary>
+        public double? OutputLatencyMilliseconds
+        {
+            get
+            {
+                if (!_isPlaying || _audioTrack == null) return null;
+
+                int playedFrames = _audioTrack.PlaybackHeadPosition;
+                int queuedFrames = unchecked(_submittedFrames - playedFrames);
+                return Math.Max(0, queuedFrames) * 1000.0 / _sampleRate;
+            }
+        }
         
         /// <summary>
         /// 列出可用播放设备
@@ -86,22 +107,34 @@ namespace OpenUtauMobile.Android.Services.Audio
             return deviceList;
         }
 
-        /// <summary>
-        /// 获取当前播放位置
-        /// </summary>
-        /// <returns></returns>
+        /// <summary>按设备呈现时间校正播放头，再换算为工程的单声道浮点字节位置。</summary>
         public long GetPosition()
         {
-            if (_audioTrack == null) return 0; // 如果AudioTrack为空则返回0
+            if (_audioTrack == null) return 0;
 
-            // PlaybackHeadPosition返回的是帧数，一帧是所有声道的一个样本
-            // 需要乘以每帧字节数来获得字节位置
-            // 在PcmFloat格式下，每个样本是4字节(float)，立体声是2个通道
-            long framesPlayed = _audioTrack.PlaybackHeadPosition;
-            const int bytesPerFrame = 2 * sizeof(float); // 立体声 * 每个样本4字节(float)
+            long head = (uint)_audioTrack.PlaybackHeadPosition;
+            if (_isPlaying && head >= _nextCalibrationFrame)
+            {
+                // 播放头已排除了待写入和排队中的帧，只补偿混音器到设备呈现之间的偏差。
+                _nextCalibrationFrame = head + _sampleRate / 10;
+                if (_audioTrack.GetTimestamp(_timestamp) && _timestamp.FramePosition > 0)
+                {
+                    long elapsedNs = Java.Lang.JavaSystem.NanoTime() - _timestamp.NanoTime;
+                    long presented = _timestamp.FramePosition + elapsedNs * _sampleRate / 1_000_000_000;
+                    head = (uint)_audioTrack.PlaybackHeadPosition;
+                    // 续播初期可能仍返回暂停前的时间戳，外推后超前于播放头时保留原补偿。
+                    if (presented <= head)
+                    {
+                        _presentationDelayFrames = head - presented;
+                        _nextCalibrationFrame = head + 10 * _sampleRate;
+                        Log.Debug("播放指针补偿 {DelayMs:F1} ms", _presentationDelayFrames * 1000.0 / _sampleRate);
+                    }
+                }
+            }
 
-            // 返回采样数（以单个声道计）
-            return framesPlayed * bytesPerFrame / 2;
+            // 首次校准或延迟增大时让指针短暂停留，避免倒退。
+            _lastPresentedFrame = Math.Min(head, Math.Max(_lastPresentedFrame, head - _presentationDelayFrames));
+            return _lastPresentedFrame * ProjectSampleRate / _sampleRate * sizeof(float);
         }
 
         public AudioTrackOutput()
@@ -110,8 +143,12 @@ namespace OpenUtauMobile.Android.Services.Audio
             try
             {
                 const ChannelOut channelOut = ChannelOut.Stereo;
-                // 获取最小缓冲区大小
-                _bufferSize = AudioTrack.GetMinBufferSize(SampleRate, channelOut, WaveFormat);
+                bool lowLatency = OperatingSystem.IsAndroidVersionAtLeast(26)
+                    && OpenUtau.Core.Util.Preferences.Default.AudioTrackLowLatency;
+                // 低延迟通道匹配设备采样率，普通模式沿用工程采样率和整块写入。
+                _sampleRate = lowLatency ? AudioTrack.GetNativeOutputSampleRate(Stream.Music) : ProjectSampleRate;
+                int bufferSize = AudioTrack.GetMinBufferSize(_sampleRate, channelOut, WaveFormat);
+                _samplesPerWrite = lowLatency ? _sampleRate / 100 * Channels : bufferSize / sizeof(float);
 
                 // 首先创建 AudioAttributes 实例
                 AudioAttributes? audioAttributes = null;
@@ -133,7 +170,7 @@ namespace OpenUtauMobile.Android.Services.Audio
                 try
                 {
                     audioFormat = new AudioFormat.Builder()
-                        .SetSampleRate(SampleRate)?
+                        .SetSampleRate(_sampleRate)?
                         .SetChannelMask(channelOut)
                         .SetEncoding(WaveFormat)?
                         .Build();
@@ -152,20 +189,29 @@ namespace OpenUtauMobile.Android.Services.Audio
                         AudioTrack.Builder builder = new();
                         builder.SetAudioAttributes(audioAttributes);
                         builder.SetAudioFormat(audioFormat);
-                        builder.SetBufferSizeInBytes(_bufferSize);
+                        builder.SetBufferSizeInBytes(bufferSize);
                         builder.SetTransferMode(AudioTrackMode.Stream); // 流式传输模式
+                        if (lowLatency)
+                        {
+                            builder.SetPerformanceMode(AudioTrackPerformanceMode.LowLatency);
+                        }
                         _audioTrack = builder.Build();
                         _isInitialized = _audioTrack != null;
+                        if (lowLatency && _audioTrack?.PerformanceMode == AudioTrackPerformanceMode.LowLatency)
+                        {
+                            // 低延迟通道保留两个 10 ms 写入块。
+                            _audioTrack.SetBufferSizeInFrames(_sampleRate / 50);
+                        }
                     }
                     else
                     {
                         // 对于Android6以下版本，使用旧的构造函数
                         _audioTrack = new AudioTrack(
                             Stream.Music,
-                            SampleRate,
+                            _sampleRate,
                             channelOut,
                             WaveFormat,
-                            _bufferSize,
+                            bufferSize,
                             AudioTrackMode.Stream);
                         _isInitialized = _audioTrack.State == AudioTrackState.Initialized;
                     }
@@ -182,7 +228,7 @@ namespace OpenUtauMobile.Android.Services.Audio
                     _audioTrack.SetVolume(1f);
                 }
 
-                Log.Information("AudioTrackOutput初始化！: \nsampleRate={SampleRate}, channelOut={ChannelOut}, _waveFormat={WaveFormat}, _bufferSize={BufferSize}", SampleRate, channelOut, WaveFormat, _bufferSize);
+                Log.Information("AudioTrack 初始化：采样率 {SampleRate} Hz，缓冲区 {BufferFrames} 帧", _sampleRate, _audioTrack?.BufferSizeInFrames);
             }
             catch (Exception ex)
             {
@@ -204,9 +250,9 @@ namespace OpenUtauMobile.Android.Services.Audio
         /// <param name="sampleProvider"></param>
         public void Init(ISampleProvider sampleProvider)
         {
-            if (sampleProvider.WaveFormat.SampleRate != SampleRate)
+            if (sampleProvider.WaveFormat.SampleRate != _sampleRate)
             {
-                sampleProvider = new WdlResamplingSampleProvider(sampleProvider, SampleRate);
+                sampleProvider = new WdlResamplingSampleProvider(sampleProvider, _sampleRate);
             }
             _sampleProvider = sampleProvider.ToStereo();
         }
@@ -227,6 +273,13 @@ namespace OpenUtauMobile.Android.Services.Audio
         {
             if (_isPlaying || !_isInitialized || _audioTrack == null || _sampleProvider == null) return; // 如果正在播放或未初始化则返回
 
+            // 等待设备时钟启动，暂停续播时沿用上次测得的偏差。
+            _nextCalibrationFrame = (uint)_audioTrack.PlaybackHeadPosition + _sampleRate / 10;
+            if (_audioTrack.PlayState == PlayState.Stopped)
+            {
+                _lastPresentedFrame = 0;
+                _presentationDelayFrames = 0;
+            }
             _isPlaying = true; // 设置为正在播放
             _audioTrack.SetVolume(1f);
             _audioTrack.Play(); // 播放
@@ -246,7 +299,7 @@ namespace OpenUtauMobile.Android.Services.Audio
                 return;
             }
 
-            float[] buffer = new float[_bufferSize / 4]; // 缓冲区大小
+            float[] buffer = new float[_samplesPerWrite];
 
             while (_isPlaying)
             {
@@ -254,12 +307,20 @@ namespace OpenUtauMobile.Android.Services.Audio
                 if (samplesRead <= 0)
                 {
                     _isPlaying = false;
+                    _submittedFrames = 0;
                     _audioTrack?.Stop();
                     break;
                 }
                 if (_audioTrack != null) // 再次检查以确保在循环过程中没有被释放
                 {
+                    // 阻塞写入期间播放头仍在前进，先计入整批数据，短写或失败时再按实际写入量修正。
+                    int previousFrames = _submittedFrames;
+                    _submittedFrames = unchecked(previousFrames + samplesRead / Channels);
                     int result = _audioTrack.Write(buffer, 0, samplesRead, WriteMode.Blocking);
+                    if (result != samplesRead)
+                    {
+                        _submittedFrames = unchecked(previousFrames + Math.Max(0, result) / Channels);
+                    }
                     if (result < 0)
                     {
                         Log.Warning("AudioTrack异常: {Result}", result);
@@ -332,6 +393,7 @@ namespace OpenUtauMobile.Android.Services.Audio
                     _playbackThread.Join(); // 等待播放线程结束
                 }
 
+                _submittedFrames = 0;
                 _audioTrack?.Stop(); // 停止
             }
             catch (Exception e)

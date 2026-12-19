@@ -677,6 +677,14 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     [Reactive]
     public AudioBackendOption? SelectedAudioBackend { get; set; }
 
+    /// <summary>Android 8 及以上的自动选择和 AudioTrack 后端支持低延迟设置。</summary>
+    public bool ShowAudioTrackLowLatency => OperatingSystem.IsAndroidVersionAtLeast(26)
+        && SelectedAudioBackend?.Value is "" or "AudioTrack";
+
+    /// <summary>下次初始化 AudioTrack 时是否请求低延迟输出。</summary>
+    [Reactive]
+    public bool AudioTrackLowLatency { get; set; }
+
     /// <summary>可用音频设备列表。</summary>
     [Reactive]
     public IReadOnlyList<AudioDeviceOption> AvailableAudioDevices { get; set; } = [];
@@ -1578,15 +1586,26 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         string savedBackend = Preferences.Default.AudioBackend;
         SelectedAudioBackend = AvailableAudioBackends.FirstOrDefault(b => b.Value == savedBackend)
                                ?? AvailableAudioBackends[0]; // 默认为自动
+        AudioTrackLowLatency = Preferences.Default.AudioTrackLowLatency;
 
         // 监听音频后端变化
         this.WhenAnyValue(x => x.SelectedAudioBackend)
             .WhereNotNull()
             .DistinctUntilChanged(option => option.Value)
+            .Do(_ => this.RaisePropertyChanged(nameof(ShowAudioTrackLowLatency)))
             .Skip(1)
             .Subscribe(opt =>
             {
                 Preferences.Default.AudioBackend = opt.Value;
+                Preferences.Save();
+            })
+            .DisposeWith(_disposables);
+
+        this.WhenAnyValue(x => x.AudioTrackLowLatency)
+            .Skip(1)
+            .Subscribe(enabled =>
+            {
+                Preferences.Default.AudioTrackLowLatency = enabled;
                 Preferences.Save();
             })
             .DisposeWith(_disposables);

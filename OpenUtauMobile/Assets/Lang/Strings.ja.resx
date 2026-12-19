@@ -415,6 +415,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>オーディオ出力バックエンドを選択します。自動はプラットフォームに最適なバックエンドを選択します</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack 低遅延モード</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>再生の遅延を抑えますが、消費電力が増える場合があります。アプリの再起動後に反映されます。</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>出力デバイス</value>
   </data>

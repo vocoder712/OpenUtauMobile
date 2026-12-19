@@ -356,6 +356,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>Выберите бэкенд аудиовыхода. Режим «Авто» выберет лучший вариант для платформы</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>Низкая задержка AudioTrack</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Уменьшает задержку воспроизведения, но может увеличить расход заряда. Перезапустите приложение, чтобы применить настройку.</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>Устройство вывода</value>
   </data>

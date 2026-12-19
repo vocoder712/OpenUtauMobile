@@ -356,6 +356,12 @@
   <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
     <value>Виберіть бекенд аудіовиходу. Режим «Авто» вибере найкращий варіант для платформи</value>
   </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>Низька затримка AudioTrack</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Зменшує затримку відтворення, але може збільшити споживання енергії. Щоб застосувати зміни, перезапустіть застосунок.</value>
+  </data>
   <data name="Settings.Render.OutputDevice" xml:space="preserve">
     <value>Пристрій виведення</value>
   </data>
