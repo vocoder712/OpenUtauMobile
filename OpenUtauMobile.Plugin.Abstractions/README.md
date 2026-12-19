@@ -4,11 +4,7 @@
 
 ## 插件版本与宿主兼容性
 
-OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.Abstractions` 和向插件提供的 `OpenUtau.Core` API。宿主在加载 DLL 前读取 `SingerPluginAttribute` 中声明的契约版本，只接受闭区间 `[MinimumCompatibleVersion, Version]` 内的版本。当前契约版本为 **6**，最低兼容版本为 **4**。使用契约 3 或更早版本的歌手插件需要更新并重新编译。
-
-契约 6 新增 `ISingerActionProvider`。提供方可为每个歌手声明操作、说明、确认文案和危险标记。宿主在用户确认后执行操作，并刷新歌手列表。
-
-契约 5 新增安装源原始路径、终止安装的错误标记、资源异常歌手的保留选项，以及单选按钮和选项说明。
+OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.Abstractions` 和向插件提供的 `OpenUtau.Core` API。宿主在加载 DLL 前读取 `SingerPluginAttribute` 中声明的契约版本，只接受闭区间 `[MinimumCompatibleVersion, Version]` 内的版本。版本范围由 [`SingerPluginContract`](PluginContracts.cs) 定义，各版本的变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 | 宿主变更 | 契约版本规则 |
 | --- | --- |
@@ -16,7 +12,10 @@ OpenUtau Mobile 歌手插件的契约版本同时覆盖 `OpenUtauMobile.Plugin.A
 | 在 Abstractions 或 Core 中新增插件可用的 API | 提升当前版本 `Version`，最低兼容版本保持原值 |
 | Abstractions 或 Core 的插件 API 发生破坏性变更 | 提升当前版本 `Version`，将 `MinimumCompatibleVersion` 提升到该版本 |
 
-省略 `SingerPluginAttribute` 的 `contractVersion` 参数时，编译器会写入所引用 SDK 的 `SingerPluginContract.Version`。如果插件只使用较早版本已经提供的契约和 Core API，并已在该版本的宿主验证运行，可以显式声明较早的版本，例如 `[assembly: SingerPlugin(typeof(PluginEntry), contractVersion: 4)]`。插件仍需使用宿主提供的程序集，程序集版本和插件自身的发布版本各自独立。
+省略 `SingerPluginAttribute` 的 `contractVersion` 参数时，编译器会写入所引用 SDK 的 `SingerPluginContract.Version`。如果插件只使用较早版本已经提供的契约和 Core API，并已在该版本的宿主验证运行，可以通过 `contractVersion` 显式声明该版本。插件仍需使用宿主提供的程序集，程序集版本和插件自身的发布版本各自独立。
+
+> [!WARNING]
+> 歌手插件特性目前处在早期实验性开发阶段，契约版本和 API 会经常发生破坏性变更。
 
 传统 OpenUtau 插件沿用原有的加载规则，无需声明 OpenUtau Mobile 歌手插件契约版本。
 
@@ -165,7 +164,7 @@ dotnet build DummyPlugin.csproj -c Release
 
 产物为 `bin/Release/net10.0/DummyPlugin.dll`。宿主源码位于其他目录时，可在构建命令中传入 `-p:OpumRoot="宿主源码绝对路径"`。
 
-在 OpenUtau Mobile 的“插件管理”中安装该 DLL，重启后查看插件详情中的身份和加载状态。也可将 DLL 放入 `DataPath/Plugins`，在插件管理中启用后重启。更新时先卸载旧 DLL 并重启，再安装新 DLL。
+在 OpenUtau Mobile 的“插件管理”中安装该 DLL，重启后查看插件详情中的身份和加载状态。也可将 DLL 放入 `DataPath/Plugins`，在插件管理中启用后重启。更新流程见[更新 DLL](#更新-dll)。
 
 ### 4. 接入可合成歌手
 
