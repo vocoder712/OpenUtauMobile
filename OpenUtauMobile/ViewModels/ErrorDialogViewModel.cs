@@ -84,10 +84,19 @@ public class ErrorDialogViewModel : PopupViewModelBase
         });
     }
 
-    /// <summary>复制与展开详情完全相同的报告，不另行拼接或截断。</summary>
+    /// <summary>在完整报告前附加系统和构建信息，仅用于复制。</summary>
     private async Task CopyErrorAsync()
     {
-        bool copied = await ServiceHub.ClipboardService.SetTextAsync(ReportText);
+        string report = $"""
+            OS: {AppLogging.SystemInfo.Type}
+            OS Version: {AppLogging.SystemInfo.Version}
+            CPU: {AppLogging.SystemInfo.Architecture}
+            OPUM Version: {AppLogging.AppVersion}
+            Build: {AppLogging.BuildNumber}
+
+            {ReportText}
+            """;
+        bool copied = await ServiceHub.ClipboardService.SetTextAsync(report);
         ToastService.Enqueue(L.S(copied
             ? "ErrorDialog.CopySucceeded"
             : "ErrorDialog.CopyFailed"));
