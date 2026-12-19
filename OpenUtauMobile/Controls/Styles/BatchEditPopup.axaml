@@ -23,23 +23,6 @@
         <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
     </Style>
 
-    <Style Selector="Border.BatchEditItem">
-        <Setter Property="Margin" Value="0,4" />
-        <Setter Property="Padding" Value="{x:Static foundation:LayoutTokens.InsetSM}" />
-        <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainerLow}" />
-        <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
-    </Style>
-
-    <Style Selector="Border.BatchEditItemIcon">
-        <Setter Property="Grid.RowSpan" Value="2" />
-        <Setter Property="Width" Value="{x:Static localTokens:BatchEditTokens.ItemIconSize}" />
-        <Setter Property="Height" Value="{x:Static localTokens:BatchEditTokens.ItemIconSize}" />
-        <Setter Property="Background" Value="{DynamicResource Sem.Color.PrimaryContainer}" />
-        <Setter Property="CornerRadius" Value="999" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Top" />
-    </Style>
-
     <Style Selector="TextBlock.BatchEditItemTitle">
         <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyLSize}" />
         <Setter Property="FontWeight" Value="SemiBold" />

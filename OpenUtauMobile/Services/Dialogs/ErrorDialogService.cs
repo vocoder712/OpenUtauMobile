@@ -43,7 +43,13 @@ public static class ErrorDialogService
     {
         if (_show == null) return;
         Func<ErrorDialogViewModel, Task> capture = _show;
-        Dispatcher.UIThread.Post(() => _ = capture(vm));
+        _ = Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            // 内核可能在后台任务返回前就发出错误通知，此时宿主仍在显示加载窗。
+            while (LoadingPopupService.PopupClosed is { IsCompleted: false } popup)
+                await popup;
+            if (_show == capture) await capture(vm);
+        });
     }
 
     public static void OpenDependencyManager()

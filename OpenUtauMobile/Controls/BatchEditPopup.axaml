@@ -22,18 +22,10 @@
     <UserControl.Resources>
         <!-- Action 项目模板 -->
         <DataTemplate x:Key="BatchEditItemTemplate" x:DataType="vm:BatchEditItemViewModel">
-            <Border Classes="BatchEditItem">
+            <Border Classes="Segment" Padding="16,10">
                 <Grid Classes="BatchEditItemLayout" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
-                    <Border
-                        Grid.Row="0"
-                        Grid.Column="0"
-                        Classes="BatchEditItemIcon">
-                        <iconPacks:PackIconPhosphorIcons
-                            Kind="{Binding Icon}"
-                            Width="{x:Static semantic:IconTokens.Standard}" Height="{x:Static semantic:IconTokens.Standard}"
-                            Foreground="{DynamicResource Sem.Color.OnPrimaryContainer}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center" />
+                    <Border Classes="SegmentLeadingIcon" Grid.RowSpan="2" VerticalAlignment="Top">
+                        <iconPacks:PackIconPhosphorIcons Kind="{Binding Icon}" />
                     </Border>
                     <TextBlock
                         Grid.Row="0"
@@ -103,10 +95,10 @@
                                 <Border Classes="BatchEditPinnedGroup" IsVisible="{Binding HasPinnedLyrics}">
                                     <StackPanel>
                                         <TextBlock Classes="BatchEditPinnedHeader" Text="{DynamicResource BatchEdit.Pinned}" />
-                                        <ItemsControl ItemsSource="{Binding PinnedLyricActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
+                                        <ItemsControl Classes="SegmentedList" ItemsSource="{Binding PinnedLyricActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
                                     </StackPanel>
                                 </Border>
-                                <ItemsControl ItemsSource="{Binding LyricActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
+                                <ItemsControl Classes="SegmentedList" ItemsSource="{Binding LyricActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
@@ -116,10 +108,10 @@
                                 <Border Classes="BatchEditPinnedGroup" IsVisible="{Binding HasPinnedNotes}">
                                     <StackPanel>
                                         <TextBlock Classes="BatchEditPinnedHeader" Text="{DynamicResource BatchEdit.Pinned}" />
-                                        <ItemsControl ItemsSource="{Binding PinnedNoteActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
+                                        <ItemsControl Classes="SegmentedList" ItemsSource="{Binding PinnedNoteActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
                                     </StackPanel>
                                 </Border>
-                                <ItemsControl ItemsSource="{Binding NoteActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
+                                <ItemsControl Classes="SegmentedList" ItemsSource="{Binding NoteActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
@@ -129,10 +121,10 @@
                                 <Border Classes="BatchEditPinnedGroup" IsVisible="{Binding HasPinnedReset}">
                                     <StackPanel>
                                         <TextBlock Classes="BatchEditPinnedHeader" Text="{DynamicResource BatchEdit.Pinned}" />
-                                        <ItemsControl ItemsSource="{Binding PinnedResetActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
+                                        <ItemsControl Classes="SegmentedList" ItemsSource="{Binding PinnedResetActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
                                     </StackPanel>
                                 </Border>
-                                <ItemsControl ItemsSource="{Binding ResetActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
+                                <ItemsControl Classes="SegmentedList" ItemsSource="{Binding ResetActions}" ItemTemplate="{StaticResource BatchEditItemTemplate}" />
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>

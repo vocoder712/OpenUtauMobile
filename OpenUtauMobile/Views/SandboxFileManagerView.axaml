@@ -20,9 +20,9 @@
             <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="16,8" />
-            <Setter Property="MinHeight" Value="72" />
-            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
+            <Setter Property="Padding" Value="4,10,16,10" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerS}" />
         </Style>
         <Style Selector="Border.SandboxFooter">
             <Setter Property="Padding" Value="20,12,20,16" />
@@ -43,7 +43,7 @@
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Background="{DynamicResource Sem.Color.Surface}">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Background="{DynamicResource Sem.Color.SurfaceContainer}">
         <Border Classes="TopBar">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
                 <Button Classes="TopBarBtn" Command="{Binding BackCommand}"
@@ -111,29 +111,27 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
-                                CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}" ClipToBounds="True"
-                                IsEnabled="{Binding !IsBusy}">
-                            <ItemsControl ItemsSource="{Binding Entries}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:SandboxFileItemViewModel">
-                                        <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="72" Margin="4,0">
+                        <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Entries}" IsEnabled="{Binding !IsBusy}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SandboxFileItemViewModel">
+                                    <!-- 文件选择、打开与更多操作共用同一行选中背景。 -->
+                                    <Border Classes="Segment TwoLine" Classes.selected="{Binding IsSelected}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" Margin="4,0">
                                             <CheckBox Theme="{StaticResource OpumSelectionCheckBox}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                       AutomationProperties.Name="{Binding Name}" />
                                             <Button Grid.Column="1" Classes="SandboxEntry"
                                                     Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}">
                                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
-                                                    <Panel VerticalAlignment="Center" Width="{x:Static semantic:IconTokens.Standard}"
-                                                           Height="{x:Static semantic:IconTokens.Standard}">
-                                                        <icons:PackIconPhosphorIcons Kind="Folder" IsVisible="{Binding IsDirectory}"
-                                                            Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                                        <icons:PackIconPhosphorIcons Kind="File" IsVisible="{Binding !IsDirectory}"
-                                                            Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                                    </Panel>
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" />
-                                                        <TextBlock Text="{Binding Details}" TextTrimming="CharacterEllipsis" FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
-                                                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                    <!-- 文件与目录复用同一图标底板。 -->
+                                                    <Border Classes="SegmentLeadingIcon">
+                                                        <Panel>
+                                                            <icons:PackIconPhosphorIcons Kind="Folder" IsVisible="{Binding IsDirectory}" />
+                                                            <icons:PackIconPhosphorIcons Kind="File" IsVisible="{Binding !IsDirectory}" />
+                                                        </Panel>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Classes="SegmentLabel" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="SegmentDetail" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                 </Grid>
                                             </Button>
@@ -151,10 +149,10 @@
                                                 </Button.Flyout>
                                             </Button>
                                         </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <StackPanel IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Spacing="{x:Static foundation:LayoutTokens.SpaceM}" Margin="0,32">
                             <icons:PackIconPhosphorIcons Kind="Folder" Width="48" Height="48" HorizontalAlignment="Center"
                                                            Foreground="{DynamicResource Sem.Color.Outline}" />

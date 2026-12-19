@@ -14,31 +14,6 @@
     d:DataContext="{d:DesignInstance Type=vm:PhonemizerPickerViewModel, IsDesignTimeCreatable=False}"
     x:DataType="vm:PhonemizerPickerViewModel"
     Classes="PopupDialogRoot DialogHeightList">
-    <UserControl.Styles>
-        <Style Selector="Button.PhonemizerEntry">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Padding" Value="16,10" />
-            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerS}" />
-            <Setter Property="Background" Value="{DynamicResource Sem.Color.Surface}" />
-            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
-        </Style>
-        <Style Selector="ItemsControl.PhonemizerEntries > ContentPresenter:nth-child(1) Button.PhonemizerEntry">
-            <Setter Property="CornerRadius" Value="16,16,4,4" />
-        </Style>
-        <Style Selector="ItemsControl.PhonemizerEntries > ContentPresenter:nth-last-child(1) Button.PhonemizerEntry">
-            <Setter Property="CornerRadius" Value="4,4,16,16" />
-        </Style>
-        <Style Selector="ItemsControl.PhonemizerEntries:singleitem Button.PhonemizerEntry, Button.PhonemizerEntry.Current">
-            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXL}" />
-        </Style>
-        <Style Selector="Button.PhonemizerEntry.Current">
-            <Setter Property="Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
-        </Style>
-        <Style Selector="Button.PhonemizerEntry TextBlock.PhonemizerDetail">
-            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-        </Style>
-    </UserControl.Styles>
     <dialogs:DialogShell CloseCommand="{Binding CancelCommand}" Header="{DynamicResource Picker.Phonemizer.Title}">
         <DockPanel>
             <StackPanel DockPanel.Dock="Top" Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
@@ -71,40 +46,28 @@
                 </ListBox>
                 <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto" AllowAutoHide="True" Padding="3,3,16,3">
-                    <ItemsControl Classes="PhonemizerEntries" ItemsSource="{Binding CurrentGroup.Items}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Spacing="2" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
+                    <ItemsControl Classes="SegmentedList" ItemsSource="{Binding CurrentGroup.Items}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PhonemizerPickerItem">
-                                <Button Classes="PhonemizerEntry" Classes.Current="{Binding IsCurrent}"
+                                <Button Classes="Segment" Classes.selected="{Binding IsCurrent}"
+                                        Classes.TwoLine="{Binding HasName}" Classes.ThreeLine="{Binding HasAuthor}"
                                         AutomationProperties.Name="{Binding AccessibleName}"
                                         Command="{Binding $parent[UserControl].((vm:PhonemizerPickerViewModel)DataContext).SelectPhonemizerCommand}"
                                         CommandParameter="{Binding Factory}">
                                     <!-- 文本列按可见字段决定高度，勾选标记独占右侧一列。 -->
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Text="{Binding Tag}" IsVisible="{Binding HasTag}"
-                                                       TextAlignment="Left" TextWrapping="Wrap"
-                                                       FontSize="{x:Static semantic:TypographyTokens.TitleSSize}"
-                                                       FontWeight="Medium" LineHeight="20" LetterSpacing="0.1" />
-                                            <TextBlock Classes="PhonemizerDetail" Text="{Binding Name}" IsVisible="{Binding HasName}"
-                                                       TextAlignment="Left" TextWrapping="Wrap"
-                                                       FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
-                                                       FontWeight="Normal" LineHeight="20" LetterSpacing="0.25" />
-                                            <TextBlock Classes="PhonemizerDetail" Text="{Binding Author, StringFormat='by {0}'}"
-                                                       IsVisible="{Binding HasAuthor}" TextAlignment="Left" TextWrapping="Wrap"
-                                                       FontSize="{x:Static semantic:TypographyTokens.BodySSize}"
-                                                       FontWeight="Normal" LineHeight="16" LetterSpacing="0.4" />
+                                        <StackPanel>
+                                            <TextBlock Classes="SegmentLabel" Text="{Binding Tag}" IsVisible="{Binding HasTag}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="SegmentDetail" Text="{Binding Name}" IsVisible="{Binding HasName}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="SegmentDetail" Text="{Binding Author, StringFormat='by {0}'}"
+                                                       IsVisible="{Binding HasAuthor}" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <icons:PackIconPhosphorIcons Grid.Column="1" Kind="Check"
                                                                      Width="{x:Static semantic:IconTokens.Compact}"
                                                                      Height="{x:Static semantic:IconTokens.Compact}"
                                                                      Foreground="{DynamicResource Sem.Color.OnSecondaryContainer}"
                                                                      IsVisible="{Binding IsCurrent}" VerticalAlignment="Center"
-                                                                     IsHitTestVisible="False" Margin="12,0,0,0" />
+                                                                     IsHitTestVisible="False" Margin="16,0,0,0" />
                                     </Grid>
                                 </Button>
                             </DataTemplate>

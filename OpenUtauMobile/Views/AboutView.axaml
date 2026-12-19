@@ -9,7 +9,7 @@
              x:Class="OpenUtauMobile.Views.AboutView"
              x:DataType="vm:AboutViewModel">
 
-    <Panel Background="{DynamicResource Sem.Color.Surface}">
+    <Panel Background="{DynamicResource Sem.Color.SurfaceContainer}">
         <DockPanel>
             <!-- Top Bar -->
             <Border DockPanel.Dock="Top" Classes="TopBar">

@@ -12,14 +12,6 @@
              x:Class="OpenUtauMobile.Views.ExportLogsView"
              x:DataType="vm:ExportLogsViewModel">
     <UserControl.Styles>
-        <Style Selector="Border.LogList">
-            <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainerLow}" />
-            <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXL}" />
-            <Setter Property="ClipToBounds" Value="True" />
-        </Style>
-        <Style Selector="Border.LogRow.selected">
-            <Setter Property="Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
-        </Style>
         <Style Selector="CheckBox.LogSelection">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -35,7 +27,7 @@
         </Style>
     </UserControl.Styles>
 
-    <Panel Background="{DynamicResource Sem.Color.Surface}">
+    <Panel Background="{DynamicResource Sem.Color.SurfaceContainer}">
         <DockPanel>
             <Border DockPanel.Dock="Top" Classes="TopBar">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
@@ -124,42 +116,29 @@
                                         Content="{DynamicResource ExportLogs.SelectNone}" />
                             </Grid>
                             <!-- 双行日志项共用一个选择区域，复选框与正文垂直居中。 -->
-                            <Border Classes="LogList">
-                                <Border.Resources>
+                            <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Logs}">
+                                <ItemsControl.Resources>
                                     <x:Double x:Key="CheckBoxMinHeight">72</x:Double>
-                                </Border.Resources>
-                                <ItemsControl ItemsSource="{Binding Logs}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:LogFileItemViewModel">
-                                            <Border Classes="LogRow" Classes.selected="{Binding IsSelected}">
-                                                <CheckBox Classes="LogSelection" Margin="16,0"
-                                                          AutomationProperties.Name="{Binding Name}"
-                                                          IsChecked="{Binding IsSelected, Mode=TwoWay}">
-                                                    <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"
-                                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
-                                                        <StackPanel Grid.Column="0"
-                                                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                            <TextBlock Text="{Binding Name}"
-                                                                       FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                                                       Foreground="{DynamicResource Sem.Color.OnSurface}"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{Binding Details}"
-                                                                       TextWrapping="Wrap"
-                                                                       FontSize="{x:Static semantic:TypographyTokens.BodyMSize}"
-                                                                       Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                                        </StackPanel>
-                                                        <TextBlock Grid.Column="1"
-                                                                   VerticalAlignment="Center"
-                                                                   Text="{Binding Size}"
-                                                                   FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
-                                                    </Grid>
-                                                </CheckBox>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Border>
+                                </ItemsControl.Resources>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LogFileItemViewModel">
+                                        <Border Classes="Segment TwoLine" Classes.selected="{Binding IsSelected}">
+                                            <CheckBox Classes="LogSelection" Margin="16,0"
+                                                      AutomationProperties.Name="{Binding Name}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center"
+                                                      ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Classes="SegmentLabel" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Classes="SegmentDetail" Text="{Binding Details}" TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Classes="SegmentMeta" VerticalAlignment="Center" Text="{Binding Size}" />
+                                                </Grid>
+                                            </CheckBox>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>

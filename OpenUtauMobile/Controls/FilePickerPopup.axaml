@@ -8,7 +8,6 @@
     xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
     xmlns:dialogs="clr-namespace:OpenUtauMobile.Controls"
     xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
-    xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
     mc:Ignorable="d"
     x:Class="OpenUtauMobile.Controls.FilePickerPopup"
     Name="Root"
@@ -177,7 +176,7 @@
                     VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled">
                     <Border Padding="24,0,24,16">
-                        <ItemsControl ItemsSource="{Binding Entries}">
+                        <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Entries}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <VirtualizingStackPanel />
@@ -186,47 +185,29 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:FilePickerEntry">
                                     <Button
-                                        Classes="FileEntry"
-                                        Margin="0,0,0,4"
+                                        Classes="Segment" Classes.selected="{Binding IsSelected}"
+                                        Classes.TwoLine="{Binding Item, Converter={StaticResource IsFile}}"
                                         Command="{Binding #Root.((vm:FilePickerBaseViewModel)DataContext).SelectItemCommand}"
                                         CommandParameter="{Binding Item}">
-                                        <Grid
-                                            ColumnDefinitions="38,*,Auto,Auto"
-                                            Height="44"
-                                            Margin="2,0">
-                                            <!-- 图标列 -->
-                                            <Panel
-                                                Grid.Column="0"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center">
-                                                <!-- 文件夹图标（目录） -->
-                                                <iconPacks:PackIconPhosphorIcons
-                                                    Width="{x:Static semantic:IconTokens.Compact}"
-                                                    Height="{x:Static semantic:IconTokens.Compact}"
-                                                    Kind="Folder"
-                                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                                    IsVisible="{Binding Item, Converter={StaticResource IsFile}, ConverterParameter=invert}" />
-                                                <!-- 文件图标 -->
-                                                <iconPacks:PackIconPhosphorIcons
-                                                    Width="{x:Static semantic:IconTokens.Compact}"
-                                                    Height="{x:Static semantic:IconTokens.Compact}"
-                                                    Kind="File"
-                                                    Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
-                                                    IsVisible="{Binding Item, Converter={StaticResource IsFile}}" />
-                                            </Panel>
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                            <!-- 文件与目录复用同一图标底板。 -->
+                                            <Border Classes="SegmentLeadingIcon" Margin="0,0,16,0">
+                                                <Panel>
+                                                    <iconPacks:PackIconPhosphorIcons Kind="Folder"
+                                                        IsVisible="{Binding Item, Converter={StaticResource IsFile}, ConverterParameter=invert}" />
+                                                    <iconPacks:PackIconPhosphorIcons Kind="File"
+                                                        IsVisible="{Binding Item, Converter={StaticResource IsFile}}" />
+                                                </Panel>
+                                            </Border>
                                             <!-- 文件名 + 大小副标题 -->
                                             <StackPanel
                                                 Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                <TextBlock
+                                                VerticalAlignment="Center">
+                                                <TextBlock Classes="SegmentLabel"
                                                     Text="{Binding Name}"
-                                                    FontSize="14"
                                                     TextTrimming="CharacterEllipsis" />
-                                                <TextBlock
+                                                <TextBlock Classes="SegmentDetail"
                                                     Text="{Binding Size, Converter={StaticResource FileSize}}"
-                                                    FontSize="11"
-                                                    Opacity="0.45"
                                                     IsVisible="{Binding Item, Converter={StaticResource IsFile}}" />
                                             </StackPanel>
                                             <!-- 多选时增加复选框，其余内容复用原文件行。 -->
@@ -240,12 +221,9 @@
                                             <!-- 目录右箭头 -->
                                             <iconPacks:PackIconPhosphorIcons
                                                 Grid.Column="2"
-                                                Width="14"
-                                                Height="14"
+                                                Classes="SegmentTrailingIcon"
                                                 Kind="CaretRight"
-                                                Opacity="0.3"
-                                                VerticalAlignment="Center"
-                                                Margin="4,0,6,0"
+                                                Margin="16,0,0,0"
                                                 IsVisible="{Binding Item, Converter={StaticResource IsFile}, ConverterParameter=invert}" />
                                         </Grid>
                                     </Button>

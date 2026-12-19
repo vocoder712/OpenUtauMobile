@@ -47,7 +47,6 @@ public sealed class BatchEditDescriptor
     public Func<UProject, string> DefaultValueFactory { get; init; } = _ => string.Empty;
     public double? Minimum { get; init; }
     public double? Maximum { get; init; }
-    public bool RequiresConfirmation { get; init; }
     public bool SupportsCancellation { get; init; }
     public bool RequiresNotes { get; init; } = true;
     public required Func<string, BatchEdit> Factory { get; init; }
@@ -118,7 +117,7 @@ public static class BatchEditCatalog
         TextParameter("remove-tail-note", BatchEditCategory.Notes,
             "BatchEdit.Action.RemoveTailNote", "BatchEdit.Parameter.Lyric",
             PackIconPhosphorIconsKind.MusicNotesMinus, BatchEditUiConstants.DefaultTailLyric,
-            value => new RemoveTailNote(value, "BatchEdit.Action.RemoveTailNote"), true),
+            value => new RemoveTailNote(value, "BatchEdit.Action.RemoveTailNote")),
         TextParameter("add-breath-note", BatchEditCategory.Notes,
             "BatchEdit.Action.AddBreathNote", "BatchEdit.Parameter.Lyric",
             PackIconPhosphorIconsKind.Wind, BatchEditUiConstants.DefaultBreathLyric,
@@ -146,7 +145,7 @@ public static class BatchEditCatalog
             _ => new AutoLegato()),
         NoParameter("fix-overlap", BatchEditCategory.Notes,
             "BatchEdit.Action.FixOverlap", PackIconPhosphorIconsKind.Intersect,
-            _ => new FixOverlap(), true),
+            _ => new FixOverlap()),
         NoParameter("common-note-copy", BatchEditCategory.Notes,
             "BatchEdit.Action.CommonNoteCopy", PackIconPhosphorIconsKind.Copy,
             _ => new CommonnoteCopy(text =>
@@ -178,32 +177,32 @@ public static class BatchEditCatalog
             _ => new LoadRenderedPitch(), supportsCancellation: true),
         NoParameter("bake-pitch", BatchEditCategory.Notes,
             "BatchEdit.Action.BakePitch", PackIconPhosphorIconsKind.CookingPot,
-            _ => new BakePitch(), true),
+            _ => new BakePitch()),
         NoParameter("refresh-real-curves", BatchEditCategory.Notes,
             "BatchEdit.Action.RefreshRealCurves", PackIconPhosphorIconsKind.ArrowsClockwise,
             _ => new RefreshRealCurves(), supportsCancellation: true),
 
         NoParameter("reset-pitch-bends", BatchEditCategory.Reset,
             "BatchEdit.Action.ResetPitchBends", PackIconPhosphorIconsKind.ArrowCounterClockwise,
-            _ => new ResetPitchBends(), true),
+            _ => new ResetPitchBends()),
         NoParameter("reset-expressions", BatchEditCategory.Reset,
             "BatchEdit.Action.ResetExpressions", PackIconPhosphorIconsKind.ArrowCounterClockwise,
-            _ => new ResetAllExpressions(), true),
+            _ => new ResetAllExpressions()),
         NoParameter("clear-vibratos", BatchEditCategory.Reset,
             "BatchEdit.Action.ClearVibratos", PackIconPhosphorIconsKind.WaveSine,
-            _ => new ClearVibratos(), true),
+            _ => new ClearVibratos()),
         NoParameter("reset-vibratos", BatchEditCategory.Reset,
             "BatchEdit.Action.ResetVibratos", PackIconPhosphorIconsKind.ArrowCounterClockwise,
-            _ => new ResetVibratos(), true),
+            _ => new ResetVibratos()),
         NoParameter("clear-timings", BatchEditCategory.Reset,
             "BatchEdit.Action.ClearTimings", PackIconPhosphorIconsKind.Timer,
-            _ => new ClearTimings(), true),
+            _ => new ClearTimings()),
         NoParameter("reset-aliases", BatchEditCategory.Reset,
             "BatchEdit.Action.ResetAliases", PackIconPhosphorIconsKind.ArrowCounterClockwise,
-            _ => new ResetAliases(), true),
+            _ => new ResetAliases()),
         NoParameter("reset-all", BatchEditCategory.Reset,
             "BatchEdit.Action.ResetAll", PackIconPhosphorIconsKind.ArrowCounterClockwise,
-            _ => new ResetAll(), true),
+            _ => new ResetAll()),
     ];
 
     private static BatchEditDescriptor NoParameter(
@@ -212,7 +211,6 @@ public static class BatchEditCatalog
         string titleKey,
         PackIconPhosphorIconsKind icon,
         Func<string, BatchEdit> factory,
-        bool requiresConfirmation = false,
         bool supportsCancellation = false,
         bool requiresNotes = true)
     {
@@ -222,7 +220,6 @@ public static class BatchEditCatalog
             Category = category,
             TitleKey = titleKey,
             Icon = icon,
-            RequiresConfirmation = requiresConfirmation,
             SupportsCancellation = supportsCancellation,
             RequiresNotes = requiresNotes,
             Factory = factory,
@@ -236,8 +233,7 @@ public static class BatchEditCatalog
         string parameterLabelKey,
         PackIconPhosphorIconsKind icon,
         string defaultValue,
-        Func<string, BatchEdit> factory,
-        bool requiresConfirmation = false)
+        Func<string, BatchEdit> factory)
     {
         return new BatchEditDescriptor
         {
@@ -248,7 +244,6 @@ public static class BatchEditCatalog
             ParameterKind = BatchEditParameterKind.Text,
             ParameterLabelKey = parameterLabelKey,
             DefaultValueFactory = _ => defaultValue,
-            RequiresConfirmation = requiresConfirmation,
             Factory = factory,
         };
     }

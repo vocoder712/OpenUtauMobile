@@ -1596,9 +1596,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>ピン留め</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>Confirm</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>Lyric</value>
   </data>
@@ -1620,8 +1617,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>Enter a valid number in the allowed range.</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>This operation changes or resets note data. Select Confirm to continue.</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>現在のレンダラーは「{0}」に対応していません。</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>Running {0}…</value>

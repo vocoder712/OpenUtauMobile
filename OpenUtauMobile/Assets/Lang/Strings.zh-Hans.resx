@@ -1599,9 +1599,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>置顶</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>确认</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>歌词</value>
   </data>
@@ -1623,8 +1620,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>请输入允许范围内的有效数字。</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>此操作会修改或重置音符数据，请再次点击“确认”继续。</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>当前渲染器不支持“{0}”。</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>正在执行“{0}”…</value>

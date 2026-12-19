@@ -140,10 +140,9 @@
                                        FontWeight="SemiBold"
                                        VerticalAlignment="Center" />
                         </Grid>
-                        <!-- 列表框 -->
+                        <!-- 最近项目的打开与删除操作共用分段背景。 -->
                         <Border Grid.Row="1"
                                 Margin="0,10,0,10"
-                                Background="{DynamicResource Sem.Color.SurfaceContainerLow}"
                                 CornerRadius="{x:Static foundation:ShapeTokens.CornerXL}"
                                 ClipToBounds="True">
 
@@ -161,45 +160,31 @@
                                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                                               HorizontalScrollBarVisibility="Disabled"
                                               IsVisible="{Binding RecentProjects.Count, Converter={StaticResource CountNonZero}}">
-                                    <ItemsControl ItemsSource="{Binding RecentProjects}" Padding="8,4">
+                                    <ItemsControl Classes="SegmentedList" ItemsSource="{Binding RecentProjects}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="x:String">
-                                                <Border Padding="0,0,4,0">
-                                                    <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                                <Border Classes="Segment TwoLine" Padding="0,0,4,0">
+                                                    <Grid ColumnDefinitions="*,Auto">
 
                                                         <!-- Clickable area -->
                                                         <Button Grid.Column="0"
                                                                 Classes="RecentItem"
                                                                 Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).OpenRecentCommand}"
                                                                 CommandParameter="{Binding .}">
-                                                            <Grid ColumnDefinitions="44,*" MinHeight="56">
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
                                                                 <!-- 图标 -->
-                                                                <Border Width="36" Height="36"
-                                                                        CornerRadius="{x:Static foundation:ShapeTokens.CornerL}"
-                                                                        Background="{DynamicResource Sem.Color.PrimaryContainer}"
-                                                                        HorizontalAlignment="Center"
-                                                                        VerticalAlignment="Center">
-                                                                    <iconPacks:PackIconPhosphorIcons Kind="File"
-                                                                            HorizontalAlignment="Center"
-                                                                            VerticalAlignment="Center"
-                                                                            Foreground="{DynamicResource Sem.Color.Primary}">
-                                                                    </iconPacks:PackIconPhosphorIcons>
+                                                                <Border Classes="SegmentLeadingIcon">
+                                                                    <iconPacks:PackIconPhosphorIcons Kind="File" />
                                                                 </Border>
 
                                                                 <!-- Name + directory -->
                                                                 <Border Padding="0,0,8,0" Grid.Column="1">
-                                                                    <StackPanel
-                                                                                VerticalAlignment="Center"
-                                                                                Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
-                                                                        <TextBlock
+                                                                    <StackPanel VerticalAlignment="Center">
+                                                                        <TextBlock Classes="SegmentLabel"
                                                                             Text="{Binding Converter={StaticResource PathToFileName}}"
-                                                                            FontSize="{x:Static semantic:TypographyTokens.BodyLSize}"
-                                                                            FontWeight="SemiBold"
                                                                             TextTrimming="CharacterEllipsis" />
-                                                                        <TextBlock
+                                                                        <TextBlock Classes="SegmentDetail"
                                                                             Text="{Binding Converter={StaticResource PathToDirectory}}"
-                                                                            FontSize="{x:Static semantic:TypographyTokens.LabelSSize}"
-                                                                            Opacity="0.50"
                                                                             TextTrimming="CharacterEllipsis" />
                                                                     </StackPanel>
                                                                 </Border>

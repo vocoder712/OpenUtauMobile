@@ -27,5 +27,7 @@
     <StyleInclude Source="/Themes/OpenUtauMobile/Styles/Components/Card.axaml" />
     <StyleInclude Source="/Themes/OpenUtauMobile/Styles/Components/DawKnob.axaml" />
     <StyleInclude Source="/Themes/OpenUtauMobile/Styles/Components/Icon.axaml" />
+    <!-- 列表图标的语义颜色优先于普通按钮的图标继承规则。 -->
+    <StyleInclude Source="/Themes/OpenUtauMobile/Styles/Components/SegmentedList.axaml" />
     <StyleInclude Source="/Themes/OpenUtauMobile/Styles/Components/Dialog.axaml" />
 </Styles>

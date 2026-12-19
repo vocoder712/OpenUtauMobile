@@ -1516,9 +1516,6 @@
   <data name="BatchEdit.Pinned" xml:space="preserve">
     <value>Закріплені</value>
   </data>
-  <data name="BatchEdit.Confirm" xml:space="preserve">
-    <value>Підтвердити</value>
-  </data>
   <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
     <value>Текст</value>
   </data>
@@ -1540,8 +1537,8 @@
   <data name="BatchEdit.Validation.Number" xml:space="preserve">
     <value>Введіть коректне число в допустимому діапазоні.</value>
   </data>
-  <data name="BatchEdit.Validation.Confirm" xml:space="preserve">
-    <value>Ця операція змінює або скидає дані нот. Натисніть «Підтвердити» для продовження.</value>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>Поточний рендерер не підтримує операцію «{0}».</value>
   </data>
   <data name="BatchEdit.Status.Running" xml:space="preserve">
     <value>Виконання «{0}»…</value>

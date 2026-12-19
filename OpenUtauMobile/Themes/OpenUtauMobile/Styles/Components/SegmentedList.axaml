@@ -1,0 +1,102 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
+        xmlns:components="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Components"
+        xmlns:foundation="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+        xmlns:semantic="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic">
+    <!-- 动态列表按数据索引留缝，保留原有面板和虚拟化。静态分组直接使用 StackPanel。 -->
+    <Style Selector="ItemsControl.SegmentedList > ContentPresenter:not(:nth-child(1)),
+                     ListBox.SegmentedList > ListBoxItem:not(:nth-child(1)),
+                     StackPanel.SegmentedList > :is(Control).Segment:not(:nth-child(1))">
+        <Setter Property="Control.Margin" Value="0,2,0,0" />
+    </Style>
+    <Style Selector="ListBox.SegmentedList">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- 整行操作使用 Button，含多个独立操作的行使用 Border。 -->
+    <Style Selector="Button.Segment, Border.Segment, ListBox.SegmentedList > ListBoxItem">
+        <Setter Property="Control.MinHeight" Value="56" />
+        <Setter Property="Border.Background" Value="{DynamicResource Sem.Color.Surface}" />
+        <Setter Property="Border.CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerS}" />
+        <Setter Property="Control.Transitions">
+            <Transitions>
+                <CornerRadiusTransition Property="Border.CornerRadius" Duration="{x:Static foundation:MotionTokens.DurationShort}" />
+                <BrushTransition Property="Border.Background" Duration="{x:Static foundation:MotionTokens.DurationShort}" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Button.Segment, ListBox.SegmentedList > ListBoxItem">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyLSize}" />
+    </Style>
+    <Style Selector=":is(Control).Segment.TwoLine, ListBox.SegmentedList.TwoLine > ListBoxItem">
+        <Setter Property="Control.MinHeight" Value="72" />
+    </Style>
+    <Style Selector=":is(Control).Segment.ThreeLine, ListBox.SegmentedList.ThreeLine > ListBoxItem">
+        <Setter Property="Control.MinHeight" Value="88" />
+    </Style>
+    <Style Selector="TextBlock.SegmentLabel">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyLSize}" />
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+    </Style>
+    <Style Selector="TextBlock.SegmentDetail">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyMSize}" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="TextBlock.SegmentMeta">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.LabelSSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+    </Style>
+    <!-- 前导图标共用一对主题色。选中态只改变行表面和尾部图标，保留前导图标的对比度。 -->
+    <Style Selector="Border.SegmentLeadingIcon">
+        <Setter Property="Width" Value="{x:Static components:OptionEntryTokens.IconContainerSize}" />
+        <Setter Property="Height" Value="{x:Static components:OptionEntryTokens.IconContainerSize}" />
+        <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerL}" />
+        <Setter Property="Background" Value="{DynamicResource Sem.Color.PrimaryContainer}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.SegmentLeadingIcon icons|PackIconPhosphorIcons, icons|PackIconPhosphorIcons.SegmentTrailingIcon">
+        <Setter Property="Width" Value="{x:Static semantic:IconTokens.Compact}" />
+        <Setter Property="Height" Value="{x:Static semantic:IconTokens.Compact}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.SegmentLeadingIcon icons|PackIconPhosphorIcons">
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnPrimaryContainer}" />
+    </Style>
+    <Style Selector="icons|PackIconPhosphorIcons.SegmentTrailingIcon">
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+    </Style>
+
+    <!-- 先处理首尾，再覆盖单项和选中态，连续选中时每行仍保留四个大圆角。 -->
+    <Style Selector="ItemsControl.SegmentedList > ContentPresenter:nth-child(1) > :is(Control).Segment,
+                     ListBox.SegmentedList > ListBoxItem:nth-child(1),
+                     StackPanel.SegmentedList > :is(Control).Segment:nth-child(1)">
+        <Setter Property="Border.CornerRadius" Value="16,16,4,4" />
+    </Style>
+    <Style Selector="ItemsControl.SegmentedList > ContentPresenter:nth-last-child(1) > :is(Control).Segment,
+                     ListBox.SegmentedList > ListBoxItem:nth-last-child(1),
+                     StackPanel.SegmentedList > :is(Control).Segment:nth-last-child(1)">
+        <Setter Property="Border.CornerRadius" Value="4,4,16,16" />
+    </Style>
+    <Style Selector="ItemsControl.SegmentedList:singleitem > ContentPresenter > :is(Control).Segment,
+                     ListBox.SegmentedList:singleitem > ListBoxItem,
+                     StackPanel.SegmentedList > :is(Control).Segment:nth-child(1):nth-last-child(1),
+                     :is(Control).Segment.selected, Button.Segment:pressed, ListBox.SegmentedList > ListBoxItem:selected">
+        <Setter Property="Border.CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXL}" />
+    </Style>
+    <Style Selector=":is(Control).Segment.selected, ListBox.SegmentedList > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Border.Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
+    </Style>
+    <Style Selector="Button.Segment.selected, .Segment.selected TextBlock, .Segment.selected icons|PackIconPhosphorIcons.SegmentTrailingIcon,
+                     ListBox.SegmentedList > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter,
+                     ListBox.SegmentedList > ListBoxItem:selected TextBlock">
+        <Setter Property="TextBlock.Foreground" Value="{DynamicResource Sem.Color.OnSecondaryContainer}" />
+    </Style>
+</Styles>

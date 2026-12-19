@@ -15,6 +15,7 @@ using DynamicData.Binding;
 using IconPacks.Avalonia.PhosphorIcons;
 using OpenUtau.Core;
 using OpenUtau.Core.Editing;
+using OpenUtau.Core.Render;
 using OpenUtau.Core.Ustx;
 using OpenUtau.Core.Util;
 using OpenUtauMobile.Audio;
@@ -2644,15 +2645,24 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
             ToastService.Enqueue(L.S("BatchEdit.Validation.SelectionUnavailable"));
             return;
         }
-        if (Interlocked.CompareExchange(ref _batchEditRunning, 1, 0) != 0) return;
-        string runningMessage = string.Format(
-            CultureInfo.CurrentCulture,
-            L.S("BatchEdit.Status.Running"),
-            request.Title);
+        IRenderer? renderer = project.tracks[part.trackNo].RendererSettings.Renderer;
+        if ((request.Operation is LoadRenderedPitch && renderer is not { SupportsRenderPitch: true }) ||
+            (request.Operation is RefreshRealCurves && renderer is not { SupportsRealCurve: true }))
+        {
+            string message = string.Format(CultureInfo.CurrentCulture,
+                L.S("BatchEdit.Validation.RendererUnsupported"), request.Title);
+            ErrorDialogService.Show(new ErrorDialogViewModel(new ErrorMessageNotification(message)));
+            return;
+        }
 
+        if (Interlocked.CompareExchange(ref _batchEditRunning, 1, 0) != 0) return;
         try
         {
             BatchEditRunningChanged?.Invoke(true);
+            string runningMessage = string.Format(
+                CultureInfo.CurrentCulture,
+                L.S("BatchEdit.Status.Running"),
+                request.Title);
             if (request.Operation.IsAsync)
             {
                 if (request.SupportsCancellation)
@@ -2688,10 +2698,6 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 else
                     RunSynchronousBatchOperation(project, part, request);
             }
-
-        }
-        catch (OperationCanceledException)
-        {
         }
         catch (Exception exception)
         {
@@ -2711,7 +2717,8 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         LoadingPopupViewModel loading,
         CancellationToken cancellationToken)
     {
-        if (!IsBatchEditContextValid(project, part, request)) throw new OperationCanceledException();
+        if (!IsBatchEditContextValid(project, part, request))
+            throw new InvalidOperationException(L.S("BatchEdit.Validation.SelectionUnavailable"));
         try
         {
             await Task.Run(() =>
@@ -2719,7 +2726,7 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 request.Operation.RunAsync(
                     project,
                     part,
-                    request.TargetNotes.ToList(),
+                    [.. request.TargetNotes],
                     DocManager.Inst,
                     (current, total) =>
                     {
@@ -2733,6 +2740,10 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                     cancellationToken);
             }, cancellationToken);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // 仅忽略用户主动取消，渲染器自身的取消异常仍需提示。
+        }
         finally
         {
             // Core 异步操作会把最终命令投递回 UI 线程；取消时也要排空队列再释放 Loading。
@@ -2740,8 +2751,6 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
                 () => { },
                 DispatcherPriority.Background);
         }
-
-        cancellationToken.ThrowIfCancellationRequested();
     }
 
     private static Task RunSynchronousBatchBackend(
@@ -2749,24 +2758,24 @@ public partial class PianoRollViewModel : ViewModelBase, IDisposable, ICmdSubscr
         UVoicePart part,
         BatchEditExecutionRequest request)
     {
-        if (!IsBatchEditContextValid(project, part, request)) throw new OperationCanceledException();
         return Task.Run(() => DocManager.Inst.RunWithSynchronousMainThreadDispatch(
             () => RunSynchronousBatchOperation(project, part, request)));
     }
 
     private static void RunSynchronousBatchOperation(UProject project, UVoicePart part, BatchEditExecutionRequest request)
     {
-        if (!IsBatchEditContextValid(project, part, request)) throw new OperationCanceledException();
+        if (!IsBatchEditContextValid(project, part, request))
+            throw new InvalidOperationException(L.S("BatchEdit.Validation.SelectionUnavailable"));
         try
         {
             if (request.Operation is ResetAllExpressions or ResetAll)
             {
-                ResetBatchOperationSafely(project, part, request.TargetNotes.ToList(), DocManager.Inst,
+                ResetBatchOperationSafely(project, part, [.. request.TargetNotes], DocManager.Inst,
                     request.Operation is ResetAll);
             }
             else
             {
-                request.Operation.Run(project, part, request.TargetNotes.ToList(), DocManager.Inst);
+                request.Operation.Run(project, part, [.. request.TargetNotes], DocManager.Inst);
             }
         }
         finally

@@ -24,15 +24,15 @@
             </Border>
             <ScrollViewer x:Name="ItemScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
                 <Border Classes="DialogBodyBorder">
-                    <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Items}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:GraphPickerItem">
-                                <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,8"
+                                <Button Classes="Segment TwoLine" Classes.selected="{Binding IsSelected}"
                                         Command="{Binding $parent[UserControl].((vm:GraphItemPickerViewModel)DataContext).SelectCommand}" CommandParameter="{Binding}">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                        <StackPanel>
+                                            <TextBlock Classes="SegmentLabel" Text="{Binding Title}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="SegmentDetail" Text="{Binding Summary}" TextWrapping="Wrap" />
                                         </StackPanel>
                                         <ContentControl Grid.Column="1" Content="{icons:PhosphorIcons Check}" IsVisible="{Binding IsSelected}" VerticalAlignment="Center" />
                                     </Grid>

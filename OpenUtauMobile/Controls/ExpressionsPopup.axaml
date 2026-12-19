@@ -41,15 +41,14 @@
                 </Grid>
             </Border>
             <Grid Grid.Row="2" ColumnDefinitions="2*,3*">
-                <ListBox x:Name="ExpressionList" ItemsSource="{Binding Expressions}"
+                <ListBox x:Name="ExpressionList" Classes="SegmentedList TwoLine" ItemsSource="{Binding Expressions}"
                     SelectedItem="{Binding Expression, Mode=TwoWay}"
                     SelectedItems="{Binding SelectedExpressions}" SelectionMode="Multiple">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:ExpressionBuilder">
                             <StackPanel>
-                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding DisplayAbbr}" FontWeight="Medium" FontSize="12"
-                                    Foreground="{DynamicResource Sem.Color.Primary}" />
+                                <TextBlock Classes="SegmentLabel" Text="{Binding Name}" TextWrapping="Wrap" />
+                                <TextBlock Classes="SegmentDetail" Text="{Binding DisplayAbbr}" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>

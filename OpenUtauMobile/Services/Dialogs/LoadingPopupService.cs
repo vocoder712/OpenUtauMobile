@@ -35,6 +35,9 @@ namespace OpenUtauMobile.Services.Dialogs;
 /// </example>
 public static class LoadingPopupService
 {
+    /// <summary>错误弹窗需等待当前加载窗完全退出，以免截获它的关闭请求。</summary>
+    internal static Task PopupClosed { get; private set; } = Task.CompletedTask;
+
     /// <summary>使用无确定进度的加载弹窗运行后台操作</summary>
     public static async Task RunAsync(
         string message,
@@ -90,6 +93,7 @@ public static class LoadingPopupService
         Task<object?> popupTask = PopupService.Show<object>(
             new LoadingPopup(),
             viewModel);
+        PopupClosed = popupTask;
 
         // 先让弹窗完成布局和首帧渲染，再启动可能包含同步阶段的后台操作。
         await Dispatcher.UIThread.InvokeAsync(
