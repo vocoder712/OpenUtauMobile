@@ -2064,6 +2064,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>Select none</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>{0} of {1} selected</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>Export</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Exporting…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>Loading logs…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>No logs yet</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>Logs will appear here after the app creates them.</value></data>
@@ -2072,10 +2073,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>Choose where to save the log archive</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>Exported {0} log file(s)</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>Could not export logs</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>Export Android crash logs</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>Choose where to save the crash log archive</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>Exported crash diagnostics ({0} abnormal exit record(s))</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>Could not export crash logs</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Include Android crash logs</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Crashes: {0}</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>There are one or more note(s) overlapping with the playhead. Do you want to continue splitting at the nearest position after the playhead where there are no notes?</value>
   </data>

@@ -48,7 +48,7 @@ public static class AppLogging
             configuration.WriteTo.File(filePath,
                 rollingInterval: RollingInterval.Day,
                 fileSizeLimitBytes: null,
-                retainedFileCountLimit: null,
+                retainedFileCountLimit: 31,
                 buffered: true,
                 flushToDiskInterval: FlushInterval,
                 encoding: Encoding.UTF8,

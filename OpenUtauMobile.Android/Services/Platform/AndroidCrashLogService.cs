@@ -23,11 +23,13 @@ namespace OpenUtauMobile.Android.Services.Platform;
 /// <summary>收集 Android 系统保留的历史异常退出记录。</summary>
 internal sealed class AndroidCrashLogService : IPlatformCrashLogService
 {
-    private const int MaxExitRecords = 10;
+    private const int MaxRetainedRecords = 50;
+    private const string RecordTimeFormat = "yyyyMMdd-HHmmssfff";
     private const long MaxTraceBytes = 32L * 1024 * 1024;
     private readonly Context context;
     private readonly string storageDirectory;
     private readonly object collectionLock = new();
+    private readonly List<(DateTime LocalTime, DirectoryInfo Directory)> records = [];
     private Task? collectionTask;
 
     public AndroidCrashLogService(Context context)
@@ -42,14 +44,20 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
     {
         lock (collectionLock)
         {
-            return collectionTask ??= Task.Run(CollectPreviousExitCore);
+            return collectionTask ??= Task.Run(() =>
+            {
+                CollectPreviousExitCore();
+                // 即使系统查询不可用，仍需加载并清理上次运行保存的记录。
+                try
+                {
+                    LoadAndTrimRecords();
+                }
+                catch (IOException exception)
+                {
+                    Log.Error(exception, "Failed to load or trim Android crash records");
+                }
+            });
         }
-    }
-
-    public async Task<int> ExportAsync(string destination)
-    {
-        await CollectPreviousExitAsync();
-        return await Task.Run(() => CreateArchive(destination));
     }
 
     private void CollectPreviousExitCore()
@@ -72,7 +80,7 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
             }
 
             IList<ApplicationExitInfo> exitRecords =
-                activityManager.GetHistoricalProcessExitReasons(null, 0, MaxExitRecords);
+                activityManager.GetHistoricalProcessExitReasons(null, 0, MaxRetainedRecords);
             long checkpoint = ReadCheckpoint();
             long processedTimestamp = checkpoint;
             int collectedCount = 0;
@@ -117,7 +125,8 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
         DateTimeOffset exitTime = DateTimeOffset.FromUnixTimeMilliseconds(exitInfo.Timestamp);
         ApplicationExitInfoReason reason = (ApplicationExitInfoReason)exitInfo.Reason;
         string reasonName = GetReasonName(reason);
-        string recordName = $"{exitTime.UtcDateTime:yyyyMMdd-HHmmssfff}-{exitInfo.Pid}-{reasonName}";
+        string timestamp = exitTime.UtcDateTime.ToString(RecordTimeFormat, CultureInfo.InvariantCulture);
+        string recordName = $"{timestamp}-{exitInfo.Pid}-{reasonName}";
         string recordDirectory = Path.Combine(storageDirectory, "records", recordName);
         Directory.CreateDirectory(recordDirectory);
 
@@ -174,17 +183,37 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
         }
     }
 
-    private int CreateArchive(string destination)
+    /// <summary>按目录中的 UTC 退出时间保留最新记录，按本地日期与应用日志匹配。</summary>
+    private void LoadAndTrimRecords()
     {
-        string? destinationDirectory = Path.GetDirectoryName(destination);
-        if (!string.IsNullOrEmpty(destinationDirectory))
+        DirectoryInfo root = new(Path.Combine(storageDirectory, "records"));
+        if (!root.Exists) return;
+
+        foreach (DirectoryInfo directory in root.EnumerateDirectories("????????-?????????-*-*")
+                     .OrderByDescending(item => item.Name, StringComparer.Ordinal))
         {
-            Directory.CreateDirectory(destinationDirectory);
+            if (!DateTimeOffset.TryParseExact(directory.Name.AsSpan(0, RecordTimeFormat.Length),
+                    RecordTimeFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+                    out DateTimeOffset exitTime))
+            {
+                continue;
+            }
+            if (records.Count == MaxRetainedRecords)
+            {
+                directory.Delete(recursive: true);
+                continue;
+            }
+            records.Add((exitTime.LocalDateTime, directory));
         }
+    }
 
-        using FileStream output = new(destination, FileMode.Create, FileAccess.Write, FileShare.None);
-        using ZipArchive archive = new(output, ZipArchiveMode.Create);
+    /// <inheritdoc />
+    public int GetRecordCount(DateOnly date) =>
+        records.Count(record => DateOnly.FromDateTime(record.LocalTime) == date);
 
+    /// <summary>将设备信息放在根目录，异常记录写入对应日期的 crashes 子目录。</summary>
+    public void AddToArchive(ZipArchive archive, IReadOnlySet<DateOnly> dates)
+    {
         ZipArchiveEntry deviceEntry = archive.CreateEntry("device-info.txt", CompressionLevel.Optimal);
         using (StreamWriter writer = new(deviceEntry.Open(), Encoding.UTF8))
         {
@@ -196,20 +225,19 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
         string statusPath = Path.Combine(storageDirectory, "collection-status.txt");
         if (File.Exists(statusPath))
         {
-            AddFileToArchive(archive, statusPath, "collection-status.txt");
+            archive.CreateEntryFromFile(statusPath, "collection-status.txt");
         }
 
-        string recordsDirectory = Path.Combine(storageDirectory, "records");
-        if (!Directory.Exists(recordsDirectory)) return 0;
-
-        string[] reports = Directory.EnumerateFiles(recordsDirectory, "report.txt",
-            SearchOption.AllDirectories).ToArray();
-        foreach (string file in Directory.EnumerateFiles(recordsDirectory, "*", SearchOption.AllDirectories))
+        foreach ((DateTime localTime, DirectoryInfo directory) in records)
         {
-            string relativePath = Path.GetRelativePath(storageDirectory, file).Replace('\\', '/');
-            AddFileToArchive(archive, file, relativePath);
+            if (!dates.Contains(DateOnly.FromDateTime(localTime))) continue;
+            string timePath = localTime.ToString("yyyy-MM-dd'/crashes/'HH-mm-ss-fff", CultureInfo.InvariantCulture);
+            string folder = timePath + directory.Name[RecordTimeFormat.Length..];
+            foreach (FileInfo file in directory.EnumerateFiles())
+            {
+                archive.CreateEntryFromFile(file.FullName, $"{folder}/{file.Name}");
+            }
         }
-        return reports.Length;
     }
 
     private void AppendDeviceInformation(StringBuilder report)
@@ -416,15 +444,6 @@ internal sealed class AndroidCrashLogService : IPlatformCrashLogService
             total += read;
         }
         return total;
-    }
-
-    private static void AddFileToArchive(ZipArchive archive, string path, string entryName)
-    {
-        ZipArchiveEntry entry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
-        using Stream destination = entry.Open();
-        using FileStream source = new(path, FileMode.Open, FileAccess.Read,
-            FileShare.ReadWrite | FileShare.Delete);
-        source.CopyTo(destination);
     }
 
     private static void WriteTextAtomically(string path, string content)

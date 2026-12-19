@@ -2016,6 +2016,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>Зняти вибір</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>Вибрано: {0} з {1}</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>Експорт</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Експорт…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>Завантаження журналів…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>Журналів ще немає</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>Журнали з’являться тут після їх створення застосунком.</value></data>
@@ -2024,10 +2025,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>Виберіть місце для архіву журналів</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>Експортовано файлів журналів: {0}</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>Не вдалося експортувати журнали</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>Експортувати журнали збоїв Android</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>Виберіть місце для архіву журналів збоїв</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>Діагностику збоїв експортовано (записів про аварійне завершення: {0})</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>Не вдалося експортувати журнали збоїв</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Додати журнали збоїв Android</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Збоїв: {0}</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>Бігунок перетинається з однією або більше нотами. Продовжити поділ у найближчій позиції після бігунка, де немає нот?</value>
   </data>

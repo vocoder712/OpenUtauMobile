@@ -2016,6 +2016,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>Снять выбор</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>Выбрано: {0} из {1}</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>Экспорт</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Экспорт…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>Загрузка журналов…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>Журналов пока нет</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>Журналы появятся здесь после их создания приложением.</value></data>
@@ -2024,10 +2025,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>Выберите место для архива журналов</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>Экспортировано файлов журналов: {0}</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>Не удалось экспортировать журналы</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>Экспорт журналов сбоев Android</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>Выберите место для архива журналов сбоев</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>Диагностика сбоев экспортирована (записей об аварийном завершении: {0})</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>Не удалось экспортировать журналы сбоев</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Включить журналы сбоев Android</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Сбоев: {0}</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>Одна или несколько нот пересекаются с курсором воспроизведения. Продолжить разделение в ближайшей позиции после курсора, где нет нот?</value>
   </data>

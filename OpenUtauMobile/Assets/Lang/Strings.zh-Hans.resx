@@ -2064,6 +2064,7 @@
   <data name="ExportLogs.SelectNone" xml:space="preserve"><value>取消全选</value></data>
   <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>已选择 {0} / {1}</value></data>
   <data name="ExportLogs.Export" xml:space="preserve"><value>导出</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>正在导出…</value></data>
   <data name="ExportLogs.Loading" xml:space="preserve"><value>正在读取日志…</value></data>
   <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>暂无日志</value></data>
   <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>应用生成日志后，它们会显示在这里。</value></data>
@@ -2072,10 +2073,8 @@
   <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>选择日志压缩包的保存位置</value></data>
   <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>已导出 {0} 个日志文件</value></data>
   <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>日志导出失败</value></data>
-  <data name="ExportLogs.ExportCrashLogs" xml:space="preserve"><value>导出 Android 崩溃日志</value></data>
-  <data name="ExportLogs.CrashSaveDialogTitle" xml:space="preserve"><value>选择崩溃日志压缩包的保存位置</value></data>
-  <data name="ExportLogs.CrashExportSuccess" xml:space="preserve"><value>已导出崩溃诊断信息（{0} 条异常退出记录）</value></data>
-  <data name="ExportLogs.CrashExportFailed" xml:space="preserve"><value>崩溃日志导出失败</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>同时导出 Android 崩溃日志</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>{0} 条崩溃记录</value></data>
   <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
     <value>有一个或多个音符与播放头重叠。你想要在当前播放头之后最近的没有音符的位置进行分割来继续吗？</value>
   </data>

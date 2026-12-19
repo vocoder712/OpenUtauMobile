@@ -17,6 +17,9 @@ namespace OpenUtauMobile.ViewModels;
 /// </summary>
 public class ErrorDialogViewModel : PopupViewModelBase
 {
+    // 报错和用户点击复制之间可能相隔很久。
+    private readonly DateTimeOffset errorTime = DateTimeOffset.Now;
+
     public string Title { get; } = L.S("ErrorDialog.Title");
     public string Message { get; }
     public string Detail { get; }
@@ -88,6 +91,7 @@ public class ErrorDialogViewModel : PopupViewModelBase
     private async Task CopyErrorAsync()
     {
         string report = $"""
+            Error Time: {errorTime:yyyy-MM-dd HH:mm:ss zzz}
             OS: {AppLogging.SystemInfo.Type}
             OS Version: {AppLogging.SystemInfo.Version}
             CPU: {AppLogging.SystemInfo.Architecture}
