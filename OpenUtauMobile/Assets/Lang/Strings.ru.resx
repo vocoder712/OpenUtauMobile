@@ -61,8 +61,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>Назад</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>Свернуть</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Развернуть или свернуть боковую панель</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>Обновить</value>

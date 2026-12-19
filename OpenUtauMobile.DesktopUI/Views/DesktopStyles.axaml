@@ -276,7 +276,7 @@
         <Setter Property="CornerRadius" Value="12" />
         <Setter Property="BorderThickness" Value="0" />
     </Style>
-    <Style Selector=".DesktopSettings Border.TopBar, .DesktopSettings Button.NavToggle, .DesktopSettings Button.DesktopBack">
+    <Style Selector=".DesktopSettings Border.TopBar, .DesktopSettings Button.DesktopBack">
         <Setter Property="IsVisible" Value="False" />
     </Style>
     <!-- 复用的移动端页面（插件、表情图库）在桌面由工具窗口提供标题、返回和操作按钮；移动端顶栏与悬浮按钮不显示。 -->
@@ -300,12 +300,6 @@
     </Style>
     <Style Selector=".DesktopSettings Slider.SettingSlider">
         <Setter Property="Margin" Value="0,24,0,0" />
-    </Style>
-    <Style Selector=".DesktopSettings Button.NavItem">
-        <Setter Property="MinHeight" Value="48" />
-    </Style>
-    <Style Selector=".DesktopSettings Grid.SettingsNavItemLayout">
-        <Setter Property="MinHeight" Value="48" />
     </Style>
     <Style Selector=".DesktopMixer ToggleButton.MixerState">
         <Setter Property="MinWidth" Value="28" />

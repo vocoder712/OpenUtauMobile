@@ -7,12 +7,10 @@ namespace OpenUtauMobile.Views;
 
 public partial class SettingsView : UserControl
 {
-    public bool PersistentNavigation { get; set; }
     public SettingsView()
     {
         InitializeComponent();
 
-        // 订阅控件尺寸变化，实现侧栏自适应展开/收起
         SizeChanged += OnSizeChanged;
         Loaded += (_, _) =>
         {
@@ -41,15 +39,28 @@ public partial class SettingsView : UserControl
         }
     }
 
+    /// <summary>只在切换布局模式时重置侧栏，保留用户在同一模式下的展开选择。</summary>
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        if (DataContext is SettingsViewModel vm)
+        bool wide = e.NewSize.Width >= ViewConstants.SettingsSidebarBreakpoint;
+        var mode = wide ? SplitViewDisplayMode.CompactInline : SplitViewDisplayMode.CompactOverlay;
+        if (Navigation.DisplayMode != mode)
         {
-            bool shouldExpand = PersistentNavigation || e.NewSize.Width >= ViewConstants.SettingsSidebarBreakpoint;
-            if (vm.IsNavExpanded != shouldExpand)
-            {
-                vm.IsNavExpanded = shouldExpand;
-            }
+            Navigation.DisplayMode = mode;
+            Navigation.IsPaneOpen = wide;
+        }
+    }
+
+    private void OnToggleNavigation(object? sender, RoutedEventArgs e)
+    {
+        Navigation.IsPaneOpen = !Navigation.IsPaneOpen;
+    }
+
+    private void OnCategoryClick(object? sender, RoutedEventArgs e)
+    {
+        if (Navigation.DisplayMode == SplitViewDisplayMode.CompactOverlay)
+        {
+            Navigation.IsPaneOpen = false;
         }
     }
 }

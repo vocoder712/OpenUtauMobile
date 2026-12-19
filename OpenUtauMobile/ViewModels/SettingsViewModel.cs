@@ -260,7 +260,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
 {
     // ── 导航命令 ───────────────────────────────────────────────────
     public ReactiveCommand<Unit, Unit> BackCommand { get; }
-    public ReactiveCommand<Unit, Unit> ToggleNavCommand { get; }
     public ReactiveCommand<SettingsCategory, Unit> SelectCategoryCommand { get; }
 
     // ── State ────────────────────────────────────────────────────────
@@ -269,18 +268,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     /// </summary>
     [Reactive]
     public SettingsCategory SelectedCategory { get; set; } = SettingsCategory.EditAndBehaviour;
-
-    /// <summary>
-    /// 侧栏是否展开
-    /// </summary>
-    [Reactive]
-    public bool IsNavExpanded { get; set; } = true;
-
-    /// <summary>
-    /// NavRail 当前宽度：展开 220，收起 64。由 View 层宽度自适应或手动切换驱动。
-    /// </summary>
-    [Reactive]
-    public double NavWidth { get; set; } = 220;
 
     // ── Localization ─────────────────────────────────────────────────
     /// <summary>可选语言列表，绑定到语言选择器。</summary>
@@ -742,7 +729,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
     public SettingsViewModel(MainViewModel navigator) : base(navigator)
     {
         BackCommand = ReactiveCommand.Create(() => Navigator.NavigateBack(this));
-        ToggleNavCommand = ReactiveCommand.Create(OnToggleNav);
         SelectCategoryCommand = ReactiveCommand.Create<SettingsCategory>(OnSelectCategory);
     }
 
@@ -904,11 +890,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
         PresetSeedColors = ThemeSeedPresets.All
             .Select(p => new ThemeSeedPresetOption(p.Id, p.DisplayName, p.Hex, ApplyThemePreset))
             .ToList();
-
-        // 联动 IsNavExpanded → NavWidth
-        this.WhenAnyValue(x => x.IsNavExpanded)
-            .Subscribe(expanded => NavWidth = expanded ? 220 : 64)
-            .DisposeWith(_disposables);
 
         // 初始化当前语言选项
         string savedCode = string.IsNullOrWhiteSpace(Preferences.Default.Language)
@@ -1870,11 +1851,6 @@ public partial class SettingsViewModel : NavigateViewModelBase, IDisposable
                 CacheSize = size;
             }
         });
-    }
-
-    private void OnToggleNav()
-    {
-        IsNavExpanded = !IsNavExpanded;
     }
 
     private void OnSelectCategory(SettingsCategory category)

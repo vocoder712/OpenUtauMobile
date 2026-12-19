@@ -120,8 +120,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>戻る</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>折りたたむ</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>サイドバーを展開・折りたたむ</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>更新</value>

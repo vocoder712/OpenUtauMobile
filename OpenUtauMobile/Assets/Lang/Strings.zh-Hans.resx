@@ -120,8 +120,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>返回</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>收起侧栏</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>展开或收起侧栏</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>刷新</value>

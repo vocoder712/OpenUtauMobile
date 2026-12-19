@@ -120,8 +120,8 @@
   <data name="Common.Back" xml:space="preserve">
     <value>Back</value>
   </data>
-  <data name="Common.CollapseRail" xml:space="preserve">
-    <value>Collapse</value>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Expand or collapse sidebar</value>
   </data>
   <data name="Common.Refresh" xml:space="preserve">
     <value>Refresh</value>

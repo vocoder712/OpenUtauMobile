@@ -194,8 +194,7 @@ namespace OpenUtauMobile.DesktopUI.Views
 
         private static Control Settings(SettingsViewModel settings)
         {
-            settings.IsNavExpanded = true;
-            SettingsView view = new() { DataContext = settings, PersistentNavigation = true };
+            SettingsView view = new() { DataContext = settings };
             DesktopDensity.Apply(view);
             view.Classes.Add("DesktopSettings");
             view.Styles.Add(new StyleInclude(new Uri("avares://OpenUtauMobile.DesktopUI/"))
