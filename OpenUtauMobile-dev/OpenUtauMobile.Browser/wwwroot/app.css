@@ -1,0 +1,29 @@
+/* 闪屏样式 */
+.avalonia-splash {
+    position: absolute;
+    inset: 0;
+    background: #FFFFFF;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    pointer-events: none;
+}
+
+.splash-logo {
+    width: 320px;
+    height: 320px;
+    max-width: 100vmin;
+    max-height: 100vmin;
+}
+
+@media (prefers-color-scheme: dark) {
+    .avalonia-splash {
+        background: #212121;
+    }
+}
+
+.avalonia-splash.splash-close {
+    transition: opacity 200ms, display 200ms;
+    display: none;
+    opacity: 0;
+}

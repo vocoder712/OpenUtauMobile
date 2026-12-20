@@ -1,0 +1,86 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+        xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens"
+        xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic">
+    <!-- 侧栏按钮共享图标位置，展开时只在图标右侧露出文字。 -->
+    <Style Selector="Button.NavItem, Button.NavToggle">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXL}" />
+    </Style>
+    <Style Selector="Button.NavItem iconPacks|PackIconPhosphorIcons, Button.NavToggle iconPacks|PackIconPhosphorIcons">
+        <Setter Property="Width" Value="{x:Static semantic:IconTokens.Compact}" />
+        <Setter Property="Height" Value="{x:Static semantic:IconTokens.Compact}" />
+    </Style>
+    <Style Selector="Button.NavToggle">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Width" Value="{x:Static semantic:InteractionTokens.TouchTarget}" />
+        <Setter Property="Height" Value="{x:Static semantic:InteractionTokens.TouchTarget}" />
+    </Style>
+    <Style Selector="Button.NavItem">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="{DynamicResource SettingsNavItemMinHeight}" />
+    </Style>
+    <Style Selector="Button.NavItem.selected">
+        <Setter Property="Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="Button.NavItem TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,16,0" />
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.LabelLSize}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- Category heading in content area -->
+    <Style Selector="TextBlock.CategoryTitle">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.TitleLSize}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+
+    <!-- Setting group card -->
+    <Style Selector="Border.SettingCard">
+        <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerXL}" />
+        <Setter Property="Background" Value="{DynamicResource Sem.Color.SurfaceContainerLow}" />
+        <Setter Property="Padding" Value="16,8" />
+    </Style>
+
+    <!-- Section label inside card -->
+    <Style Selector="TextBlock.SettingItemTitle">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodyMSize}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- 参数值常驻显示，浏览页面时即可读取；独立行避免数字变化挤动轨道。 -->
+    <Style Selector="TextBlock.SettingValue">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.HeadlineMSize}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+        <Setter Property="FontFeatures" Value="tnum" />
+        <Setter Property="MinHeight" Value="36" />
+    </Style>
+
+    <!-- 预留气泡高度，拖动至左端时也不遮住常驻读数，开合不改变布局。 -->
+    <Style Selector="Slider.SettingSlider">
+        <Setter Property="Margin" Value="0,40,0,0" />
+    </Style>
+
+    <!-- Placeholder description text -->
+    <Style Selector="TextBlock.PlaceholderText">
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.BodySSize}" />
+        <Setter Property="Opacity" Value="0.65" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="22" />
+    </Style>
+
+    <!-- Accent action button (e.g. "Change path") -->
+
+</Styles>

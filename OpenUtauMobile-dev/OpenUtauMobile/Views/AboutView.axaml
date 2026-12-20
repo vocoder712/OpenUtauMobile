@@ -1,0 +1,35 @@
+<UserControl xmlns:shared="clr-namespace:OpenUtauMobile.Controls" xmlns="https://github.com/avaloniaui"
+             xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             mc:Ignorable="d"
+             x:Class="OpenUtauMobile.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+
+    <Panel Background="{DynamicResource Sem.Color.SurfaceContainer}">
+        <DockPanel>
+            <!-- Top Bar -->
+            <Border DockPanel.Dock="Top" Classes="TopBar">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                    <Button Grid.Column="0"
+                            Classes="TopBarBtn DesktopBack"
+                            Command="{Binding BackCommand}"
+                            ToolTip.Tip="{DynamicResource Common.Back}"
+                            Content="{iconPacks:PhosphorIcons ArrowLeft}" />
+                    <TextBlock Grid.Column="1" Classes="TopBarTitle" Text="{DynamicResource About.Title}" />
+                </Grid>
+            </Border>
+
+            <!-- 主体-->
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <Border Padding="16,16,16,24">
+                    <shared:AboutContent />
+                </Border>
+            </ScrollViewer>
+        </DockPanel>
+    </Panel>
+</UserControl>

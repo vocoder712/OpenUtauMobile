@@ -1,0 +1,2832 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common.Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>展开或收起侧栏</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Common.Confirm" xml:space="preserve">
+    <value>确认</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Common.Next" xml:space="preserve">
+    <value>下一步</value>
+  </data>
+  <data name="Common.Previous" xml:space="preserve">
+    <value>上一步</value>
+  </data>
+  <data name="Common.Skip" xml:space="preserve">
+    <value>跳过</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Common.Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="Common.File" xml:space="preserve">
+    <value>文件</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Common.Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Common.Cut" xml:space="preserve">
+    <value>剪切</value>
+  </data>
+  <data name="Common.Paste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="Common.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Common.Install" xml:space="preserve">
+    <value>安装</value>
+  </data>
+  <data name="Common.Update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Common.Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Common.Uninstall" xml:space="preserve">
+    <value>卸载</value>
+  </data>
+  <data name="Common.Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Common.Details" xml:space="preserve">
+    <value>详情</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Settings.Nav.EditAndBehaviour" xml:space="preserve">
+    <value>编辑与行为</value>
+  </data>
+  <data name="Settings.Nav.EditAndBehaviour.Sub" xml:space="preserve">
+    <value>自动翻页…</value>
+  </data>
+  <data name="Settings.Nav.RenderAndPerformance" xml:space="preserve">
+    <value>渲染与性能</value>
+  </data>
+  <data name="Settings.Nav.RenderAndPerformance.Sub" xml:space="preserve">
+    <value>渲染器、音频输出、ML参数…</value>
+  </data>
+  <data name="Settings.Nav.FileAndStorage" xml:space="preserve">
+    <value>文件与存储</value>
+  </data>
+  <data name="Settings.Nav.FileAndStorage.Sub" xml:space="preserve">
+    <value>歌手路径、自动保存…</value>
+  </data>
+  <data name="Settings.Nav.AppearanceAndLanguage" xml:space="preserve">
+    <value>外观与语言</value>
+  </data>
+  <data name="Settings.Nav.AppearanceAndLanguage.Sub" xml:space="preserve">
+    <value>主题、语言、立绘…</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyBehavior" xml:space="preserve">
+    <value>钢琴键行为</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyBehavior.Desc" xml:space="preserve">
+    <value>按下钢琴键时的声音输出方式</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyLabelMode" xml:space="preserve">
+    <value>在钢琴键上显示</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyLabelMode.Desc" xml:space="preserve">
+    <value>选择钢琴键上的音高标记方式</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath" xml:space="preserve">
+    <value>SoundFont 文件路径</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath.Change" xml:space="preserve">
+    <value>选择</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath.Loaded" xml:space="preserve">
+    <value>✓ 已加载</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath.NotLoaded" xml:space="preserve">
+    <value>⚠ 未加载 - 请选择有效的 SF2 文件</value>
+  </data>
+  <data name="Settings.Edit.VerticalScrollBehavior" xml:space="preserve">
+    <value>回放时自动纵向滚动</value>
+  </data>
+  <data name="Settings.Edit.VerticalScrollBehavior.Desc" xml:space="preserve">
+    <value>跟随当前播放音符。边界模式在音符越界后平滑移至对应边缘内侧 10%；中心模式平滑移至视口中央。</value>
+  </data>
+  <data name="Settings.VerticalScroll.Disabled" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Settings.VerticalScroll.Boundary" xml:space="preserve">
+    <value>在边界处滚动</value>
+  </data>
+  <data name="Settings.VerticalScroll.Center" xml:space="preserve">
+    <value>保持中心滚动</value>
+  </data>
+  <data name="Settings.Edit.AutoScrollBehavior" xml:space="preserve">
+    <value>走带自动翻页行为</value>
+  </data>
+  <data name="Settings.Edit.AutoScrollBehavior.Desc" xml:space="preserve">
+    <value>设置走带时的自动翻页行为</value>
+  </data>
+  <data name="Settings.Edit.AndroidFullscreenMode" xml:space="preserve"><value>全屏显示</value></data>
+  <data name="Settings.Edit.AndroidFullscreenMode.Desc" xml:space="preserve"><value>选择何时隐藏 Android 系统栏。</value></data>
+  <data name="Settings.AndroidFullscreen.Always" xml:space="preserve"><value>始终</value></data>
+  <data name="Settings.AndroidFullscreen.EditorOnly" xml:space="preserve"><value>仅编辑页</value></data>
+  <data name="Settings.AndroidFullscreen.Off" xml:space="preserve"><value>关</value></data>
+  <data name="Settings.Edit.AndroidKeepScreenAwake" xml:space="preserve"><value>编辑时阻止屏幕休眠</value></data>
+  <data name="Settings.Edit.AndroidKeepScreenAwake.Desc" xml:space="preserve"><value>编辑页打开时保持屏幕常亮。</value></data>
+  <data name="Settings.Edit.PitchPenCanvasDrag" xml:space="preserve">
+    <value>音高编辑模式下拖拽画布</value>
+  </data>
+  <data name="Settings.Edit.PitchPenCanvasDrag.Desc" xml:space="preserve">
+    <value>启用后，在扩展音符命中范围外拖拽会移动画布，范围内拖拽仍编辑音高线。</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitTickExtension" xml:space="preserve">
+    <value>横向命中扩展（Tick）</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitTickExtension.Desc" xml:space="preserve">
+    <value>音符前后各扩展 0–960 Tick 的命中范围。</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitToneExtension" xml:space="preserve">
+    <value>纵向命中扩展（半音）</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitToneExtension.Desc" xml:space="preserve">
+    <value>音符上下各扩展 0–12 个半音的命中范围。</value>
+  </data>
+  <data name="Settings.Edit.PlaybackRefreshRate" xml:space="preserve">
+    <value>回放刷新率</value>
+  </data>
+  <data name="Settings.Edit.PlaybackRefreshRate.Desc" xml:space="preserve">
+    <value>控制播放时界面刷新频率，数值越高越流畅但更耗性能</value>
+  </data>
+  <data name="Settings.Edit.ShowPortrait" xml:space="preserve">
+    <value>显示立绘</value>
+  </data>
+  <data name="Settings.Edit.ShowPortrait.Desc" xml:space="preserve">
+    <value>在钢琴卷帘中显示歌手立绘</value>
+  </data>
+  <data name="Settings.Edit.UndoLimit" xml:space="preserve">
+    <value>撤销步数上限</value>
+  </data>
+  <data name="Settings.Edit.UndoLimit.Desc" xml:space="preserve">
+    <value>限制可保留的撤销历史步数</value>
+  </data>
+  <data name="Settings.Edit.AutoSave" xml:space="preserve">
+    <value>自动保存</value>
+  </data>
+  <data name="Settings.Edit.AutoSave.Enabled" xml:space="preserve">
+    <value>启用自动保存</value>
+  </data>
+  <data name="Settings.Edit.AutoSave.Desc" xml:space="preserve">
+    <value>编辑时自动保存工程文件的时间间隔</value>
+  </data>
+  <data name="Settings.PianoKey.Silent" xml:space="preserve">
+    <value>静音</value>
+  </data>
+  <data name="Settings.PianoKey.SineWave" xml:space="preserve">
+    <value>正弦波</value>
+  </data>
+  <data name="Settings.PianoKey.SoundFont" xml:space="preserve">
+    <value>钢琴采样 (SF2)</value>
+  </data>
+  <data name="Settings.PianoKeyLabel.PitchLabels" xml:space="preserve">
+    <value>音高标签</value>
+  </data>
+  <data name="Settings.PianoKeyLabel.TonicPitchLabels" xml:space="preserve">
+    <value>仅主音音高标签</value>
+  </data>
+  <data name="Settings.PianoKeyLabel.NumberedNotation" xml:space="preserve">
+    <value>简谱</value>
+  </data>
+  <data name="Settings.AutoScroll.Disabled" xml:space="preserve">
+    <value>关闭自动翻页</value>
+  </data>
+  <data name="Settings.AutoScroll.Enabled" xml:space="preserve">
+    <value>启用自动翻页</value>
+  </data>
+  <data name="Settings.AutoScroll.Smooth" xml:space="preserve">
+    <value>启用平滑自动翻页</value>
+  </data>
+  <data name="Settings.Edit.StopButtonBehavior" xml:space="preserve">
+    <value>停止按钮行为</value>
+  </data>
+  <data name="Settings.Edit.StopButtonBehavior.Desc" xml:space="preserve">
+    <value>设置在播放期间和播放后按下停止按钮时的行为。</value>
+  </data>
+  <data name="Settings.StopButton.StartTickSelectedPartZero" xml:space="preserve">
+    <value>起始位置 → 选中部分 → 0（默认）</value>
+  </data>
+  <data name="Settings.StopButton.StartTickZero" xml:space="preserve">
+    <value>起始位置 → 0</value>
+  </data>
+  <data name="Settings.StopButton.AlwaysZero" xml:space="preserve">
+    <value>始终跳转到 0</value>
+  </data>
+  <data name="Settings.Render.DiffSingerParams" xml:space="preserve">
+    <value>DiffSinger 推理参数</value>
+  </data>
+  <data name="Settings.Render.AcousticSteps" xml:space="preserve">
+    <value>音质模型推理步数</value>
+  </data>
+  <data name="Settings.Render.AcousticSteps.Desc" xml:space="preserve">
+    <value>控制音质模型的推理精度，数值越大质量越高但速度越慢（推荐：5-20）</value>
+  </data>
+  <data name="Settings.Render.VarianceSteps" xml:space="preserve">
+    <value>唱法模型推理步数 (Variance)</value>
+  </data>
+  <data name="Settings.Render.VarianceSteps.Desc" xml:space="preserve">
+    <value>控制唱法/表现力模型的推理精度（推荐：5-20）</value>
+  </data>
+  <data name="Settings.Render.PitchSteps" xml:space="preserve">
+    <value>音高模型推理步数</value>
+  </data>
+  <data name="Settings.Render.PitchSteps.Desc" xml:space="preserve">
+    <value>控制音高模型的推理精度（推荐：5-20）</value>
+  </data>
+  <data name="Settings.Render.PreRender" xml:space="preserve">
+    <value>预渲染</value>
+  </data>
+  <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
+    <value>启用后将在后台提前渲染音频，提升播放流畅度</value>
+  </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>在分片内显示乐句渲染进度</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>歌手不可用时播放正弦音</value>
+  </data>
+  <data name="Settings.Render.ThreadCount" xml:space="preserve">
+    <value>渲染线程数</value>
+  </data>
+  <data name="Settings.Render.ThreadCount.Desc" xml:space="preserve">
+    <value>同时运行的渲染线程数量，根据 CPU 核心数调整（推荐：2-4）</value>
+  </data>
+  <data name="Settings.Render.AudioOutput" xml:space="preserve">
+    <value>音频输出</value>
+  </data>
+  <data name="Settings.Render.OnnxRunner" xml:space="preserve">
+    <value>机器学习运行器后端</value>
+  </data>
+  <data name="Settings.Render.OnnxRunner.Desc" xml:space="preserve">
+    <value>选择机器学习模型使用的 ONNX Runtime 执行后端</value>
+  </data>
+  <data name="Settings.Render.OnnxDevice" xml:space="preserve">
+    <value>硬件设备</value>
+  </data>
+  <data name="Settings.Render.OnnxDevice.Desc" xml:space="preserve">
+    <value>选择当前 ONNX 硬件后端使用的 GPU，重启应用后生效</value>
+  </data>
+  <data name="Settings.Render.OnnxRunner.NnapiWarning" xml:space="preserve">
+    <value>部分机型不支持硬件加速，选择此选项可能导致闪退。</value>
+  </data>
+  <data name="Settings.Render.AudioBackend" xml:space="preserve">
+    <value>音频后端</value>
+  </data>
+  <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
+    <value>选择音频输出后端，自动将根据平台选择最佳后端</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>AudioTrack 低延迟模式</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>缩短播放延迟，可能增加耗电。重启应用后生效。</value>
+  </data>
+  <data name="Settings.Render.OutputDevice" xml:space="preserve">
+    <value>输出设备</value>
+  </data>
+  <data name="Settings.Render.OutputDevice.Desc" xml:space="preserve">
+    <value>选择音频输出设备</value>
+  </data>
+  <data name="Settings.Render.AudioBackend.RestartRequired" xml:space="preserve">
+    <value>更改音频后端需要重启应用才能生效</value>
+  </data>
+  <data name="Settings.Audio.DefaultDevice" xml:space="preserve">
+    <value>默认设备</value>
+  </data>
+  <data name="Settings.Audio.AutoSelect" xml:space="preserve">
+    <value>自动选择</value>
+  </data>
+  <data name="Settings.Audio.Dummy" xml:space="preserve">
+    <value>无声 (Dummy)</value>
+  </data>
+  <data name="Settings.Audio.Device" xml:space="preserve">
+    <value>设备 {0}</value>
+  </data>
+  <data name="Settings.File.AdditionalSingerPath" xml:space="preserve">
+    <value>额外歌手路径</value>
+  </data>
+  <data name="Settings.File.AdditionalSingerPath.Desc" xml:space="preserve">
+    <value>指定额外的歌手搜索目录</value>
+  </data>
+  <data name="Settings.File.AdditionalSingerPath.Change" xml:space="preserve">
+    <value>更改</value>
+  </data>
+  <data name="Settings.File.Cache" xml:space="preserve">
+    <value>应用缓存</value>
+  </data>
+  <data name="Settings.File.Cache.Desc" xml:space="preserve">
+    <value>清除缓存目录中的渲染结果、临时文件等数据。使用过程中可能重新生成。</value>
+  </data>
+  <data name="Settings.File.Cache.Clear" xml:space="preserve">
+    <value>清除缓存</value>
+  </data>
+  <data name="Settings.File.Cache.Size" xml:space="preserve">
+    <value>当前缓存大小</value>
+  </data>
+  <data name="Settings.Appearance.Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Settings.Appearance.Theme.Desc" xml:space="preserve">
+    <value>选择明亮、暗色或跟随系统主题。</value>
+  </data>
+  <data name="Settings.Appearance.Theme.System" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings.Appearance.Theme.Light" xml:space="preserve">
+    <value>明亮</value>
+  </data>
+  <data name="Settings.Appearance.Theme.Dark" xml:space="preserve">
+    <value>暗色</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor" xml:space="preserve">
+    <value>主题色</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Desc" xml:space="preserve">
+    <value>可跟随系统强调色，或使用自定义种子色。</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Mode.FollowSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Mode.Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.OpenPicker" xml:space="preserve">
+    <value>取色器</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.ResetDefault" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Presets" xml:space="preserve">
+    <value>预设颜色</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Title" xml:space="preserve">
+    <value>主题色选择器</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Hue" xml:space="preserve">
+    <value>色相</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Saturation" xml:space="preserve">
+    <value>饱和度</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Value" xml:space="preserve">
+    <value>明度</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.InvalidHex" xml:space="preserve">
+    <value>颜色格式无效，请使用 #RRGGBB。</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.FallbackToSystem" xml:space="preserve">
+    <value>自定义颜色无效，已回退到系统强调色。</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.SystemUnavailable" xml:space="preserve">
+    <value>系统强调色不可用，已使用回退颜色。</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Source" xml:space="preserve">
+    <value>颜色来源</value>
+  </data>
+  <data name="Settings.Appearance.Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="Settings.Appearance.Language.Desc" xml:space="preserve">
+    <value>界面显示语言</value>
+  </data>
+  <data name="Settings.Appearance.Language.FollowSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="FilePicker.Empty" xml:space="preserve">
+    <value>此目录为空</value>
+  </data>
+  <data name="FilePicker.NoMatch" xml:space="preserve">
+    <value>没有符合条件的文件</value>
+  </data>
+  <data name="FilePicker.AccessDenied" xml:space="preserve">
+    <value>无权访问此目录</value>
+  </data>
+  <data name="Ios.Document.ImportFailed" xml:space="preserve">
+    <value>无法打开所选工程。</value>
+  </data>
+  <data name="FilePicker.GoUp" xml:space="preserve">
+    <value>返回上级目录</value>
+  </data>
+  <data name="FilePicker.SelectFolder" xml:space="preserve">
+    <value>选择此文件夹</value>
+  </data>
+  <data name="FilePicker.FileName" xml:space="preserve">
+    <value>文件名</value>
+  </data>
+  <data name="FilePicker.FileNameHint" xml:space="preserve">
+    <value>输入文件名…</value>
+  </data>
+  <data name="FilePicker.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="FilePicker.OpenProject" xml:space="preserve">
+    <value>打开工程文件</value>
+  </data>
+  <data name="FilePicker.SaveProjectAs" xml:space="preserve">
+    <value>将工程另存为</value>
+  </data>
+  <data name="FilePicker.DefaultProjectName" xml:space="preserve">
+    <value>新工程</value>
+  </data>
+  <data name="FilePicker.OverwriteWarning" xml:space="preserve">
+    <value>当前目录已存在“{0}”。要覆盖这个文件吗？</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>覆盖文件</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>新建文件夹失败</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>已创建文件夹“{0}”</value>
+  </data>
+  <data name="FilePicker.ImportAudio" xml:space="preserve">
+    <value>导入音频</value>
+  </data>
+  <data name="FilePicker.ImportMIDI" xml:space="preserve">
+    <value>导入MIDI</value>
+  </data>
+  <data name="FilePicker.SelectSingerFile" xml:space="preserve">
+    <value>选择歌手文件</value>
+  </data>
+  <data name="FilePicker.SelectSF2" xml:space="preserve">
+    <value>选择 SoundFont 文件</value>
+  </data>
+  <data name="FilePicker.SelectSingerDir" xml:space="preserve">
+    <value>选择额外歌手目录</value>
+  </data>
+  <data name="Home.Action.New" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="Home.Action.Open" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Home.Action.Singers" xml:space="preserve">
+    <value>歌手</value>
+  </data>
+  <data name="Home.Action.Options" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="Home.Title" xml:space="preserve">
+    <value>主页</value>
+  </data>
+  <data name="Home.Recent.Title" xml:space="preserve">
+    <value>最近打开</value>
+  </data>
+  <data name="Home.Recent.Empty" xml:space="preserve">
+    <value>暂无最近打开的项目</value>
+  </data>
+  <data name="Home.Recent.Remove" xml:space="preserve">
+    <value>从列表移除</value>
+  </data>
+  <data name="Home.Brand.Name" xml:space="preserve">
+    <value>OpenUtau Mobile</value>
+  </data>
+  <data name="Home.Recovery.Message" xml:space="preserve">
+    <value>上次异常退出，有可恢复的工程：</value>
+  </data>
+  <data name="Home.Recovery.Open" xml:space="preserve">
+    <value> 点击打开</value>
+  </data>
+  <data name="Home.Recovery.OpenAction" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Home.Recovery.Dismiss" xml:space="preserve">
+    <value>忽略</value>
+  </data>
+  <data name="Home.Toast.BackToExit" xml:space="preserve">
+    <value>再按一次返回键退出应用</value>
+  </data>
+  <data name="SingerDetail.Title" xml:space="preserve">
+    <value>歌手详情</value>
+  </data>
+  <data name="SingerDetail.OpenWeb" xml:space="preserve">
+    <value>访问网站</value>
+  </data>
+  <data name="SingerDetail.Details" xml:space="preserve">
+    <value>详细信息</value>
+  </data>
+  <data name="SingerDetail.Author" xml:space="preserve">
+    <value>作者</value>
+  </data>
+  <data name="SingerDetail.Voice" xml:space="preserve">
+    <value>声源</value>
+  </data>
+  <data name="SingerDetail.Website" xml:space="preserve">
+    <value>网站</value>
+  </data>
+  <data name="SingerDetail.DefaultPhonemizer" xml:space="preserve">
+    <value>默认音素器</value>
+  </data>
+  <data name="SingerDetail.OtherInfo" xml:space="preserve">
+    <value>其他信息</value>
+  </data>
+  <data name="SingerDetail.Location" xml:space="preserve">
+    <value>存储位置</value>
+  </data>
+  <data name="SingerDetail.Actions" xml:space="preserve">
+    <value>声库操作</value>
+  </data>
+  <data name="SingerDetail.DangerZone" xml:space="preserve">
+    <value>危险操作</value>
+  </data>
+  <data name="SingerDetail.Delete" xml:space="preserve">
+    <value>删除歌手</value>
+  </data>
+  <data name="SingerDetail.Uninstalling" xml:space="preserve">
+    <value>正在卸载歌手…</value>
+  </data>
+  <data name="SingerDetail.UninstallSucceeded" xml:space="preserve">
+    <value>已卸载 {0}</value>
+  </data>
+  <data name="SingerDetail.UninstallFailed" xml:space="preserve">
+    <value>卸载 {0} 失败。</value>
+  </data>
+  <data name="SingerDetail.UninstallConfirmTitle" xml:space="preserve">
+    <value>确认卸载歌手？</value>
+  </data>
+  <data name="SingerDetail.UninstallConfirmMessage" xml:space="preserve">
+    <value>确定卸载 {0} 并永久移除其全部文件吗？此操作不可撤销。</value>
+  </data>
+  <data name="Editor.Undo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="Editor.Redo" xml:space="preserve">
+    <value>重做</value>
+  </data>
+  <data name="Editor.More" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="Editor.Quantize" xml:space="preserve">
+    <value>量化（全局）</value>
+  </data>
+  <data name="Editor.Quantize.Auto" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="Editor.Quantize.Off" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Editor.Quantize.WholeNote" xml:space="preserve">
+    <value>全音符</value>
+  </data>
+  <data name="Editor.NormalMode" xml:space="preserve">
+    <value>普通</value>
+  </data>
+  <data name="Editor.MultiSelectMode" xml:space="preserve">
+    <value>多选</value>
+  </data>
+  <data name="Editor.Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="Editor.PlayPause" xml:space="preserve">
+    <value>播放/暂停</value>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>已保存</value>
+  </data>
+  <data name="Editor.ToggleTrackHeader" xml:space="preserve">
+    <value>展开/收起轨道头</value>
+  </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>选择一个分片</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>点击分片开始编辑，或选择一条轨道来创建新分片。</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>开始创作</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>新建分片</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>已选择 {0} 个分片</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>选择单个分片进行编辑。</value></data>
+  <data name="Editor.NoEditingPart" xml:space="preserve">
+    <value>没有正在编辑的分片</value>
+  </data>
+  <data name="Editor.Rendering" xml:space="preserve">
+    <value>渲染中...</value>
+  </data>
+  <data name="Editor.Undone" xml:space="preserve">
+    <value>已撤销</value>
+  </data>
+  <data name="Editor.Redone" xml:space="preserve">
+    <value>已重做</value>
+  </data>
+  <data name="Editor.NewPart" xml:space="preserve">
+    <value>新分片</value>
+  </data>
+  <data name="Editor.LoadingProject" xml:space="preserve">
+    <value>正在加载项目...</value>
+  </data>
+  <data name="Editor.ProjectLoaded" xml:space="preserve">
+    <value>项目加载完成</value>
+  </data>
+  <data name="Editor.Action.Rename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="Editor.Action.Split" xml:space="preserve">
+    <value>分割</value>
+  </data>
+  <data name="Editor.Action.AddTimeSig" xml:space="preserve">
+    <value>添加节拍标签</value>
+  </data>
+  <data name="Editor.Action.AddTempo" xml:space="preserve">
+    <value>添加曲速标签</value>
+  </data>
+  <data name="Editor.Action.PrevTimeSig" xml:space="preserve">
+    <value>转到上一个节拍标签</value>
+  </data>
+  <data name="Editor.Action.NextTimeSig" xml:space="preserve">
+    <value>转到下一个节拍标签</value>
+  </data>
+  <data name="Editor.Action.PrevTempo" xml:space="preserve">
+    <value>转到上一个曲速标签</value>
+  </data>
+  <data name="Editor.Action.NextTempo" xml:space="preserve">
+    <value>转到下一个曲速标签</value>
+  </data>
+  <data name="Editor.Action.DeleteTimeSig" xml:space="preserve">
+    <value>删除节拍标签</value>
+  </data>
+  <data name="Editor.Action.DeleteTempo" xml:space="preserve">
+    <value>删除曲速标签</value>
+  </data>
+  <data name="PianoRoll.DragSelect" xml:space="preserve">
+    <value>拖拽/选择</value>
+  </data>
+  <data name="PianoRoll.MultiSelect" xml:space="preserve">
+    <value>多选</value>
+  </data>
+  <data name="PianoRoll.NotePen" xml:space="preserve">
+    <value>音符笔</value>
+  </data>
+  <data name="PianoRoll.PitchPen" xml:space="preserve">
+    <value>音高笔</value>
+  </data>
+  <data name="PianoRoll.Anchor" xml:space="preserve">
+    <value>锚点</value>
+  </data>
+  <data name="PianoRoll.Vibrato" xml:space="preserve">
+    <value>颤音</value>
+  </data>
+  <data name="PianoRoll.Action.Properties" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="PianoRoll.Action.SelectionStart" xml:space="preserve">
+    <value>开始选区</value>
+  </data>
+  <data name="PianoRoll.Action.SelectionEnd" xml:space="preserve">
+    <value>结束选区</value>
+  </data>
+  <data name="PianoRoll.Action.Split" xml:space="preserve">
+    <value>分割音符</value>
+  </data>
+  <data name="PianoRoll.Action.Merge" xml:space="preserve">
+    <value>合并</value>
+  </data>
+  <data name="PianoRoll.Action.SwitchToPitchPen" xml:space="preserve">
+    <value>切换为音高画笔</value>
+  </data>
+  <data name="PianoRoll.Action.SwitchToEraser" xml:space="preserve">
+    <value>切换为橡皮擦</value>
+  </data>
+  <data name="PianoRoll.Clipboard.Cleared" xml:space="preserve">
+    <value>已清空音符剪贴板</value>
+  </data>
+  <data name="PianoRoll.Action.CreateNote" xml:space="preserve">
+    <value>创建音符</value>
+  </data>
+  <data name="PianoRoll.Action.AddControlPoint" xml:space="preserve">
+    <value>在播放标记处添加控制点</value>
+  </data>
+  <data name="PianoRoll.Action.Previous" xml:space="preserve">
+    <value>上一个</value>
+  </data>
+  <data name="PianoRoll.Action.Next" xml:space="preserve">
+    <value>下一个</value>
+  </data>
+  <data name="PianoRoll.Action.ControlPointShape" xml:space="preserve">
+    <value>控制点形状</value>
+  </data>
+  <data name="PianoRoll.Action.ToggleFirstAnchorSnap" xml:space="preserve">
+    <value>切换首个锚点吸附</value>
+  </data>
+  <data name="PianoRoll.Toast.AnchorShape" xml:space="preserve">
+    <value>当前锚点形状：{0}</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.EaseInOut" xml:space="preserve">
+    <value>缓入缓出</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.Linear" xml:space="preserve">
+    <value>线性</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.EaseIn" xml:space="preserve">
+    <value>缓入</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.EaseOut" xml:space="preserve">
+    <value>缓出</value>
+  </data>
+  <data name="PianoRoll.Toast.FirstAnchorSnapEnabled" xml:space="preserve">
+    <value>已开启首个锚点吸附</value>
+  </data>
+  <data name="PianoRoll.Toast.FirstAnchorSnapDisabled" xml:space="preserve">
+    <value>已关闭首个锚点吸附</value>
+  </data>
+  <data name="PianoRoll.Action.ResetVibrato" xml:space="preserve">
+    <value>重置颤音</value>
+  </data>
+  <data name="PianoRoll.Action.AddVibrato" xml:space="preserve">
+    <value>添加颤音</value>
+  </data>
+  <data name="PianoRoll.Action.VibratoPreset" xml:space="preserve">
+    <value>颤音预设</value>
+  </data>
+  <data name="PianoRoll.Toast.Vibrato" xml:space="preserve">
+    <value>颤音模式</value>
+  </data>
+  <data name="PianoRoll.Toast.PitchEraser" xml:space="preserve">
+    <value>音高曲线橡皮擦模式</value>
+  </data>
+  <data name="PianoRoll.Toast.PitchPen" xml:space="preserve">
+    <value>音高曲线画笔模式</value>
+  </data>
+  <data name="PianoRoll.Toast.AnchorEdit" xml:space="preserve">
+    <value>音高锚点编辑模式</value>
+  </data>
+  <data name="PianoRoll.Toast.DragMode" xml:space="preserve">
+    <value>拖拽模式</value>
+  </data>
+  <data name="PianoRoll.Toast.MultiSelectMode" xml:space="preserve">
+    <value>多选模式</value>
+  </data>
+  <data name="PianoRoll.Toast.NoteMode" xml:space="preserve">
+    <value>音符模式</value>
+  </data>
+  <data name="PianoRoll.Toast.VibratoNotReady" xml:space="preserve">
+    <value>颤音模式暂未上线</value>
+  </data>
+  <data name="PianoRoll.Selection.EndTip" xml:space="preserve">
+    <value>按"|◀"结束选区</value>
+  </data>
+  <data name="PianoRoll.Selection.Cut" xml:space="preserve">
+    <value>已剪切 {0} 个音符</value>
+  </data>
+  <data name="PianoRoll.Selection.Pasted" xml:space="preserve">
+    <value>已粘贴 {0} 个音符</value>
+  </data>
+  <data name="PianoRoll.Toast.NotePropertiesNotImpl" xml:space="preserve">
+    <value>音符属性编辑窗尚未实现</value>
+  </data>
+  <data name="PianoRoll.Toast.ControlPointNotFound" xml:space="preserve">
+    <value>没有找到可以插入的控制点列表</value>
+  </data>
+  <data name="PianoRoll.Undone" xml:space="preserve">
+    <value>已撤销</value>
+  </data>
+  <data name="PianoRoll.Redone" xml:space="preserve">
+    <value>已重做</value>
+  </data>
+  <data name="SingerManagement.Title" xml:space="preserve">
+    <value>歌手管理</value>
+  </data>
+  <data name="SingerManagement.Install" xml:space="preserve">
+    <value>安装歌手</value>
+  </data>
+  <data name="DependencyManager.Title" xml:space="preserve">
+    <value>依赖项管理</value>
+  </data>
+  <data name="LoadingPopup.Title" xml:space="preserve">
+    <value>请稍候</value>
+  </data>
+  <data name="LoadingPopup.DefaultMessage" xml:space="preserve">
+    <value>正在进行后台操作…</value>
+  </data>
+  <data name="DependencyManager.Refresh" xml:space="preserve">
+    <value>刷新列表</value>
+  </data>
+  <data name="DependencyManager.InstallFromFile" xml:space="preserve">
+    <value>从文件安装</value>
+  </data>
+  <data name="DependencyManager.Available" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="DependencyManager.InstalledTab" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="DependencyManager.Search" xml:space="preserve">
+    <value>搜索依赖包...</value>
+  </data>
+  <data name="DependencyManager.LoadingAvailable" xml:space="preserve">
+    <value>正在加载可用依赖包...</value>
+  </data>
+  <data name="DependencyManager.NoAvailable" xml:space="preserve">
+    <value>暂无可用依赖包</value>
+  </data>
+  <data name="DependencyManager.LoadingInstalled" xml:space="preserve">
+    <value>正在加载已安装列表...</value>
+  </data>
+  <data name="DependencyManager.NoInstalled" xml:space="preserve">
+    <value>暂无已安装的依赖包</value>
+  </data>
+  <data name="DependencyManager.Uninstalling" xml:space="preserve">
+    <value>正在卸载...</value>
+  </data>
+  <data name="DependencyManager.UnknownDeveloper" xml:space="preserve">
+    <value>未知开发者</value>
+  </data>
+  <data name="DependencyManager.Installing" xml:space="preserve">
+    <value>正在安装...</value>
+  </data>
+  <data name="DependencyManager.Toast.LoadFailed" xml:space="preserve">
+    <value>加载失败: {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.InstalledListFailed" xml:space="preserve">
+    <value>加载已安装列表失败: {0}</value>
+  </data>
+  <data name="DependencyManager.FilePicker.SelectPackage" xml:space="preserve">
+    <value>选择依赖包</value>
+  </data>
+  <data name="DependencyManager.Loading.InstallFromFile" xml:space="preserve">
+    <value>正在安装依赖包…</value>
+  </data>
+  <data name="DependencyManager.Toast.InstallFromFileSuccess" xml:space="preserve">
+    <value>已安装依赖包“{0}”</value>
+  </data>
+  <data name="DependencyManager.Error.InvalidPackage" xml:space="preserve">
+    <value>所选文件不是有效的依赖包，或文件已损坏。</value>
+  </data>
+  <data name="DependencyManager.Error.AccessDenied" xml:space="preserve">
+    <value>无法读取依赖包或写入依赖项存储，请检查存储权限。</value>
+  </data>
+  <data name="DependencyManager.Error.FileUnavailable" xml:space="preserve">
+    <value>所选依赖包已不可用，请重新选择文件。</value>
+  </data>
+  <data name="DependencyManager.Error.Storage" xml:space="preserve">
+    <value>无法安装依赖包，请检查可用存储空间以及文件是否被占用。</value>
+  </data>
+  <data name="DependencyManager.Toast.Uninstalled" xml:space="preserve">
+    <value>已卸载 {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.UninstallFailed" xml:space="preserve">
+    <value>卸载失败: {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.InstallSuccess" xml:space="preserve">
+    <value>已安装 {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.InstallFailed" xml:space="preserve">
+    <value>安装失败: {0}</value>
+  </data>
+  <data name="Options.Title" xml:space="preserve">
+    <value>选项</value>
+  </data>
+  <data name="Options.Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Options.Settings.Desc" xml:space="preserve">
+    <value>语言、音频、外观…</value>
+  </data>
+  <data name="Options.DependencyManager" xml:space="preserve">
+    <value>依赖项管理</value>
+  </data>
+  <data name="Options.DependencyManager.Desc" xml:space="preserve">
+    <value>安装和管理声库、音素等依赖</value>
+  </data>
+  <data name="Options.Help" xml:space="preserve">
+    <value>帮助与教程</value>
+  </data>
+  <data name="Options.Help.Desc" xml:space="preserve">
+    <value>查看使用指南与常见问题</value>
+  </data>
+  <data name="Options.ExportLog" xml:space="preserve">
+    <value>导出日志</value>
+  </data>
+  <data name="Options.ExportLog.Desc" xml:space="preserve">
+    <value>排查问题时导出并分享日志</value>
+  </data>
+  <data name="Options.About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="Options.About.Desc" xml:space="preserve">
+    <value>版本、许可证、致谢</value>
+  </data>
+  <data name="Options.Toast.HelpNotImpl" xml:space="preserve">
+    <value>帮助与教程页面尚未实现</value>
+  </data>
+  <data name="Options.Toast.ExportLogNotImpl" xml:space="preserve">
+    <value>日志导出功能尚未实现</value>
+  </data>
+  <data name="About.Title" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="About.Version" xml:space="preserve">
+    <value>版本号</value>
+  </data>
+  <data name="About.CoreVersion" xml:space="preserve">
+    <value>内核版本</value>
+  </data>
+  <data name="About.BuildNumber" xml:space="preserve">
+    <value>构建号</value>
+  </data>
+  <data name="About.BuildTime" xml:space="preserve">
+    <value>构建时间（UTC）</value>
+  </data>
+  <data name="About.BuildMachine" xml:space="preserve">
+    <value>构建系统</value>
+  </data>
+  <data name="About.CommitId" xml:space="preserve">
+    <value>Commit ID</value>
+  </data>
+  <data name="About.ActionId" xml:space="preserve">
+    <value>Action 运行 ID</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>插件兼容性</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>最低契约版本</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>构建信息</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>检查更新</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>检查中……</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>立即更新</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>检查更新失败</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>已是最新版本</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>发现新版本</value>
+  </data>
+  <data name="About.ProjectHome" xml:space="preserve">
+    <value>项目主页</value>
+  </data>
+  <data name="About.License" xml:space="preserve">
+    <value>开放源代码许可</value>
+  </data>
+  <data name="About.Credits" xml:space="preserve">
+    <value>致谢</value>
+  </data>
+  <data name="About.Credits.Desc" xml:space="preserve">
+    <value>引用的外部库与贡献者</value>
+  </data>
+  <data name="About.Contribute" xml:space="preserve">
+    <value>帮助 OpenUtau Mobile 变得更好</value>
+  </data>
+  <data name="About.Contribute.Desc" xml:space="preserve">
+    <value>反馈 Bug | 功能建议 | 贡献代码</value>
+  </data>
+  <data name="About.Toast.LicenseNotImpl" xml:space="preserve">
+    <value>许可证页面尚未实现</value>
+  </data>
+  <data name="About.Toast.CreditsNotImpl" xml:space="preserve">
+    <value>致谢页面尚未实现</value>
+  </data>
+  <data name="About.Toast.OpenLinkNotImpl" xml:space="preserve">
+    <value>打开外部链接功能尚未实现</value>
+  </data>
+  <data name="About.Toast.OpenLinkFailed" xml:space="preserve">
+    <value>无法打开链接</value>
+  </data>
+  <data name="ErrorDialog.Title" xml:space="preserve">
+    <value>OpenUtau Mobile 运行时错误</value>
+  </data>
+  <data name="ErrorDialog.UnknownError" xml:space="preserve">
+    <value>未知错误</value>
+  </data>
+  <data name="EditorMore.Title" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="EditorMore.SaveAs" xml:space="preserve">
+    <value>另存为</value>
+  </data>
+  <data name="EditorMore.ImportTab" xml:space="preserve">
+    <value>导入</value>
+  </data>
+  <data name="EditorMore.ExportTab" xml:space="preserve">
+    <value>导出</value>
+  </data>
+  <data name="EditorMore.ImportAudio" xml:space="preserve">
+    <value>导入音频</value>
+  </data>
+  <data name="EditorMore.ImportMIDI" xml:space="preserve">
+    <value>导入 MIDI</value>
+  </data>
+  <data name="EditorMore.ImportTrack" xml:space="preserve">
+    <value>导入轨道</value>
+  </data>
+  <data name="EditorMore.ExportAudio" xml:space="preserve">
+    <value>导出为音频</value>
+  </data>
+  <data name="EditorMore.Toast.ExportAudio" xml:space="preserve">
+    <value>TODO: 导出音频功能</value>
+  </data>
+  <data name="ExportAudioPopup.Title" xml:space="preserve">
+    <value>导出音频</value>
+  </data>
+  <data name="ExportAudioPopup.PathLabel" xml:space="preserve">
+    <value>导出文件路径</value>
+  </data>
+  <data name="ExportAudioPopup.PathPlaceholder" xml:space="preserve">
+    <value>请选择输出文件路径（.wav）</value>
+  </data>
+  <data name="ExportAudioPopup.SelectPath" xml:space="preserve">
+    <value>选择路径</value>
+  </data>
+  <data name="ExportAudioPopup.ModeLabel" xml:space="preserve">
+    <value>导出模式</value>
+  </data>
+  <data name="ExportAudioPopup.Mode.Mixdown" xml:space="preserve">
+    <value>缩混（单文件）</value>
+  </data>
+  <data name="ExportAudioPopup.Mode.Tracks" xml:space="preserve">
+    <value>分轨（多文件）</value>
+  </data>
+  <data name="ExportAudioPopup.Mode.TracksHint" xml:space="preserve">
+    <value>分轨会基于当前文件名生成多个 wav 文件。</value>
+  </data>
+  <data name="ExportAudioPopup.Start" xml:space="preserve">
+    <value>开始导出</value>
+  </data>
+  <data name="ExportAudioPopup.Exporting" xml:space="preserve">
+    <value>正在导出，请稍候...</value>
+  </data>
+  <data name="ExportAudioPopup.SaveDialogTitle" xml:space="preserve">
+    <value>选择导出音频文件</value>
+  </data>
+  <data name="ExportAudioPopup.PathRequired" xml:space="preserve">
+    <value>请先选择导出路径</value>
+  </data>
+  <data name="ExportAudioPopup.Toast.Success.Mixdown" xml:space="preserve">
+    <value>缩混导出完成</value>
+  </data>
+  <data name="ExportAudioPopup.Toast.Success.Tracks" xml:space="preserve">
+    <value>分轨导出完成</value>
+  </data>
+  <data name="ExportAudioPopup.Toast.Failed" xml:space="preserve">
+    <value>导出失败</value>
+  </data>
+  <data name="Editor.BackConfirm.Title" xml:space="preserve">
+    <value>退出编辑</value>
+  </data>
+  <data name="Editor.BackConfirm.Message" xml:space="preserve">
+    <value>当前工程有未保存的更改。</value>
+  </data>
+  <data name="Editor.BackConfirm.ExitWithoutSave" xml:space="preserve">
+    <value>直接退出</value>
+  </data>
+  <data name="Editor.BackConfirm.SaveAndExit" xml:space="preserve">
+    <value>保存并退出</value>
+  </data>
+  <data name="LyricEdit.Title" xml:space="preserve">
+    <value>编辑歌词</value>
+  </data>
+  <data name="LyricEdit.Watermark" xml:space="preserve">
+    <value>输入歌词</value>
+  </data>
+  <data name="LyricEdit.NoteInfo" xml:space="preserve">
+    <value>音符 {0}/{1}</value>
+  </data>
+  <data name="LyricEdit.NextNote" xml:space="preserve">
+    <value>下一个音符: {0}</value>
+  </data>
+  <data name="LyricEdit.LastNote" xml:space="preserve">
+    <value>已是最后一个音符</value>
+  </data>
+  <data name="LyricEdit.PhoneticSource" xml:space="preserve"><value>音标</value></data>
+  <data name="LyricEdit.NoSinger" xml:space="preserve"><value>尚未分配或加载歌手</value></data>
+  <data name="LyricEdit.NoSuggestions" xml:space="preserve"><value>没有匹配的候选</value></data>
+  <data name="Settings.Edit.DesktopMode" xml:space="preserve">
+    <value>桌面模式</value>
+  </data>
+  <data name="Settings.Edit.DesktopMode.Desc" xml:space="preserve">
+    <value>使用桌面界面；关闭后使用移动界面。重启应用后生效。</value>
+  </data>
+  <data name="Settings.Edit.LyricsHelper" xml:space="preserve"><value>歌词助手</value></data>
+  <data name="Settings.Edit.LyricsHelper.Desc" xml:space="preserve"><value>将输入的歌词转换为假名、罗马字或音素。</value></data>
+  <data name="Settings.Edit.LyricsHelper.Brackets" xml:space="preserve"><value>同时提供带方括号的转换结果</value></data>
+  <data name="Picker.Singer.Title" xml:space="preserve">
+    <value>选择歌手</value>
+  </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>清空歌手</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>清空了轨道 {0} 的歌手。</value></data>
+  <data name="Picker.Phonemizer.Title" xml:space="preserve">
+    <value>选择音素器</value>
+  </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>德语</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>英语</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>西班牙语</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>芬兰语</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>菲律宾语</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>法语</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>意大利语</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>日语</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>韩语</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>波兰语</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>葡萄牙语</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>俄语</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>泰语</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>土耳其语</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>乌克兰语</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>越南语</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>中文</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>粤语</value></data>
+  <data name="Picker.Renderer.Title" xml:space="preserve">
+    <value>选择渲染器</value>
+  </data>
+  <data name="Picker.TrackRename.Title" xml:space="preserve">
+    <value>重命名轨道</value>
+  </data>
+  <data name="Picker.TrackRename.Placeholder" xml:space="preserve">
+    <value>输入轨道名称</value>
+  </data>
+  <data name="Picker.TrackColor.Title" xml:space="preserve">
+    <value>选择轨道颜色</value>
+  </data>
+  <data name="ProjectEdit.Tempo" xml:space="preserve">
+    <value>编辑曲速</value>
+  </data>
+  <data name="ProjectEdit.TimeSignature" xml:space="preserve">
+    <value>编辑拍号</value>
+  </data>
+  <data name="ProjectEdit.KeySignature" xml:space="preserve">
+    <value>编辑调号</value>
+  </data>
+  <data name="ProjectEdit.TempoLabel" xml:space="preserve">
+    <value>曲速 (BPM)</value>
+  </data>
+  <data name="ProjectEdit.TempoWatermark" xml:space="preserve">
+    <value>例：120</value>
+  </data>
+  <data name="ProjectEdit.Beats" xml:space="preserve">
+    <value>拍数（分子）</value>
+  </data>
+  <data name="ProjectEdit.NoteValue" xml:space="preserve">
+    <value>音符时值（分母）</value>
+  </data>
+  <data name="ProjectEdit.KeySignature.Hint" xml:space="preserve">
+    <value>点击音名即可选定</value>
+  </data>
+  <data name="ProjectEdit.Toast.BeatsValidation" xml:space="preserve">
+    <value>拍数须为 1 ~ 32 的整数</value>
+  </data>
+  <data name="ProjectEdit.Toast.NoteValueValidation" xml:space="preserve">
+    <value>音符时值须为 1/2/4/8/16/32</value>
+  </data>
+  <data name="Vibrato.Title" xml:space="preserve">
+    <value>颤音参数</value>
+  </data>
+  <data name="Vibrato.Depth" xml:space="preserve">
+    <value>深度</value>
+  </data>
+  <data name="Vibrato.Period" xml:space="preserve">
+    <value>周期</value>
+  </data>
+  <data name="Vibrato.FadeIn" xml:space="preserve">
+    <value>淡入</value>
+  </data>
+  <data name="Vibrato.FadeOut" xml:space="preserve">
+    <value>淡出</value>
+  </data>
+  <data name="Vibrato.Phase" xml:space="preserve">
+    <value>相位</value>
+  </data>
+  <data name="Vibrato.Pitch" xml:space="preserve">
+    <value>音高</value>
+  </data>
+  <data name="Vibrato.VolLink" xml:space="preserve">
+    <value>音量联动</value>
+  </data>
+  <data name="Vibrato.Length" xml:space="preserve">
+    <value>长度</value>
+  </data>
+  <data name="TrackHeader.Singer" xml:space="preserve">
+    <value>切换歌手</value>
+  </data>
+  <data name="TrackHeader.Phonemizer" xml:space="preserve">
+    <value>切换音素器</value>
+  </data>
+  <data name="TrackHeader.Renderer" xml:space="preserve">
+    <value>切换渲染器</value>
+  </data>
+  <data name="TrackHeader.Rename" xml:space="preserve">
+    <value>重命名轨道</value>
+  </data>
+  <data name="TrackHeader.ChangeColor" xml:space="preserve">
+    <value>更改轨道颜色</value>
+  </data>
+  <data name="TrackHeader.Volume" xml:space="preserve">
+    <value>电平 (dB)</value>
+  </data>
+  <data name="TrackHeader.Pan" xml:space="preserve">
+    <value>声像</value>
+  </data>
+  <data name="TrackHeader.Mute" xml:space="preserve">
+    <value>切换静音</value>
+  </data>
+  <data name="TrackRename.Toast.Empty" xml:space="preserve">
+    <value>轨道名称不能为空</value>
+  </data>
+  <data name="TrackAdder.AddTrack" xml:space="preserve">
+    <value>添加轨道</value>
+  </data>
+  <data name="ContextAction.ToggleExpand" xml:space="preserve">
+    <value>展开/收起操作</value>
+  </data>
+  <data name="SingerSetup.Title" xml:space="preserve">
+    <value>歌手安装向导</value>
+  </data>
+  <data name="SingerSetup.Step1.Title" xml:space="preserve">
+    <value>选择压缩包文件</value>
+  </data>
+  <data name="SingerSetup.Step1.Desc" xml:space="preserve">
+    <value>选择包含歌手数据的 ZIP、RAR、UAR 等压缩包文件</value>
+  </data>
+  <data name="SingerSetup.Step1.ArchiveEncoding" xml:space="preserve">
+    <value>压缩包编码</value>
+  </data>
+  <data name="SingerSetup.Step1.Preview" xml:space="preserve">
+    <value>压缩包内容预览:</value>
+  </data>
+  <data name="SingerSetup.Step2.Title" xml:space="preserve">
+    <value>文本文件编码</value>
+  </data>
+  <data name="SingerSetup.Step2.Desc" xml:space="preserve">
+    <value>选择文本文件的正确编码，预览内容以确保显示正确</value>
+  </data>
+  <data name="SingerSetup.Step2.Preview" xml:space="preserve">
+    <value>文本文件预览:</value>
+  </data>
+  <data name="SingerSetup.Step3.SingerType" xml:space="preserve">
+    <value>歌手类型</value>
+  </data>
+  <data name="SingerSetup.Step3.ManualDesc" xml:space="preserve">
+    <value>检测到歌手信息不完整，请手动选择歌手类型</value>
+  </data>
+  <data name="SingerSetup.Step3.SingerInfo" xml:space="preserve">
+    <value>歌手信息</value>
+  </data>
+  <data name="SingerSetup.Step3.AutoDesc" xml:space="preserve">
+    <value>已自动检测到歌手信息，确认继续</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeHelp" xml:space="preserve">
+    <value>歌手类型说明</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeUtau" xml:space="preserve">
+    <value>• utau: 经典 UTAU 歌手（最常见）</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeEnunu" xml:space="preserve">
+    <value>• enunu: 使用 ENUNU 合成引擎</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeDiffSinger" xml:space="preserve">
+    <value>• diffsinger: 使用 DiffSinger AI 合成引擎</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeNeutrino" xml:space="preserve">
+    <value>• neutrino: 使用 NEUTRINO v3 AI 合成引擎</value>
+  </data>
+  <data name="SingerSetup.Step4.Title" xml:space="preserve">
+    <value>安装摘要</value>
+  </data>
+  <data name="SingerSetup.Step4.Desc" xml:space="preserve">
+    <value>检查安装信息，确认无误后点击安装</value>
+  </data>
+  <data name="SingerSetup.Step4.FileInfo" xml:space="preserve">
+    <value>文件信息</value>
+  </data>
+  <data name="SingerSetup.Step4.File" xml:space="preserve">
+    <value>文件: </value>
+  </data>
+  <data name="SingerSetup.Step4.EncodingInfo" xml:space="preserve">
+    <value>编码信息</value>
+  </data>
+  <data name="SingerSetup.Step4.ArchiveEncoding" xml:space="preserve">
+    <value>压缩包编码: </value>
+  </data>
+  <data name="SingerSetup.Step4.TextEncoding" xml:space="preserve">
+    <value>文本文件编码: </value>
+  </data>
+  <data name="SingerSetup.Step4.Type" xml:space="preserve">
+    <value>类型: </value>
+  </data>
+  <data name="SingerSetup.ConfirmInstall" xml:space="preserve">
+    <value>确认安装</value>
+  </data>
+  <data name="SingerSetup.Success" xml:space="preserve">
+    <value>安装完成</value>
+  </data>
+  <data name="SingerSetup.Success.Desc" xml:space="preserve">
+    <value>歌手已成功安装，现在可以在编辑器中使用</value>
+  </data>
+  <data name="SingerSetup.Failed" xml:space="preserve">
+    <value>安装失败</value>
+  </data>
+  <data name="SingerSetup.Error.Encrypted" xml:space="preserve">
+    <value>不支持加密的压缩包文件</value>
+  </data>
+  <data name="SingerSetup.Installing" xml:space="preserve">
+    <value>准备安装...</value>
+  </data>
+  <data name="SingerSetup.InstallComplete" xml:space="preserve">
+    <value>安装完成</value>
+  </data>
+  <data name="SingerSetup.InstallFailed" xml:space="preserve">
+    <value>安装失败: {0}</value>
+  </data>
+  <data name="SingerSetup.StepFormat" xml:space="preserve">
+    <value>第 {0} 步 / {1}</value>
+  </data>
+  <data name="Splash.DocManager" xml:space="preserve">
+    <value>文档管理器初始化中</value>
+  </data>
+  <data name="Splash.Phonemizer" xml:space="preserve">
+    <value>正在加载音素器插件</value>
+  </data>
+  <data name="Splash.ToolManager" xml:space="preserve">
+    <value>工具管理器初始化中</value>
+  </data>
+  <data name="Splash.SingerManager" xml:space="preserve">
+    <value>正在初始化歌手管理器</value>
+  </data>
+  <data name="Splash.AudioBackend" xml:space="preserve">
+    <value>音频后端初始化中</value>
+  </data>
+  <data name="Splash.Localization" xml:space="preserve">
+    <value>语言本地化初始化中</value>
+  </data>
+  <data name="Splash.Complete" xml:space="preserve">
+    <value>初始化完成</value>
+  </data>
+  <data name="SingerManagement.VogenNotImplemented" xml:space="preserve">
+    <value>Vogen 歌手安装向导尚未实现，请手动安装</value>
+  </data>
+  <data name="ProjectEdit.BpmRange" xml:space="preserve">
+    <value>BPM 须为 10 ~ 1000 之间的数值</value>
+  </data>
+  <data name="PianoRoll.PortraitLoadFailed" xml:space="preserve">
+    <value>无法加载立绘</value>
+  </data>
+  <data name="Editor.Action.Merge" xml:space="preserve">
+    <value>合并</value>
+  </data>
+  <data name="SetupWizard.Title" xml:space="preserve">
+    <value>设置向导</value>
+  </data>
+  <data name="SetupWizard.Step0.Title" xml:space="preserve">
+    <value>欢迎使用</value>
+  </data>
+  <data name="SetupWizard.Step0.Desc" xml:space="preserve">
+    <value>OpenUtau Mobile 是一款跨平台歌声合成编辑器，支持 UTAU、DiffSinger、Vogen 等多种引擎。让我们花一分钟完成基本设置，即可开始创作。</value>
+  </data>
+  <data name="SetupWizard.Step0.Skip" xml:space="preserve">
+    <value>跳过向导</value>
+  </data>
+  <data name="SetupWizard.Step1.Title" xml:space="preserve">
+    <value>存储权限</value>
+  </data>
+  <data name="SetupWizard.Step1.Desc" xml:space="preserve">
+    <value>以下权限帮助应用正常工作。不授权也可以使用受限功能。</value>
+  </data>
+  <data name="SetupWizard.Step1.Card.Storage" xml:space="preserve">
+    <value>文件存储</value>
+  </data>
+  <data name="SetupWizard.Step1.Card.Storage.Desc" xml:space="preserve">
+    <value>用于读取歌手库、打开和保存工程文件。</value>
+  </data>
+  <data name="SetupWizard.Step1.Grant" xml:space="preserve">
+    <value>授权</value>
+  </data>
+  <data name="SetupWizard.Step1.PermissionGranted" xml:space="preserve">
+    <value>已授权</value>
+  </data>
+  <data name="SetupWizard.Step1.DesktopReady" xml:space="preserve">
+    <value>当前平台无需额外权限设置，文件访问已就绪。</value>
+  </data>
+  <data name="SetupWizard.Step2.Title" xml:space="preserve">
+    <value>歌手存储路径</value>
+  </data>
+  <data name="SetupWizard.Step2.Desc" xml:space="preserve">
+    <value>选择歌手的存储方式。你可以稍后在设置中随时更改。</value>
+  </data>
+  <data name="SetupWizard.Step2.Builtin" xml:space="preserve">
+    <value>内置</value>
+  </data>
+  <data name="SetupWizard.Step2.Builtin.Desc" xml:space="preserve">
+    <value>使用应用自带的默认歌手目录，无需额外配置。</value>
+  </data>
+  <data name="SetupWizard.Step2.External" xml:space="preserve">
+    <value>外部文件夹</value>
+  </data>
+  <data name="SetupWizard.Step2.External.Desc" xml:space="preserve">
+    <value>选择自定义文件夹存放和读取歌手。适合已有 UTAU 歌手库的用户。</value>
+  </data>
+  <data name="SetupWizard.Step2.Selected" xml:space="preserve">
+    <value>已选择</value>
+  </data>
+  <data name="SetupWizard.Step2.SelectFolder" xml:space="preserve">
+    <value>选择文件夹</value>
+  </data>
+  <data name="SetupWizard.Step3.Title" xml:space="preserve">
+    <value>设置完成</value>
+  </data>
+  <data name="SetupWizard.Step3.Desc" xml:space="preserve">
+    <value>你现在可以开始使用 OpenUtau Mobile 了！</value>
+  </data>
+  <data name="SetupWizard.Finish" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="BatchEdit.Title" xml:space="preserve">
+    <value>批量编辑</value>
+  </data>
+  <data name="BatchEdit.Tab.Lyrics" xml:space="preserve">
+    <value>歌词</value>
+  </data>
+  <data name="BatchEdit.Tab.Notes" xml:space="preserve">
+    <value>音符</value>
+  </data>
+  <data name="BatchEdit.Tab.Reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="BatchEdit.Scope.Selected" xml:space="preserve">
+    <value>已选择 {0} 个音符</value>
+  </data>
+  <data name="BatchEdit.Scope.Part" xml:space="preserve">
+    <value>当前分片的全部 {0} 个音符</value>
+  </data>
+  <data name="BatchEdit.Run" xml:space="preserve">
+    <value>执行</value>
+  </data>
+  <data name="BatchEdit.Pin" xml:space="preserve">
+    <value>置顶</value>
+  </data>
+  <data name="BatchEdit.Unpin" xml:space="preserve">
+    <value>取消置顶</value>
+  </data>
+  <data name="BatchEdit.Pinned" xml:space="preserve">
+    <value>置顶</value>
+  </data>
+  <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
+    <value>歌词</value>
+  </data>
+  <data name="BatchEdit.Parameter.Semitones" xml:space="preserve">
+    <value>半音数</value>
+  </data>
+  <data name="BatchEdit.Parameter.Ticks" xml:space="preserve">
+    <value>Tick 数</value>
+  </data>
+  <data name="BatchEdit.Parameter.Ratio" xml:space="preserve">
+    <value>比例（0–1）</value>
+  </data>
+  <data name="BatchEdit.Parameter.Cents" xml:space="preserve">
+    <value>最大音分</value>
+  </data>
+  <data name="BatchEdit.Validation.Required" xml:space="preserve">
+    <value>请输入值。</value>
+  </data>
+  <data name="BatchEdit.Validation.Number" xml:space="preserve">
+    <value>请输入允许范围内的有效数字。</value>
+  </data>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>当前渲染器不支持“{0}”。</value>
+  </data>
+  <data name="BatchEdit.Status.Running" xml:space="preserve">
+    <value>正在执行“{0}”…</value>
+  </data>
+  <data name="BatchEdit.Status.Progress" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="BatchEdit.Action.RomajiToHiragana" xml:space="preserve">
+    <value>罗马字转平假名</value>
+  </data>
+  <data name="BatchEdit.Action.HiraganaToRomaji" xml:space="preserve">
+    <value>平假名转罗马字</value>
+  </data>
+  <data name="BatchEdit.Action.JapaneseVcvToCv" xml:space="preserve">
+    <value>日语 VCV 转 CV</value>
+  </data>
+  <data name="BatchEdit.Action.RemoveToneSuffix" xml:space="preserve">
+    <value>移除音高后缀</value>
+  </data>
+  <data name="BatchEdit.Action.RemoveLetterSuffix" xml:space="preserve">
+    <value>移除字母后缀</value>
+  </data>
+  <data name="BatchEdit.Action.MoveSuffixToVoiceColor" xml:space="preserve">
+    <value>后缀转音色</value>
+  </data>
+  <data name="BatchEdit.Action.RemovePhoneticHint" xml:space="preserve">
+    <value>移除发音提示</value>
+  </data>
+  <data name="BatchEdit.Action.DashToPlus" xml:space="preserve">
+    <value>连字符转加号</value>
+  </data>
+  <data name="BatchEdit.Action.DashToPlusTilde" xml:space="preserve">
+    <value>连字符转加号波浪号</value>
+  </data>
+  <data name="BatchEdit.Action.InsertSlur" xml:space="preserve">
+    <value>插入连音</value>
+  </data>
+  <data name="BatchEdit.Action.AddTailNote" xml:space="preserve">
+    <value>添加尾音音符</value>
+  </data>
+  <data name="BatchEdit.Action.RemoveTailNote" xml:space="preserve">
+    <value>移除尾音音符</value>
+  </data>
+  <data name="BatchEdit.Action.AddBreathNote" xml:space="preserve">
+    <value>添加换气音符</value>
+  </data>
+  <data name="BatchEdit.Action.Transpose" xml:space="preserve">
+    <value>移调</value>
+  </data>
+  <data name="BatchEdit.Action.Quantize" xml:space="preserve">
+    <value>量化音符</value>
+  </data>
+  <data name="BatchEdit.Action.AutoLegato" xml:space="preserve">
+    <value>自动连奏</value>
+  </data>
+  <data name="BatchEdit.Action.FixOverlap" xml:space="preserve">
+    <value>修复音符重叠</value>
+  </data>
+  <data name="BatchEdit.Action.CommonNoteCopy" xml:space="preserve">
+    <value>复制为 CommonNote</value>
+  </data>
+  <data name="BatchEdit.Action.CommonNotePaste" xml:space="preserve">
+    <value>粘贴 CommonNote</value>
+  </data>
+  <data name="BatchEdit.Action.HanziToPinyin" xml:space="preserve">
+    <value>汉字转拼音</value>
+  </data>
+  <data name="BatchEdit.Action.LengthenCrossfade" xml:space="preserve">
+    <value>延长交叉淡化</value>
+  </data>
+  <data name="BatchEdit.Action.RandomizeTiming" xml:space="preserve">
+    <value>随机化时序</value>
+  </data>
+  <data name="BatchEdit.Action.RandomizePhonemeOffset" xml:space="preserve">
+    <value>随机化音素偏移</value>
+  </data>
+  <data name="BatchEdit.Action.RandomizeTuning" xml:space="preserve">
+    <value>随机化音准</value>
+  </data>
+  <data name="BatchEdit.Action.LoadRenderedPitch" xml:space="preserve">
+    <value>载入渲染音高</value>
+  </data>
+  <data name="BatchEdit.Action.BakePitch" xml:space="preserve">
+    <value>烘焙音高</value>
+  </data>
+  <data name="BatchEdit.Action.RefreshRealCurves" xml:space="preserve">
+    <value>刷新渲染曲线</value>
+  </data>
+  <data name="BatchEdit.Action.ResetPitchBends" xml:space="preserve">
+    <value>重置音高线</value>
+  </data>
+  <data name="BatchEdit.Action.ResetExpressions" xml:space="preserve">
+    <value>重置表情参数</value>
+  </data>
+  <data name="BatchEdit.Action.ClearVibratos" xml:space="preserve">
+    <value>清除颤音</value>
+  </data>
+  <data name="BatchEdit.Action.ResetVibratos" xml:space="preserve">
+    <value>重置颤音</value>
+  </data>
+  <data name="BatchEdit.Action.ClearTimings" xml:space="preserve">
+    <value>清除音素时序</value>
+  </data>
+  <data name="BatchEdit.Action.ResetAliases" xml:space="preserve">
+    <value>重置音素别名</value>
+  </data>
+  <data name="BatchEdit.Action.ResetAll" xml:space="preserve">
+    <value>重置全部音符数据</value>
+  </data>
+  <data name="BatchEdit.Validation.SelectionUnavailable" xml:space="preserve">
+    <value>所选音符已不在当前分片中。</value>
+  </data>
+  <data name="Settings.Render.PerformanceMonitor" xml:space="preserve">
+    <value>性能监视器</value>
+  </data>
+  <data name="Settings.Render.PerformanceMonitor.Desc" xml:space="preserve">
+    <value>在右上角显示实时的资源使用情况</value>
+  </data>
+  <data name="PerformanceMonitor.AppMemory" xml:space="preserve"><value>应用内存</value></data>
+  <data name="PerformanceMonitor.ManagedHeap" xml:space="preserve"><value>托管堆</value></data>
+  <data name="PerformanceMonitor.SystemMemory" xml:space="preserve"><value>系统内存</value></data>
+  <data name="PerformanceMonitor.Cpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="PerformanceMonitor.AppShort" xml:space="preserve"><value>应用</value></data>
+  <data name="PerformanceMonitor.SystemShort" xml:space="preserve"><value>系统</value></data>
+  <data name="PerformanceMonitor.Fps" xml:space="preserve"><value>帧率</value></data>
+  <data name="PhonemePanel.EditMode.Switch" xml:space="preserve">
+    <value>切换音素与参数编辑模式</value>
+  </data>
+  <data name="PhonemePanel.Mode.Simple" xml:space="preserve">
+    <value>简易音素</value>
+  </data>
+  <data name="PhonemePanel.Mode.Advanced" xml:space="preserve">
+    <value>高级音素</value>
+  </data>
+  <data name="PhonemePanel.Mode.Draw" xml:space="preserve">
+    <value>参数绘制</value>
+  </data>
+  <data name="PhonemePanel.Mode.Erase" xml:space="preserve">
+    <value>参数擦除</value>
+  </data>
+  <data name="PhonemePanel.Toast.Simple" xml:space="preserve">
+    <value>简易音素模式</value>
+  </data>
+  <data name="PhonemePanel.Toast.Advanced" xml:space="preserve">
+    <value>高级音素模式</value>
+  </data>
+  <data name="PhonemePanel.Toast.Draw" xml:space="preserve">
+    <value>参数绘制模式</value>
+  </data>
+  <data name="PhonemePanel.Toast.Erase" xml:space="preserve">
+    <value>参数擦除模式</value>
+  </data>
+  <data name="PhonemePanel.Param.Primary" xml:space="preserve">
+    <value>主编辑参数</value>
+  </data>
+  <data name="PhonemePanel.Param.Secondary" xml:space="preserve">
+    <value>背景参考参数</value>
+  </data>
+  <data name="PhonemePanel.Param.Swap" xml:space="preserve">
+    <value>交换主/次参数</value>
+  </data>
+  <data name="PhonemePanel.Param.None" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="PhonemePanel.Split.Tooltip" xml:space="preserve">
+    <value>拖动调节音素与参数面板高度</value>
+  </data>
+  <data name="PhonemeEdit.Title" xml:space="preserve">
+    <value>编辑音素别名</value>
+  </data>
+  <data name="PhonemeEdit.Watermark" xml:space="preserve">
+    <value>默认别名（留空以恢复默认）</value>
+  </data>
+  <data name="PhonemeEdit.Reset" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="PhonemeEdit.Info" xml:space="preserve">
+    <value>音符: {0} | 音素 #{1}</value>
+  </data>
+  <data name="PhonemeEdit.ViewError" xml:space="preserve">
+    <value>查看错误</value>
+  </data>
+  <data name="PhonemeEdit.UnknownError" xml:space="preserve">
+    <value>此音素存在错误，但未提供具体原因。请检查歌词、音素器和声库配置。</value>
+  </data>
+  <data name="PhonemePanel.Reset.ReleaseHint" xml:space="preserve">
+    <value>松开以重置参数</value>
+  </data>
+  <data name="ErrorDialog.CopySucceeded" xml:space="preserve">
+    <value>已复制报错信息</value>
+  </data>
+  <data name="ErrorDialog.CopyFailed" xml:space="preserve">
+    <value>复制报错信息失败</value>
+  </data>
+  <data name="BulkLyricEdit.Title" xml:space="preserve">
+    <value>批量编辑歌词</value>
+  </data>
+  <data name="BulkLyricEdit.Watermark" xml:space="preserve">
+    <value>输入歌词；使用双引号保留含空格或需组合的内容</value>
+  </data>
+  <data name="BulkLyricEdit.SelectedOnly" xml:space="preserve">
+    <value>仅应用到选中的音符</value>
+  </data>
+  <data name="ImportTracks.FilesSelected" xml:space="preserve"><value>已选择 {0} 个文件</value></data>
+  <data name="ImportTracks.ImportCount" xml:space="preserve"><value>导入 {0} 条轨道</value></data>
+  <data name="ImportTracks.SourceSummary" xml:space="preserve"><value>{0} 条轨道</value></data>
+  <data name="ImportTracks.TrackSummary" xml:space="preserve"><value>{0} 个演唱片段 · {1} 个音频片段</value></data>
+  <data name="ImportTracks.MissingSinger" xml:space="preserve"><value>歌手未安装或未指定：{0}</value></data>
+  <data name="ImportTracks.Unassigned" xml:space="preserve"><value>未指定</value></data>
+  <data name="ImportTracks.MissingAudio" xml:space="preserve"><value>音频文件缺失：{0}</value></data>
+  <data name="ImportTracks.ColorMismatch" xml:space="preserve"><value>来源音色映射与当前歌手不一致，导入后请检查音色参数。</value></data>
+  <data name="ImportTracks.AppendHint" xml:space="preserve"><value>追加为新轨道，保留原时间位置，不覆盖现有轨道。</value></data>
+  <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>同名表达式沿用当前工程或先导入文件的定义；缺失的定义将一并导入。</value></data>
+  <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>使用来源工程的曲速与拍号（关闭则保留当前设置）</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>曲速与拍号来源（按列表顺序，取首个包含已选轨道的工程）</value></data>
+  <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>初始 {0} BPM · {1}/{2}，共 {3} 个曲速标记、{4} 个拍号标记</value></data>
+  <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>位置 {0} tick：{1} BPM</value></data>
+  <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>第 {0} 小节：{1}/{2}</value></data>
+  <data name="ImportTracks.ReplaceTimingWarning" xml:space="preserve"><value>将替换整个工程的曲速与拍号，也会影响现有轨道。</value></data>
+  <data name="ImportTracks.MarkerDetails" xml:space="preserve"><value>查看全部标记</value></data>
+  <data name="ImportTracks.SelectAll" xml:space="preserve"><value>全选</value></data>
+  <data name="ImportTracks.SelectNone" xml:space="preserve"><value>取消全选</value></data>
+  <data name="ImportTracks.RemoveFile" xml:space="preserve"><value>移除此文件</value></data>
+  <data name="ImportTracks.Reading" xml:space="preserve"><value>正在读取轨道文件…</value></data>
+  <data name="ImportTracks.Importing" xml:space="preserve"><value>正在导入轨道…</value></data>
+  <data name="ImportTracks.Success" xml:space="preserve"><value>已导入 {0} 条轨道</value></data>
+  <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>当前工程已切换，请重新开始导入。</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>导入操作无法撤销。导入后，撤销和重做记录将清空，播放位置将回到工程开头。</value></data>
+  <data name="VoiceMapping.Title" xml:space="preserve"><value>音色映射</value></data>
+  <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>导入人声模式映射</value></data>
+  <data name="VoiceMapping.Hint" xml:space="preserve"><value>将原音色映射到当前歌手的音色。跳过仅取消本次映射，已导入的轨道将保留。</value></data>
+  <data name="VoiceMapping.VocalModesHint" xml:space="preserve"><value>将导入的人声模式曲线映射到 DiffSinger 音色。选择默认表示不转换该模式；已有目标曲线保持不变。</value></data>
+  <data name="VoiceMapping.Default" xml:space="preserve"><value>默认</value></data>
+  <data name="VoiceMapping.Apply" xml:space="preserve"><value>应用映射</value></data>
+  <data name="VoiceMapping.NoNotes" xml:space="preserve"><value>该轨道没有可映射的音符或音色。</value></data>
+  <data name="VoiceMapping.Undo" xml:space="preserve"><value>音色映射</value></data>
+  <data name="DependencyManager.Sort" xml:space="preserve"><value>排序</value></data>
+  <data name="Settings.Edit.Magnifier" xml:space="preserve"><value>放大镜</value></data>
+  <data name="Settings.Edit.MagnifierFactor" xml:space="preserve"><value>放大倍率</value></data>
+  <data name="Settings.Edit.MagnifierFactor.Desc" xml:space="preserve"><value>用于音高与参数曲线编辑。低于 1× 时显示更大范围；1× 为原比例。</value></data>
+  <data name="Mixer.Close" xml:space="preserve"><value>关闭混音面板</value></data>
+  <data name="Mixer.Compressor" xml:space="preserve"><value>压缩</value></data>
+  <data name="Mixer.Effects" xml:space="preserve"><value>效果器</value></data>
+  <data name="Mixer.Empty" xml:space="preserve"><value>暂无轨道</value></data>
+  <data name="Mixer.High" xml:space="preserve"><value>高频</value></data>
+  <data name="Mixer.Low" xml:space="preserve"><value>低频</value></data>
+  <data name="Mixer.MeterPending" xml:space="preserve"><value>电平显示待接入</value></data>
+  <data name="Mixer.Mid" xml:space="preserve"><value>中频</value></data>
+  <data name="Mixer.Mute" xml:space="preserve"><value>静音</value></data>
+  <data name="Mixer.Order" xml:space="preserve"><value>固定顺序：EQ → 压缩 → 混响</value></data>
+  <data name="Mixer.Preview" xml:space="preserve"><value>混音参数仅预览；名称和颜色同步工程</value></data>
+  <data name="Mixer.Ratio" xml:space="preserve"><value>压缩比</value></data>
+  <data name="Mixer.Reverb" xml:space="preserve"><value>混响</value></data>
+  <data name="Mixer.Size" xml:space="preserve"><value>衰减长度</value></data>
+  <data name="Mixer.Solo" xml:space="preserve"><value>独奏</value></data>
+  <data name="Mixer.Threshold" xml:space="preserve"><value>阈值</value></data>
+  <data name="Mixer.Title" xml:space="preserve"><value>混音</value></data>
+  <data name="Mixer.Wet" xml:space="preserve"><value>混响量（预设倍率）</value></data>
+  <data name="Mixer.ResetHint" xml:space="preserve"><value>双击滑块恢复默认值</value></data>
+  <data name="Mixer.ToggleFx" xml:space="preserve"><value>启用效果器 / 旁路（亮起时启用）</value></data>
+  <data name="Mixer.FxOn" xml:space="preserve"><value>已启用</value></data>
+  <data name="History.Edit" xml:space="preserve"><value>编辑操作</value></data>
+  <data name="Mixer.MidFrequency" xml:space="preserve"><value>中频中心频率 (Hz)</value></data>
+  <data name="Mixer.Makeup" xml:space="preserve"><value>补偿增益 (dB)</value></data>
+  <data name="Mixer.Damp" xml:space="preserve"><value>高频阻尼</value></data>
+  <data name="Mixer.PreDelay" xml:space="preserve"><value>预延迟 (ms)</value></data>
+  <data name="Mixer.EqGraph" xml:space="preserve"><value>三段 EQ · 频率 Hz → / 增益 dB ↑</value></data>
+  <data name="Mixer.EqGraphHint" xml:space="preserve"><value>拖动圆点调整增益；中频点可左右移动调整中心频率。</value></data>
+  <data name="Mixer.CompGraph" xml:space="preserve"><value>数字压缩 · 输入 dB → / 输出 dB ↑</value></data>
+  <data name="Mixer.CompGraphHint" xml:space="preserve"><value>左点左右调阈值，右点上下调压缩比。含补偿增益的静态曲线，非实时电平。</value></data>
+  <data name="Mixer.ReverbGraph" xml:space="preserve"><value>Freeverb · 时间 s → / 湿声峰值 dB ↑</value></data>
+  <data name="Mixer.ReverbGraphHint" xml:space="preserve"><value>左右声道单位脉冲衰减预览（4 秒），不含干声，非实时电平；长尾可能超出窗口。</value></data>
+  <data name="Mixer.Preset" xml:space="preserve"><value>效果器预设</value></data>
+  <data name="Mixer.ApplyPresetUndo" xml:space="preserve"><value>应用效果器预设</value></data>
+  <data name="Mixer.PresetLibrary" xml:space="preserve"><value>整链用户预设</value></data>
+  <data name="Mixer.DefaultPreset" xml:space="preserve"><value>应用默认整链</value></data>
+  <data name="Mixer.PresetName" xml:space="preserve"><value>预设名称</value></data>
+  <data name="Mixer.SavePreset" xml:space="preserve"><value>保存（同名覆盖）</value></data>
+  <data name="Mixer.PresetNameRequired" xml:space="preserve"><value>请输入预设名称</value></data>
+  <data name="Mixer.PresetSaved" xml:space="preserve"><value>已保存预设：{0}</value></data>
+  <data name="Mixer.Preset.off" xml:space="preserve"><value>关闭</value></data>
+  <data name="Mixer.Preset.vocal_air" xml:space="preserve"><value>人声空气感</value></data>
+  <data name="Mixer.Preset.warm" xml:space="preserve"><value>温暖</value></data>
+  <data name="Mixer.Preset.demud" xml:space="preserve"><value>减少浑浊</value></data>
+  <data name="Mixer.Preset.telephone" xml:space="preserve"><value>电话音色</value></data>
+  <data name="Mixer.Preset.gentle" xml:space="preserve"><value>轻柔</value></data>
+  <data name="Mixer.Preset.pop" xml:space="preserve"><value>流行人声</value></data>
+  <data name="Mixer.Preset.limit" xml:space="preserve"><value>限幅器</value></data>
+  <data name="Mixer.Preset.small_room" xml:space="preserve"><value>小房间</value></data>
+  <data name="Mixer.Preset.vocal_plate" xml:space="preserve"><value>人声板式风格</value></data>
+  <data name="Mixer.Preset.hall" xml:space="preserve"><value>大厅</value></data>
+  <data name="Mixer.Preset.ambient" xml:space="preserve"><value>氛围</value></data>
+  <data name="Mixer.ChoosePreset" xml:space="preserve"><value>选择即应用</value></data>
+  <data name="Mixer.UpdatePreset" xml:space="preserve"><value>更新</value></data>
+  <data name="Mixer.AddPreset" xml:space="preserve"><value>新增</value></data>
+  <data name="Mixer.LoadPreset" xml:space="preserve"><value>加载预设</value></data>
+  <data name="Mixer.PresetDefault" xml:space="preserve"><value>默认</value></data>
+  <data name="Mixer.NewPresetTitle" xml:space="preserve"><value>新增效果器预设</value></data>
+  <data name="Mixer.NewPresetHint" xml:space="preserve"><value>将当前轨道的 EQ、压缩和混响设置保存为用户预设。</value></data>
+  <data name="Mixer.PresetNameExists" xml:space="preserve"><value>名称已存在，请使用其他名称；覆盖请用“更新”。</value></data>
+  <data name="Mixer.Axis.Frequency" xml:space="preserve"><value>频率 (Hz)</value></data>
+  <data name="Mixer.Axis.Gain" xml:space="preserve"><value>增益 (dB)</value></data>
+  <data name="Mixer.Axis.Input" xml:space="preserve"><value>输入 (dB)</value></data>
+  <data name="Mixer.Axis.Output" xml:space="preserve"><value>输出 (dB)</value></data>
+  <data name="Mixer.Axis.Time" xml:space="preserve"><value>时间 (s)</value></data>
+  <data name="Mixer.Axis.WetPeak" xml:space="preserve"><value>湿声峰值 (dB)</value></data>
+  <data name="PerformanceMonitor.AudioLatency" xml:space="preserve"><value>音频排队延迟</value></data>
+  <data name="Expressions.Title" xml:space="preserve"><value>表情</value></data>
+  <data name="Expressions.Project" xml:space="preserve"><value>工程表情</value></data>
+  <data name="Expressions.Track" xml:space="preserve"><value>轨道表情（覆盖）</value></data>
+  <data name="Expressions.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Expressions.Abbr" xml:space="preserve"><value>简称</value></data>
+  <data name="Expressions.Type" xml:space="preserve"><value>类型</value></data>
+  <data name="Expressions.Numerical" xml:space="preserve"><value>数值</value></data>
+  <data name="Expressions.Options" xml:space="preserve"><value>选项</value></data>
+  <data name="Expressions.Curve" xml:space="preserve"><value>曲线</value></data>
+  <data name="Expressions.MaskedCurve" xml:space="preserve"><value>掩码曲线</value></data>
+  <data name="Expressions.IsFlag" xml:space="preserve"><value>是否为 Resampler flag</value></data>
+  <data name="Expressions.Flag" xml:space="preserve"><value>Resampler flag</value></data>
+  <data name="Expressions.Min" xml:space="preserve"><value>最小值</value></data>
+  <data name="Expressions.Max" xml:space="preserve"><value>最大值</value></data>
+  <data name="Expressions.Default" xml:space="preserve"><value>默认值</value></data>
+  <data name="Expressions.SystemDefault" xml:space="preserve"><value>系统默认</value></data>
+  <data name="Expressions.ProjectDefault" xml:space="preserve"><value>工程默认</value></data>
+  <data name="Expressions.TrackDefault" xml:space="preserve"><value>轨道默认</value></data>
+  <data name="Expressions.SkipOutput" xml:space="preserve"><value>值为系统默认时跳过标记输出</value></data>
+  <data name="Expressions.OptionValues" xml:space="preserve"><value>选项值</value></data>
+  <data name="Expressions.CommaHint" xml:space="preserve"><value>用&apos;,&apos;分隔多项值</value></data>
+  <data name="Expressions.Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="Expressions.Error.Name" xml:space="preserve"><value>必须设置名称</value></data>
+  <data name="Expressions.Error.Abbr" xml:space="preserve"><value>必须设置缩写</value></data>
+  <data name="Expressions.Error.AbbrLength" xml:space="preserve"><value>缩写长度必须在 1 到 4 字符之间</value></data>
+  <data name="Expressions.Error.Range" xml:space="preserve"><value>最小值必须比最大值小</value></data>
+  <data name="Expressions.Error.Default" xml:space="preserve"><value>默认值必须在最小值和最大值之间</value></data>
+  <data name="Expressions.Error.CustomDefault" xml:space="preserve"><value>工程/轨道默认值必须在最小值与最大值之间</value></data>
+  <data name="Expressions.Error.DuplicateAbbr" xml:space="preserve"><value>缩写必须唯一</value></data>
+  <data name="Expressions.Error.DuplicateFlag" xml:space="preserve"><value>flag必须唯一</value></data>
+  <data name="Expressions.Add" xml:space="preserve"><value>添加</value></data>
+  <data name="Expressions.Remove" xml:space="preserve"><value>删除</value></data>
+  <data name="Expressions.Suggestions" xml:space="preserve"><value>获取建议</value></data>
+  <data name="Expressions.ProjectScope" xml:space="preserve"><value>工程</value></data>
+  <data name="Expressions.TrackScope" xml:space="preserve"><value>轨道</value></data>
+  <data name="Expressions.RendererUnsupported" xml:space="preserve">
+    <value>当前渲染器不支持以下表情</value>
+  </data>
+  <data name="NoteExtraction.Title" xml:space="preserve"><value>音符提取</value></data>
+<data name="NoteExtraction.Running" xml:space="preserve"><value>正在提取音符…</value></data>
+  <data name="NoteExtraction.Empty" xml:space="preserve"><value>未提取到音符。</value></data>
+  <data name="NoteExtraction.Unsupported" xml:space="preserve"><value>此平台暂不支持音符提取。</value></data>
+  <data name="NoteExtraction.MissingOnnx" xml:space="preserve"><value>请先在依赖管理中安装 GAME ONNX 模型包（game）。</value></data>
+  <data name="NoteExtraction.MissingGgml" xml:space="preserve"><value>请安装 GAME GGML 模型包（game-ggml-medium），包中应恰有一个 GGUF 模型。</value></data>
+  <data name="NoteExtraction.MissingNative" xml:space="preserve"><value>此应用构建未包含可用的 GAME GGML 运行库。请使用支持 GGML 的安装包，或选择 ONNX。</value></data>
+  <data name="NoteExtraction.BackendStatus" xml:space="preserve"><value>{0} · {1}：{2}</value></data>
+  <data name="NoteExtraction.NotInstalled" xml:space="preserve"><value>未安装或文件不完整</value></data>
+  <data name="NoteExtraction.LanguageUnavailable" xml:space="preserve"><value>不支持所选语言</value></data>
+  <data name="NoteExtraction.RmvpeInstalled" xml:space="preserve"><value>rmvpe：已安装</value></data>
+  <data name="NoteExtraction.RmvpeMissing" xml:space="preserve"><value>需安装 rmvpe 依赖项才能提取音高</value></data>
+  <data name="NoteExtraction.ExtractPitch" xml:space="preserve"><value>使用 RMVPE 提取音高曲线</value></data>
+  <data name="NoteExtraction.Universal" xml:space="preserve"><value>通用</value></data>
+  <data name="NoteExtraction.Language" xml:space="preserve"><value>语言</value></data>
+  <data name="NoteExtraction.SamplingSteps" xml:space="preserve"><value>采样步数</value></data>
+  <data name="NoteExtraction.BoundaryThreshold" xml:space="preserve"><value>音符边界阈值</value></data>
+  <data name="NoteExtraction.BoundaryRadius" xml:space="preserve"><value>边界检测半径（帧）</value></data>
+  <data name="NoteExtraction.ScoreThreshold" xml:space="preserve"><value>音符置信度阈值</value></data>
+  <data name="NoteExtraction.BatchSize" xml:space="preserve"><value>每批片段数</value></data>
+  <data name="NoteExtraction.BatchDuration" xml:space="preserve"><value>批次时长上限（秒）</value></data>
+  <data name="NoteExtraction.BatchHint" xml:space="preserve"><value>仅 ONNX；按最长片段补齐计时。1 段逐个处理；0 秒不限。</value></data>
+  <data name="NoteExtraction.RunOnnx" xml:space="preserve"><value>ONNX 提取</value></data>
+  <data name="NoteExtraction.RunGgml" xml:space="preserve"><value>GGML 提取</value></data>
+  <data name="NoteExtraction.ExtractingPitch" xml:space="preserve"><value>正在提取音高曲线…</value></data>
+  <data name="NoteExtraction.InvalidSettings" xml:space="preserve"><value>请填写有效数值；检测半径与片段数需为整数。</value></data>
+  <data name="NoteProperties.Summary" xml:space="preserve"><value>已选择 {0} 个音符</value></data>
+  <data name="NoteProperties.Hint" xml:space="preserve"><value>只应用修改过的字段，空白表示多个不同值。</value></data>
+  <data name="NoteProperties.Mixed" xml:space="preserve"><value>多个不同值</value></data>
+  <data name="NoteProperties.Choose" xml:space="preserve"><value>选择一个值</value></data>
+  <data name="NoteProperties.Reset" xml:space="preserve"><value>将表达式恢复为默认值</value></data>
+  <data name="NoteProperties.Basic" xml:space="preserve"><value>基础</value></data>
+  <data name="NoteProperties.Lyric" xml:space="preserve"><value>歌词</value></data>
+  <data name="NoteProperties.Tone" xml:space="preserve"><value>音高</value></data>
+  <data name="NoteProperties.Tuning" xml:space="preserve"><value>微调（音分）</value></data>
+  <data name="NoteProperties.Phonemizer" xml:space="preserve"><value>音素器</value></data>
+  <data name="NoteProperties.TrackDefault" xml:space="preserve"><value>使用音轨音素器</value></data>
+  <data name="NoteProperties.Portamento" xml:space="preserve"><value>滑音</value></data>
+  <data name="NoteProperties.PortamentoLength" xml:space="preserve"><value>长度（毫秒）</value></data>
+  <data name="NoteProperties.PortamentoStart" xml:space="preserve"><value>起点（毫秒）</value></data>
+  <data name="NoteProperties.Shape" xml:space="preserve"><value>曲线形状</value></data>
+  <data name="NoteProperties.EaseInOut" xml:space="preserve"><value>缓入缓出</value></data>
+  <data name="NoteProperties.Linear" xml:space="preserve"><value>线性</value></data>
+  <data name="NoteProperties.EaseIn" xml:space="preserve"><value>缓入</value></data>
+  <data name="NoteProperties.EaseOut" xml:space="preserve"><value>缓出</value></data>
+  <data name="NoteProperties.Smooth" xml:space="preserve"><value>平滑</value></data>
+  <data name="NoteProperties.Preset" xml:space="preserve"><value>预设</value></data>
+  <data name="NoteProperties.Vibrato" xml:space="preserve"><value>颤音</value></data>
+  <data name="NoteProperties.VibratoLength" xml:space="preserve"><value>长度（%）· 0 为关闭</value></data>
+  <data name="NoteProperties.Period" xml:space="preserve"><value>周期（毫秒）</value></data>
+  <data name="NoteProperties.Depth" xml:space="preserve"><value>深度（音分）</value></data>
+  <data name="NoteProperties.FadeIn" xml:space="preserve"><value>淡入（%）</value></data>
+  <data name="NoteProperties.FadeOut" xml:space="preserve"><value>淡出（%）</value></data>
+  <data name="NoteProperties.Shift" xml:space="preserve"><value>相位（%）</value></data>
+  <data name="NoteProperties.Drift" xml:space="preserve"><value>音高偏移（%）</value></data>
+  <data name="NoteProperties.VolumeLink" xml:space="preserve"><value>音量联动（%）</value></data>
+  <data name="NoteProperties.Expressions" xml:space="preserve"><value>表情</value></data>
+  <data name="NoteProperties.Stale" xml:space="preserve"><value>正在编辑的音轨片段或音符已失效，请关闭并重新打开弹窗。</value></data>
+  <data name="NoteProperties.Invalid" xml:space="preserve"><value>请检查输入范围、空白值和整数要求。</value></data>
+  <data name="NoteProperties.Title" xml:space="preserve"><value>音符属性</value></data>
+  <data name="NoteProperties.ToneHint" xml:space="preserve"><value>音名如 C4、F#4；输入 +2 或 -2 可相对移调，也可输入 MIDI 编号。</value></data>
+  <data name="NoteProperties.InvalidTone" xml:space="preserve"><value>请输入有效音名、MIDI 编号或相对半音数，结果须在 MIDI 0–127 内。</value></data>
+  <data name="NoteProperties.PhonemizerHint" xml:space="preserve"><value>延续音符（歌词以 + 开头）使用前一个音符的音素器。</value></data>
+  <data name="NoteProperties.NoExpressions" xml:space="preserve"><value>当前音轨没有可编辑的非曲线表达式。</value></data>
+  <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>启用颤音</value></data>
+  <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>仅对长音符启用颤音</value></data>
+  <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>最短音符时长（tick）</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>更改颤音长度或开启颤音时生效。首个选中的音符不受时长限制。</value></data>
+  <data name="NoteProperties.PresetName" xml:space="preserve"><value>预设名称</value></data>
+  <data name="NoteProperties.SavePreset" xml:space="preserve"><value>保存预设</value></data>
+  <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>删除预设</value></data>
+  <data name="NoteProperties.PresetHint" xml:space="preserve"><value>保存首个选中音符的当前草稿。预设变更将在点击“应用”后保存。</value></data>
+  <data name="NoteProperties.PresetNameRequired" xml:space="preserve"><value>请输入预设名称。</value></data>
+  <data name="NoteProperties.On" xml:space="preserve"><value>开启</value></data>
+  <data name="NoteProperties.Off" xml:space="preserve"><value>关闭</value></data>
+  <data name="NoteProperties.Tab.Basic" xml:space="preserve"><value>基础</value></data>
+  <data name="NoteProperties.Tab.Portamento" xml:space="preserve"><value>滑音</value></data>
+  <data name="NoteProperties.Tab.Vibrato" xml:space="preserve"><value>颤音</value></data>
+  <data name="NoteProperties.Tab.Expressions" xml:space="preserve"><value>表达式</value></data>
+  <data name="EditorMore.SaveAsTemplate" xml:space="preserve"><value>保存为模板</value></data>
+  <data name="ProjectTemplates.Title" xml:space="preserve"><value>工程模板</value></data>
+  <data name="ProjectTemplates.Empty" xml:space="preserve"><value>暂无模板，可在编辑界面“更多 → 文件”中保存模板。</value></data>
+  <data name="ProjectTemplates.Name" xml:space="preserve"><value>模板名</value></data>
+  <data name="ProjectTemplates.HoldHint" xml:space="preserve"><value>长按打开工程模板</value></data>
+  <data name="Picker.PartRename.Title" xml:space="preserve"><value>重命名分片</value></data>
+  <data name="Picker.PartRename.Placeholder" xml:space="preserve"><value>输入分片名称</value></data>
+  <data name="PartRename.Error.Empty" xml:space="preserve"><value>分片名称不能为空</value></data>
+  <data name="ExportLogs.Title" xml:space="preserve"><value>导出日志</value></data>
+  <data name="ExportLogs.Refresh" xml:space="preserve"><value>刷新日志列表</value></data>
+  <data name="ExportLogs.Hint" xml:space="preserve"><value>选择要用于问题排查的日志。导出的压缩包可能包含设备和文件路径信息，请在分享前确认内容。</value></data>
+  <data name="ExportLogs.Available" xml:space="preserve"><value>可用日志</value></data>
+  <data name="ExportLogs.SelectNone" xml:space="preserve"><value>取消全选</value></data>
+  <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>已选择 {0} / {1}</value></data>
+  <data name="ExportLogs.Export" xml:space="preserve"><value>导出</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>正在导出…</value></data>
+  <data name="ExportLogs.Loading" xml:space="preserve"><value>正在读取日志…</value></data>
+  <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>暂无日志</value></data>
+  <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>应用生成日志后，它们会显示在这里。</value></data>
+  <data name="ExportLogs.LoadFailed" xml:space="preserve"><value>无法读取日志列表。</value></data>
+  <data name="ExportLogs.Retry" xml:space="preserve"><value>重试</value></data>
+  <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>选择日志压缩包的保存位置</value></data>
+  <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>已导出 {0} 个日志文件</value></data>
+  <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>日志导出失败</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>同时导出 Android 崩溃日志</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>{0} 条崩溃记录</value></data>
+  <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
+    <value>有一个或多个音符与播放头重叠。你想要在当前播放头之后最近的没有音符的位置进行分割来继续吗？</value>
+  </data>
+  <data name="PianoRoll.Split.NoIntersection" xml:space="preserve">
+    <value>请将播放光标移到选中音符内部再分割。</value>
+  </data>
+  <data name="PianoRoll.Split.TooShort" xml:space="preserve">
+    <value>分割后的每段音符至少需要 10 tick，未移动分割位置。</value>
+  </data>
+  <data name="Settings.Graphics.Title" xml:space="preserve">
+    <value>界面图形后端</value>
+  </data>
+  <data name="Settings.Graphics.Auto" xml:space="preserve">
+    <value>自动（推荐）</value>
+  </data>
+  <data name="Settings.Graphics.Vulkan" xml:space="preserve">
+    <value>优先 Vulkan</value>
+  </data>
+  <data name="Settings.Graphics.OpenGLES" xml:space="preserve">
+    <value>优先 OpenGL ES</value>
+  </data>
+  <data name="Settings.Graphics.Software" xml:space="preserve">
+    <value>软件渲染（故障排除）</value>
+  </data>
+  <data name="Settings.Graphics.ANGLE" xml:space="preserve">
+    <value>优先 ANGLE</value>
+  </data>
+  <data name="Settings.Graphics.OpenGL" xml:space="preserve">
+    <value>优先 OpenGL</value>
+  </data>
+  <data name="Settings.Graphics.GLX" xml:space="preserve">
+    <value>优先 OpenGL（GLX）</value>
+  </data>
+  <data name="Settings.Graphics.EGL" xml:space="preserve">
+    <value>优先 EGL</value>
+  </data>
+  <data name="Settings.Graphics.Metal" xml:space="preserve">
+    <value>优先 Metal</value>
+  </data>
+  <data name="Settings.Graphics.MetalExperimental" xml:space="preserve">
+    <value>优先 Metal（实验性）</value>
+  </data>
+  <data name="Settings.Graphics.WebGL2" xml:space="preserve">
+    <value>优先 WebGL 2</value>
+  </data>
+  <data name="Settings.Graphics.WebGL1" xml:space="preserve">
+    <value>优先 WebGL 1</value>
+  </data>
+  <data name="Settings.Graphics.Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="Settings.Graphics.Default" xml:space="preserve">
+    <value>由 Avalonia 自动选择</value>
+  </data>
+  <data name="Settings.Graphics.RestartRequired" xml:space="preserve">
+    <value>更改后需重启应用。</value>
+  </data>
+  <data name="Settings.Graphics.ReloadRequired" xml:space="preserve">
+    <value>更改后需重新加载页面。</value>
+  </data>
+  <data name="Settings.Graphics.RestartPending" xml:space="preserve">
+    <value>已保存，重启应用后生效。</value>
+  </data>
+  <data name="Settings.Graphics.ReloadPending" xml:space="preserve">
+    <value>已保存，重新加载页面后生效。</value>
+  </data>
+  <data name="Settings.Graphics.StorageUnavailable" xml:space="preserve">
+    <value>无法访问设置存储，暂时无法更改图形后端。</value>
+  </data>
+  <data name="Settings.Graphics.SaveFailed" xml:space="preserve">
+    <value>保存失败，请重试。</value>
+  </data>
+  <data name="Settings.Graphics.InvalidConfiguration" xml:space="preserve">
+    <value>已忽略无效或重复的后端配置，原始设置保持不变。</value>
+  </data>
+  <data name="Splash.Failed" xml:space="preserve">
+    <value>初始化失败</value>
+  </data>
+  <data name="FilePicker.InvalidFileName" xml:space="preserve">
+    <value>请输入有效文件名，不要包含目录分隔符。</value>
+  </data>
+  <data name="PhonemePanel.Param.ClearValue" xml:space="preserve"><value>清除已绘制值</value></data>
+  <data name="Editor.Split.MaskedGridAdjustment" xml:space="preserve"><value>分片“{0}”：为保留掩码曲线的 5-tick 网格并避开音符，切割位置将由相对分片起点的 {1} tick 调整为 {2} tick。是否继续？</value></data>
+  <data name="Editor.Split.NoValidPosition" xml:space="preserve"><value>无法在此切割分片“{0}”：分片结束前没有可用的切割位置。</value></data>
+  <data name="Expressions.GraphCalculatedValues" xml:space="preserve"><value>虚线：图计算值</value></data>
+  <data name="EditorMore.MergeNearbyPhrases" xml:space="preserve">
+    <value>合并 DiffSinger 邻近乐句</value>
+  </data>
+  <data name="EditorMore.MergeNearbyPhrases.Desc" xml:space="preserve">
+    <value>默认关闭。开启后，短停顿两侧的乐句可能一起合成，可能改变唱法。此设置对所有 DiffSinger 轨道生效，更改后会重新分句。</value>
+  </data>
+  <data name="Mixer.EnableEffect" xml:space="preserve"><value>启用该效果</value></data>
+  <data name="Mixer.FxBypassed" xml:space="preserve"><value>总 FX 已旁路</value></data>
+  <data name="Mixer.ModuleBypassed" xml:space="preserve"><value>该效果已旁路</value></data>
+  <data name="ErrorDialog.MissingPackage" xml:space="preserve">
+    <value>缺少依赖包：{0}</value>
+  </data>
+  <data name="PianoRoll.PitchTarget.FollowGraph" xml:space="preserve"><value>编辑目标：跟随图（{0}）</value></data>
+  <data name="PianoRoll.PitchTarget.Deviation" xml:space="preserve"><value>编辑目标：偏移（PITD）</value></data>
+  <data name="PianoRoll.PitchTarget.Override" xml:space="preserve"><value>编辑目标：覆写（PITO）</value></data>
+  <data name="PianoRoll.PitchTarget.Title" xml:space="preserve"><value>音高笔编辑目标</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Auto" xml:space="preserve"><value>跟随图（G）</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Deviation" xml:space="preserve"><value>偏移（PITD）</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Override" xml:space="preserve"><value>覆写（PITO）</value></data>
+  <data name="Settings.Edit.ShowPitchPenHitArea" xml:space="preserve"><value>显示音高画笔区域</value></data>
+  <data name="RendererSettings.Title" xml:space="preserve">
+    <value>轨道渲染设置</value>
+  </data>
+  <data name="RendererSettings.Renderer" xml:space="preserve">
+    <value>渲染器</value>
+  </data>
+  <data name="RendererSettings.Resampler" xml:space="preserve">
+    <value>重采样器</value>
+  </data>
+  <data name="RendererSettings.Wavtool" xml:space="preserve">
+    <value>拼接器</value>
+  </data>
+  <data name="RendererSettings.Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="RendererSettings.Graph.Title" xml:space="preserve">
+    <value>表情图（Graph）</value>
+  </data>
+  <data name="RendererSettings.Graph.Default" xml:space="preserve">
+    <value>跟随工程默认</value>
+  </data>
+  <data name="RendererSettings.Graph.Unavailable" xml:space="preserve">
+    <value>不可用：{0}</value>
+  </data>
+  <data name="RendererSettings.Graph.NoEffective" xml:space="preserve">
+    <value>当前没有生效的表情图。</value>
+  </data>
+  <data name="RendererSettings.Graph.DefaultEffective" xml:space="preserve">
+    <value>工程默认：{0}</value>
+  </data>
+  <data name="RendererSettings.Graph.Effective" xml:space="preserve">
+    <value>当前表情图：{0}</value>
+  </data>
+  <data name="RendererSettings.Graph.Empty" xml:space="preserve">
+    <value>工程中没有与当前渲染器兼容的表情图。</value>
+  </data>
+  <data name="RendererSettings.Graph.Missing" xml:space="preserve">
+    <value>找不到表情图“{0}”，请重新选择。</value>
+  </data>
+  <data name="RendererSettings.Graph.Incompatible" xml:space="preserve">
+    <value>表情图“{0}”与当前渲染器不兼容。</value>
+  </data>
+  <data name="RendererSettings.Graph.Invalid" xml:space="preserve">
+    <value>表情图“{0}”无法运行：{1}</value>
+  </data>
+  <data name="RendererSettings.Warning.HifiSampler" xml:space="preserve">
+    <value>警告：这是 OpenUtau Mobile 内置的 HIFISAMPLER 实现，建议切换至 CLASSIC → hifisampler，使用官方实现。</value>
+  </data>
+  <data name="RendererSettings.Warning.WorldlineR2" xml:space="preserve">
+    <value>警告：Worldline-R2 尚未完成开发，已废弃，不建议使用。</value>
+  </data>
+  <data name="RendererSettings.Error.Renderer" xml:space="preserve">
+    <value>当前渲染器缺失或不兼容，请选择兼容的渲染器。</value>
+  </data>
+  <data name="RendererSettings.Error.Resampler" xml:space="preserve">
+    <value>请选择兼容的重采样器。外部拼接器不支持 Worldline 重采样器。</value>
+  </data>
+  <data name="RendererSettings.Error.Wavtool" xml:space="preserve">
+    <value>请选择拼接器。</value>
+  </data>
+  <data name="RendererSettings.Error.NoResamplers" xml:space="preserve">
+    <value>没有兼容的重采样器，请到设置页面检查工具安装。</value>
+  </data>
+  <data name="RendererSettings.Error.NoWavtools" xml:space="preserve">
+    <value>没有可用的拼接器，请到设置页面检查工具安装。</value>
+  </data>
+  <data name="RendererSettings.Error.Stale" xml:space="preserve">
+    <value>轨道、歌手或设置已变化，请关闭并重新打开此弹窗。</value>
+  </data>
+  <data name="RendererSettings.Error.NoSinger" xml:space="preserve">
+    <value>请先为轨道选择歌手。</value>
+  </data>
+  <data name="RendererSettings.Error.MissingSinger" xml:space="preserve">
+    <value>歌手缺失，请重新选择可用的歌手。</value>
+  </data>
+  <data name="Options.PluginManager" xml:space="preserve">
+    <value>插件管理</value>
+  </data>
+  <data name="Options.PluginManager.Desc" xml:space="preserve">
+    <value>安装与删除 DLL 插件</value>
+  </data>
+  <data name="PluginManager.Title" xml:space="preserve">
+    <value>插件管理</value>
+  </data>
+  <data name="PluginManager.Install" xml:space="preserve">
+    <value>安装插件</value>
+  </data>
+  <data name="PluginManager.Empty" xml:space="preserve">
+    <value>尚未安装 DLL 插件，点击右下角加号添加。</value>
+  </data>
+  <data name="PluginManager.RefreshFailed" xml:space="preserve">
+    <value>无法读取插件列表：{0}</value>
+  </data>
+  <data name="PluginManager.SelectFile" xml:space="preserve">
+    <value>选择 DLL 插件</value>
+  </data>
+  <data name="PluginManager.TrustTitle" xml:space="preserve">
+    <value>信任插件</value>
+  </data>
+  <data name="PluginManager.TrustQuestion" xml:space="preserve">
+    <value>是否信任插件“{0}”？</value>
+  </data>
+  <data name="PluginManager.TrustMessage" xml:space="preserve">
+    <value>插件拥有和本软件相同的权限，恶意插件可能会读取或泄露个人信息、修改或删除文件，或执行其他有害操作。&#10;&#10;OpenUtau Mobile 开发者不对插件的行为负责。请仅安装来自可信来源的插件。</value>
+  </data>
+  <data name="PluginManager.Continue" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="PluginManager.Checking" xml:space="preserve">
+    <value>正在检查托管程序集…</value>
+  </data>
+  <data name="PluginManager.Copying" xml:space="preserve">
+    <value>正在安装插件…</value>
+  </data>
+  <data name="PluginManager.Completed" xml:space="preserve">
+    <value>安装完成</value>
+  </data>
+  <data name="PluginManager.InvalidAssembly" xml:space="preserve">
+    <value>所选文件不是有效的托管 DLL 程序集。</value>
+  </data>
+  <data name="PluginManager.BuiltinNotAllowed" xml:space="preserve">
+    <value>内置插件由应用管理，不能在此安装。</value>
+  </data>
+  <data name="PluginManager.UnsupportedContract" xml:space="preserve"><value>插件契约版本 {0} 不受支持。当前宿主支持 {1} 至 {2}。</value></data>
+  <data name="PluginManager.PackageConflict" xml:space="preserve"><value>包 {0} 与 {1} 冲突。</value></data>
+  <data name="PluginManager.CapabilityConflict" xml:space="preserve"><value>{0} 与插件 {1} 冲突。</value></data>
+  <data name="PluginManager.UpdatePendingDeletion" xml:space="preserve"><value>请先取消待执行的卸载，再更新插件。</value></data>
+  <data name="PluginManager.UpdateAlreadyPending" xml:space="preserve"><value>请先重启以完成当前插件更新。</value></data>
+  <data name="PluginManager.Downgrade" xml:space="preserve"><value>已安装版本为 {0}，选中的版本 {1} 更旧。</value></data>
+  <data name="PluginManager.InstallChanged" xml:space="preserve"><value>选中的 DLL 或已安装的插件已发生变化，请重新检查安装。</value></data>
+  <data name="PluginManager.SamePluginInstalled" xml:space="preserve"><value>该插件文件已安装。</value></data>
+  <data name="PluginManager.UpdateTitle" xml:space="preserve"><value>更新插件</value></data>
+  <data name="PluginManager.UpdateQuestion" xml:space="preserve"><value>下次启动时在 {3} 替换 {0}（{1} → {2}）？</value></data>
+  <data name="PluginManager.UpdateQueued" xml:space="preserve"><value>已安排插件更新</value></data>
+  <data name="PluginManager.PendingUpdate" xml:space="preserve"><value>重启后更新至 {0}</value></data>
+  <data name="PluginManager.PendingRestore" xml:space="preserve"><value>重启后恢复到上一版本</value></data>
+  <data name="PluginManager.PendingUpdateFailed" xml:space="preserve"><value>部分插件更新失败，请查看插件列表。</value></data>
+  <data name="PluginManager.AlreadyExists" xml:space="preserve">
+    <value>同名插件已存在或正在等待删除。请先删除并重启程序后再安装。</value>
+  </data>
+  <data name="PluginManager.InstallFailed" xml:space="preserve">
+    <value>插件安装失败</value>
+  </data>
+  <data name="PluginManager.InstallSucceeded" xml:space="preserve">
+    <value>插件安装成功</value>
+  </data>
+  <data name="PluginManager.RestartToActivate" xml:space="preserve">
+    <value>插件安装成功，重启程序后生效。</value>
+  </data>
+  <data name="PluginManager.DeleteTitle" xml:space="preserve">
+    <value>删除插件</value>
+  </data>
+  <data name="PluginManager.DeleteMessage" xml:space="preserve">
+    <value>确定将“{0}”标记为删除吗？&#10;&#10;此 DLL 将在下次启动、插件加载前删除。完全移除已加载的功能需要重启程序。</value>
+  </data>
+  <data name="PluginManager.PendingDeletion" xml:space="preserve">
+    <value>待重启删除</value>
+  </data>
+  <data name="PluginManager.DeleteFailed" xml:space="preserve">
+    <value>插件删除失败</value>
+  </data>
+  <data name="PluginManager.PendingDeletionFailed" xml:space="preserve">
+    <value>部分插件未能删除，请到插件管理页检查。</value>
+  </data>
+  <data name="PluginManager.LoadFailedTitle" xml:space="preserve">
+    <value>插件加载失败</value>
+  </data>
+  <data name="PluginManager.LoadFailed" xml:space="preserve">
+    <value>以下 DLL 插件或插件目录加载失败：&#10;{0}&#10;&#10;请查看错误详情，检查依赖程序集及插件与当前程序的兼容性。</value>
+  </data>
+  <data name="PluginManager.CancelDeletion" xml:space="preserve">
+    <value>撤销删除</value>
+  </data>
+  <data name="PluginManager.DeletionCancelled" xml:space="preserve">
+    <value>已取消删除标记</value>
+  </data>
+  <data name="PluginManager.CancelDeletionFailed" xml:space="preserve">
+    <value>取消删除标记失败</value>
+  </data>
+  <data name="Desktop.Workspace" xml:space="preserve"><value>工作区</value></data>
+  <data name="Desktop.Arrangement" xml:space="preserve"><value>编曲</value></data>
+  <data name="Desktop.PianoRoll" xml:space="preserve"><value>钢琴卷帘</value></data>
+  <data name="Desktop.TuningMode" xml:space="preserve"><value>调音</value></data>
+  <data name="Desktop.ArrangementAndPianoRoll" xml:space="preserve"><value>编曲 + 钢琴卷帘</value></data>
+  <data name="Desktop.ArrangementHint" xml:space="preserve"><value>单击：选择 · Ctrl＋单击：切换选择 · Shift＋单击：扩展选择 · 空白处拖动：框选 · 双击：创建/编辑 · 中键拖动：平移 · Ctrl/Cmd＋滚轮：缩放</value></data>
+  <data name="Desktop.InputHint" xml:space="preserve"><value>单击：选择 · Shift/Ctrl：扩展选择 · 空白处拖动：框选 · 双击：创建/编辑歌词 · 中键拖动：平移 · Ctrl/Cmd + 滚轮：缩放</value></data>
+  <data name="Desktop.Tools" xml:space="preserve"><value>外部工具</value></data>
+  <data name="Desktop.View" xml:space="preserve"><value>视图</value></data>
+  <data name="Desktop.Project" xml:space="preserve"><value>工程</value></data>
+  <data name="Desktop.Transport" xml:space="preserve"><value>播放控制</value></data>
+  <data name="Desktop.Help" xml:space="preserve"><value>帮助</value></data>
+  <data name="Desktop.CloseProject" xml:space="preserve"><value>关闭工程</value></data>
+  <data name="Desktop.NoteProperties" xml:space="preserve"><value>音符属性</value></data>
+  <data name="Desktop.Inspector" xml:space="preserve"><value>属性面板</value></data>
+  <data name="Desktop.ResetLayout" xml:space="preserve"><value>重置布局</value></data>
+  <data name="Desktop.DropOneProject" xml:space="preserve"><value>每次只能拖入一个工程；可同时拖入多个音频文件。</value></data>
+  <data name="Desktop.Templates" xml:space="preserve"><value>模板</value></data>
+  <data name="Desktop.NoTemplates" xml:space="preserve"><value>已保存的工程模板将显示在此处。</value></data>
+  <data name="Desktop.Search" xml:space="preserve"><value>搜索</value></data>
+  <data name="Desktop.InstallFile" xml:space="preserve"><value>安装工具文件</value></data>
+  <data name="Desktop.InstallFolder" xml:space="preserve"><value>安装工具目录</value></data>
+  <data name="Desktop.OpenFolder" xml:space="preserve"><value>打开目录</value></data>
+  <data name="Desktop.Resamplers" xml:space="preserve"><value>重采样器</value></data>
+  <data name="Desktop.Wavtools" xml:space="preserve"><value>拼接工具</value></data>
+  <data name="Desktop.WinePath" xml:space="preserve"><value>Wine 可执行文件</value></data>
+  <data name="Desktop.Builtin" xml:space="preserve"><value>内置</value></data>
+  <data name="Desktop.Discovered" xml:space="preserve"><value>已发现</value></data>
+  <data name="Desktop.Unavailable" xml:space="preserve"><value>当前平台不可用或缺少运行环境</value></data>
+  <data name="Desktop.ExperimentalWine" xml:space="preserve"><value>实验性 · 需要 Wine</value></data>
+  <data name="Desktop.NativeWavtoolUnavailable" xml:space="preserve"><value>当前批处理引擎不支持原生 Unix 拼接工具</value></data>
+  <data name="Desktop.ToolChangesQueued" xml:space="preserve"><value>已排队。关闭工程后将安全应用工具更改。</value></data>
+  <data name="Desktop.ToolsCompatibility" xml:space="preserve"><value>工具必须匹配操作系统和 CPU 架构。安装不代表合成已验证。单文件安装仅复制程序、其 YAML 清单，以及 MoReSampler 的 moreconfig.txt；安装依赖包请选文件夹。</value></data>
+  <data name="Desktop.InvalidToolFolder" xml:space="preserve"><value>请选择托管工具目录之外的普通工具目录；不支持链接目录。</value></data>
+  <data name="Desktop.InvalidToolFile" xml:space="preserve"><value>请选择受支持的工具可执行文件或脚本。</value></data>
+  <data name="Desktop.ReplaceTool" xml:space="preserve"><value>替换已安装的工具文件？</value></data>
+  <data name="Desktop.Replace" xml:space="preserve"><value>替换</value></data>
+  <data name="Desktop.ToolInUse" xml:space="preserve"><value>此工具正在被当前工程使用，无法卸载。</value></data>
+  <data name="Desktop.Track" xml:space="preserve"><value>轨道</value></data>
+  <data name="Desktop.Notes" xml:space="preserve"><value>音符</value></data>
+  <data name="Desktop.Phoneme" xml:space="preserve"><value>音素</value></data>
+  <data name="Desktop.NoNotes" xml:space="preserve"><value>选择音符以编辑其属性。</value></data>
+  <data name="Desktop.NoTrack" xml:space="preserve"><value>添加或选择轨道。</value></data>
+  <data name="Desktop.NoPhoneme" xml:space="preserve"><value>选择已生成音素的音符。</value></data>
+  <data name="Desktop.Color" xml:space="preserve"><value>轨道颜色</value></data>
+  <data name="Desktop.UseDefault" xml:space="preserve"><value>设为默认</value></data>
+  <data name="Desktop.Alias" xml:space="preserve"><value>音素别名</value></data>
+  <data name="Desktop.Offset" xml:space="preserve"><value>偏移（tick）</value></data>
+  <data name="Desktop.Preutter" xml:space="preserve"><value>预发声偏移（毫秒）</value></data>
+  <data name="Desktop.Overlap" xml:space="preserve"><value>重叠偏移（毫秒）</value></data>
+  <data name="Desktop.Attack" xml:space="preserve"><value>起音偏移（毫秒）</value></data>
+  <data name="Desktop.Release" xml:space="preserve"><value>收音偏移（毫秒）</value></data>
+  <data name="Desktop.ToolChangesApplied" xml:space="preserve"><value>工具更改已应用。</value></data>
+  <data name="Desktop.NotExecutable" xml:space="preserve"><value>没有执行权限</value></data>
+  <data name="Desktop.NoteTool" xml:space="preserve"><value>音符 · 选择、移动、调整长度与创建</value></data>
+  <data name="Desktop.TuningTool" xml:space="preserve"><value>调音 · 音高锚点与颤音</value></data>
+  <data name="Desktop.TuningHint" xml:space="preserve"><value>拖动：移动音高锚点／颤音控制柄 · 单击曲线：添加锚点 · 双击颤音：切换 · 中键拖动：平移 · Ctrl/Cmd＋滚轮：缩放</value></data>
+  <data name="Desktop.PitchHint" xml:space="preserve"><value>拖动：绘制音高 · 右键拖动：擦除 · 中键拖动：平移 · Ctrl/Cmd＋滚轮：缩放</value></data>
+  <data name="Desktop.AllLanguages" xml:space="preserve"><value>所有语言</value></data>
+  <data name="Desktop.DropOneInstaller" xml:space="preserve"><value>请每次拖入一个安装文件。</value></data>
+  <data name="Desktop.Parameters" xml:space="preserve"><value>参数面板</value></data>
+  <data name="Desktop.EditExpressionLane" xml:space="preserve"><value>在参数面板中编辑表情</value></data>
+  <data name="DependencyManager.SortByName" xml:space="preserve"><value>按名称排序</value></data>
+  <data name="DependencyManager.SortByDeveloper" xml:space="preserve"><value>按开发者排序</value></data>
+  <data name="DependencyManager.LatestVersion" xml:space="preserve"><value>最新版本</value></data>
+  <data name="DependencyManager.InstalledVersion" xml:space="preserve"><value>已安装版本</value></data>
+  <data name="DependencyManager.EmptyAvailable" xml:space="preserve"><value>没有可用的软件包。</value></data>
+  <data name="DependencyManager.EmptyInstalled" xml:space="preserve"><value>尚未安装软件包。</value></data>
+  <data name="DependencyManager.NoResults" xml:space="preserve"><value>没有符合搜索条件的结果。</value></data>
+  <data name="Desktop.Window" xml:space="preserve"><value>OUM</value></data>
+  <data name="Desktop.SurfaceUnavailable" xml:space="preserve"><value>此桌面界面暂不可用。</value></data>
+  <data name="Desktop.Favorite" xml:space="preserve"><value>收藏</value></data>
+  <data name="Home.Action.OpenTemplate" xml:space="preserve"><value>使用所选模板创建</value></data>
+  <data name="Desktop.NavigationHint" xml:space="preserve"><value>中键拖动：平移 · Ctrl/Cmd＋滚轮：缩放</value></data>
+  <data name="Desktop.PitchEraserHint" xml:space="preserve"><value>拖动：擦除音高 · 中键拖动：平移 · Ctrl/Cmd＋滚轮：缩放</value></data>
+  <data name="BulkLyricEdit.TargetCount" xml:space="preserve"><value>将更新的音符数：{0}</value></data>
+  <data name="Editor.Clipboard.Cleared" xml:space="preserve">
+    <value>已清空分片剪贴板</value>
+  </data>
+  <data name="Editor.Selection.Copied" xml:space="preserve">
+    <value>已复制 {0} 个分片</value>
+  </data>
+  <data name="PianoRoll.Selection.Selected" xml:space="preserve">
+    <value>已选中 {0} 个音符</value>
+  </data>
+  <data name="PianoRoll.Selection.AllSelected" xml:space="preserve">
+    <value>已全选 {0} 个音符</value>
+  </data>
+  <data name="PianoRoll.Selection.Copied" xml:space="preserve">
+    <value>已复制 {0} 个音符</value>
+  </data>
+  <data name="TrackSettings.Singer" xml:space="preserve"><value>歌手</value></data>
+  <data name="TrackSettings.Phonemizer" xml:space="preserve"><value>音素器</value></data>
+  <data name="TrackSettings.Renderer" xml:space="preserve"><value>渲染器</value></data>
+  <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>音素器不可用：{0}</value></data>
+  <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>没有可用的音素器。</value></data>
+  <data name="SingerManagement.NoResults" xml:space="preserve"><value>没有匹配的歌手。</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>全部</value></data>
+  <data name="ExpressionGraph.Title" xml:space="preserve"><value>表情图</value></data>
+  <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>工程表情图管理</value></data>
+  <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>全部渲染器</value></data>
+  <data name="ExpressionGraph.RendererFilter" xml:space="preserve"><value>筛选渲染器</value></data>
+  <data name="ExpressionGraph.OtherRenderers" xml:space="preserve"><value>其他渲染器</value></data>
+  <data name="ExpressionGraph.Create" xml:space="preserve"><value>创建表情图</value></data>
+  <data name="ExpressionGraph.CreateHint" xml:space="preserve"><value>选择渲染器创建图；该家族没有默认图时，新预设图会成为默认图，并作用于跟随默认的轨道。</value></data>
+  <data name="ExpressionGraph.NewName" xml:space="preserve"><value>{0} 图</value></data>
+  <data name="ExpressionGraph.CopyName" xml:space="preserve"><value>{0}（副本）</value></data>
+  <data name="ExpressionGraph.Copy" xml:space="preserve"><value>克隆</value></data>
+  <data name="ExpressionGraph.NoRenderer" xml:space="preserve"><value>未指定渲染器</value></data>
+  <data name="ExpressionGraph.ReferenceCount" xml:space="preserve"><value>引用轨道：{0}</value></data>
+  <data name="ExpressionGraph.Valid" xml:space="preserve"><value>状态：有效</value></data>
+  <data name="ExpressionGraph.Invalid" xml:space="preserve"><value>状态：无效 — {0}</value></data>
+  <data name="ExpressionGraph.DefaultBadge" xml:space="preserve"><value>{0}默认图</value></data>
+  <data name="ExpressionGraph.DefaultFor" xml:space="preserve"><value>{0} 家族默认</value></data>
+  <data name="ExpressionGraph.FollowingTrack" xml:space="preserve"><value>{0} · 跟随默认</value></data>
+  <data name="ExpressionGraph.ExplicitTrack" xml:space="preserve"><value>{0} · 显式引用</value></data>
+  <data name="ExpressionGraph.Unused" xml:space="preserve"><value>没有轨道引用此图。</value></data>
+  <data name="ExpressionGraph.FollowDefault" xml:space="preserve"><value>跟随默认</value></data>
+  <data name="ExpressionGraph.Explicit" xml:space="preserve"><value>显式选择</value></data>
+  <data name="ExpressionGraph.Builtin" xml:space="preserve"><value>使用内置行为</value></data>
+  <data name="ExpressionGraph.DefaultProblem" xml:space="preserve"><value>{0} 家族默认：{1}</value></data>
+  <data name="ExpressionGraph.Empty" xml:space="preserve"><value>当前工程没有表情图。点击右下角按钮创建。</value></data>
+  <data name="ExpressionGraph.FilterEmpty" xml:space="preserve"><value>此渲染器家族没有表情图。</value></data>
+  <data name="ExpressionGraph.Settings" xml:space="preserve"><value>图设置</value></data>
+  <data name="ExpressionGraph.Name" xml:space="preserve"><value>图名称</value></data>
+  <data name="ExpressionGraph.PitchTarget" xml:space="preserve"><value>绘制与载入音高的目标曲线</value></data>
+  <data name="ExpressionGraph.PitchDeviation" xml:space="preserve"><value>音高偏移（PITD）</value></data>
+  <data name="ExpressionGraph.PitchOverride" xml:space="preserve"><value>音高覆盖（PITO）</value></data>
+  <data name="ExpressionGraph.SetDefault" xml:space="preserve"><value>作为此渲染器家族的默认图</value></data>
+  <data name="ExpressionGraph.References" xml:space="preserve"><value>引用与使用情况</value></data>
+  <data name="ExpressionGraph.DefaultImpact" xml:space="preserve"><value>应用后会改变这些轨道的默认图：{0}</value></data>
+  <data name="ExpressionGraph.PageActions" xml:space="preserve"><value>图库操作</value></data>
+  <data name="ExpressionGraph.GraphActions" xml:space="preserve"><value>此图操作</value></data>
+  <data name="ExpressionGraph.UndoProject" xml:space="preserve"><value>撤销工程操作</value></data>
+  <data name="ExpressionGraph.RedoProject" xml:space="preserve"><value>重做工程操作</value></data>
+  <data name="ExpressionGraph.DeleteTitle" xml:space="preserve"><value>删除表情图</value></data>
+  <data name="ExpressionGraph.DeleteMessage" xml:space="preserve"><value>删除“{0}”将清除指向它的默认图与轨道覆盖引用。
+
+{1}
+
+相关轨道将按剩余引用重新解析图或使用内置行为。此操作可以撤销。</value></data>
+  <data name="ExpressionGraph.StaleProject" xml:space="preserve"><value>工程已切换，请返回编辑器重新打开图库。</value></data>
+  <data name="ExpressionGraph.StaleSettings" xml:space="preserve"><value>图或引用已发生变化，请关闭并重新打开设置后再修改。</value></data>
+  <data name="ExpressionGraph.Busy" xml:space="preserve"><value>工程正在提交其他操作，请稍后重试。</value></data>
+  <data name="ExpressionGraph.NameRequired" xml:space="preserve"><value>请输入图名称。</value></data>
+  <data name="FabMenu.Close" xml:space="preserve"><value>关闭创建菜单</value></data>
+  <data name="FabMenu.Expanded" xml:space="preserve"><value>菜单已展开</value></data>
+  <data name="FabMenu.Collapsed" xml:space="preserve"><value>菜单已收起</value></data>
+  <data name="ExpressionGraph.ReferenceWarnings" xml:space="preserve"><value>引用警告（{0}）</value></data>
+  <data name="ExpressionGraph.Import" xml:space="preserve"><value>导入表情图</value></data>
+  <data name="ExpressionGraph.Export" xml:space="preserve"><value>导出表情图</value></data>
+  <data name="ExpressionGraph.Imported" xml:space="preserve"><value>已导入“{0}”。</value></data>
+  <data name="ExpressionGraph.ImportAdded" xml:space="preserve"><value>新增表情定义：{0}</value></data>
+  <data name="ExpressionGraph.ImportConflicts" xml:space="preserve"><value>以下表情定义存在冲突，已保留工程中的定义：{0}</value></data>
+  <data name="ExpressionGraph.ImportFailed" xml:space="preserve"><value>导入失败：{0}</value></data>
+  <data name="ExpressionGraph.ExportFailed" xml:space="preserve"><value>导出失败：{0}</value></data>
+  <data name="ExpressionGraph.Exported" xml:space="preserve"><value>表情图已导出到：{0}</value></data>
+  <data name="ExpressionGraph.InvalidFileData" xml:space="preserve"><value>图文件包含损坏或重复的数据。</value></data>
+  <data name="GraphViewer.ReadOnly" xml:space="preserve"><value>只读查看</value></data>
+  <data name="GraphViewer.Search" xml:space="preserve"><value>查找</value></data>
+  <data name="GraphViewer.Fit" xml:space="preserve"><value>适应全图</value></data>
+  <data name="GraphViewer.Locate" xml:space="preserve"><value>定位</value></data>
+  <data name="GraphViewer.ZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="GraphViewer.ZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="GraphViewer.Canvas" xml:space="preserve"><value>表情图画布</value></data>
+  <data name="GraphViewer.Details" xml:space="preserve"><value>详情</value></data>
+  <data name="GraphViewer.SearchHint" xml:space="preserve"><value>节点类型、ID 或参数</value></data>
+  <data name="GraphViewer.SearchLimit" xml:space="preserve"><value>最多显示 50 个结果；输入关键词缩小范围。</value></data>
+  <data name="GraphViewer.Input" xml:space="preserve"><value>输入</value></data>
+  <data name="GraphViewer.Output" xml:space="preserve"><value>输出</value></data>
+  <data name="GraphViewer.Fallback" xml:space="preserve"><value>回退值</value></data>
+  <data name="GraphViewer.Diagnostic" xml:space="preserve"><value>查看图诊断</value></data>
+  <data name="GraphViewer.GraphMissing" xml:space="preserve"><value>此图已从工程中删除。</value></data>
+  <data name="GraphViewer.InvalidNode" xml:space="preserve"><value>损坏的节点记录</value></data>
+  <data name="GraphViewer.InvalidPosition" xml:space="preserve"><value>节点坐标无效，临时显示在原点</value></data>
+  <data name="GraphViewer.UnknownNode" xml:space="preserve"><value>不支持此节点类型</value></data>
+  <data name="GraphViewer.DuplicateId" xml:space="preserve"><value>节点 ID 重复，关联连线无法确定</value></data>
+  <data name="GraphViewer.InvalidLink" xml:space="preserve"><value>损坏或不可识别的连线</value></data>
+  <data name="GraphViewer.Unconnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="GraphViewer.Empty" xml:space="preserve"><value>此图没有节点。</value></data>
+  <data name="GraphEdit.Parameters" xml:space="preserve"><value>节点参数</value></data>
+  <data name="GraphEdit.Apply" xml:space="preserve"><value>应用</value></data>
+  <data name="GraphEdit.Reload" xml:space="preserve"><value>取消并重载</value></data>
+  <data name="GraphEdit.Conflict" xml:space="preserve"><value>输入期间此节点已被修改。请取消并重载后重新编辑。</value></data>
+  <data name="GraphEdit.MissingChoice" xml:space="preserve"><value>{0}（不可用）</value></data>
+  <data name="GraphEdit.InvalidNumber" xml:space="preserve"><value>请输入有限数值，小数使用小数点。</value></data>
+  <data name="GraphEdit.InvalidChoice" xml:space="preserve"><value>请选择可用选项。</value></data>
+  <data name="GraphEdit.Range" xml:space="preserve"><value>请输入 {0} 到 {1} 之间的数值。</value></data>
+  <data name="GraphEdit.OverriddenFallback" xml:space="preserve"><value>回退值：当前由已连接的来源覆盖。</value></data>
+  <data name="GraphEdit.OptionalNumber" xml:space="preserve"><value>留空使用节点内置的回退值。</value></data>
+  <data name="GraphTopology.AddNode" xml:space="preserve"><value>添加节点</value></data>
+  <data name="GraphTopology.DeleteNode" xml:space="preserve"><value>删除节点</value></data>
+  <data name="GraphTopology.ChangeSource" xml:space="preserve"><value>更换来源</value></data>
+  <data name="GraphTopology.Disconnect" xml:space="preserve"><value>断开</value></data>
+  <data name="GraphTopology.DeleteMessage" xml:space="preserve"><value>删除 {0} 及其 {1} 条关联连接？此操作可撤销。</value></data>
+  <data name="GraphTopology.Stale" xml:space="preserve"><value>图已发生变化，请取消并重新打开此操作。</value></data>
+  <data name="GraphTopology.InvalidLink" xml:space="preserve"><value>无法连接：端口无效或会形成循环。原连接保持不变。</value></data>
+  <data name="GraphTopology.SourceMessage" xml:space="preserve"><value>{0} · {1}
+当前来源：{2}
+应用后替换此输入的来源。</value></data>
+  <data name="GraphTopology.Search" xml:space="preserve"><value>搜索类型、节点 ID 或输出端口</value></data>
+  <data name="GraphTopology.Results" xml:space="preserve"><value>{0} 项</value></data>
+  <data name="GraphTopology.MoreResults" xml:space="preserve"><value>共 {0} 项，显示前 100 项；请搜索缩小范围。</value></data>
+  <data name="GraphTopology.TemplateHint" xml:space="preserve"><value>空白图需要添加节点和连接以产生输出；不会自动设为默认图。</value></data>
+  <data name="GraphTopology.PresetGraph" xml:space="preserve"><value>预设图</value></data>
+  <data name="GraphTopology.EmptyGraph" xml:space="preserve"><value>空白图</value></data>
+  <data name="GraphTopology.EmptyName" xml:space="preserve"><value>{0} 空白图</value></data>
+  <data name="GraphTopology.Editing" xml:space="preserve"><value>图编辑</value></data>
+  <data name="GraphTopology.Unavailable" xml:space="preserve"><value>未完成或不可用</value></data>
+  <data name="GraphTopology.NoOutputs" xml:space="preserve"><value>尚无已连接输出</value></data>
+  <data name="GraphEdit.Title" xml:space="preserve"><value>图编辑器</value></data>
+  <data name="GraphEdit.ResizePanel" xml:space="preserve"><value>调整属性面板大小</value></data>
+  <data name="Warning.Center" xml:space="preserve"><value>告警中心</value></data>
+  <data name="Warning.Close" xml:space="preserve"><value>关闭告警中心</value></data>
+  <data name="Warning.ClearAll" xml:space="preserve"><value>清除全部告警</value></data>
+  <data name="Warning.Ignore" xml:space="preserve"><value>忽略</value></data>
+  <data name="Warning.OrbName" xml:space="preserve"><value>告警中心，{0} 条告警</value></data>
+  <data name="warnings.singers.duplicate" xml:space="preserve"><value>声库 ID 重复：{0}</value></data>
+  <data name="warnings.singers.duplicate.detail" xml:space="preserve"><value>正在使用：{1}。已跳过具有相同 ID 的其他目录：{2}</value></data>
+  <data name="Warning.FallbackTitle" xml:space="preserve"><value>应用告警</value></data>
+  <data name="Warning.Dismiss" xml:space="preserve"><value>删除告警</value></data>
+  <data name="errors.failed.prerender" xml:space="preserve">
+    <value>后台预渲染失败</value>
+  </data>
+  <data name="Editor.Action.ReplaceAudio" xml:space="preserve"><value>替换音频</value></data>
+  <data name="AudioReplacement.Loading" xml:space="preserve"><value>正在加载替换音频……</value></data>
+  <data name="AudioReplacement.Success" xml:space="preserve"><value>音频已替换</value></data>
+  <data name="AudioReplacement.Unreadable" xml:space="preserve"><value>无法读取音频文件：{0}</value></data>
+  <data name="AudioReplacement.ProjectChanged" xml:space="preserve"><value>工程或分片已改变，请重新选择分片后替换。</value></data>
+  <data name="ImportTracks.UnreadableAudio" xml:space="preserve"><value>音频文件不可读：{0}</value></data>
+  <data name="GraphSelection.Count" xml:space="preserve"><value>已选 {0} 项</value></data>
+  <data name="GraphSelection.Enter" xml:space="preserve"><value>选择多个节点</value></data>
+  <data name="GraphSelection.Exit" xml:space="preserve"><value>退出多选</value></data>
+  <data name="GraphSelection.All" xml:space="preserve"><value>全选节点</value></data>
+  <data name="GraphSelection.Invert" xml:space="preserve"><value>反选节点</value></data>
+  <data name="GraphSelection.Clear" xml:space="preserve"><value>清空选择</value></data>
+  <data name="GraphSelection.Copy" xml:space="preserve"><value>复制节点</value></data>
+  <data name="GraphSelection.Paste" xml:space="preserve"><value>粘贴节点</value></data>
+  <data name="GraphSelection.Delete" xml:space="preserve"><value>删除所选节点</value></data>
+  <data name="GraphSelection.DeleteMessage" xml:space="preserve"><value>删除 {0} 个节点及其关联的 {1} 条连线？</value></data>
+  <data name="GraphSelection.InvalidNode" xml:space="preserve"><value>所选节点存在重复 ID、未知类型或无效坐标，请先查看图诊断。</value></data>
+  <data name="GraphSelection.Copied" xml:space="preserve"><value>已复制 {0} 个节点</value></data>
+  <data name="GraphSelection.CopiedWithoutExternal" xml:space="preserve"><value>已复制 {0} 个节点；外部连线不包含在内</value></data>
+  <data name="GraphSelection.IncompatibleRenderer" xml:space="preserve"><value>无法粘贴到不同渲染器家族的图。请切换到兼容图。</value></data>
+  <data name="GraphSelection.InvalidTarget" xml:space="preserve"><value>目标图存在错误，请先处理图诊断。</value></data>
+  <data name="GraphSelection.IdOverflow" xml:space="preserve"><value>目标图的节点 ID 空间不足，无法粘贴。</value></data>
+  <data name="GraphSelection.MissingExpression" xml:space="preserve"><value>目标图缺少或不支持表情参数“{0}”。</value></data>
+  <data name="GraphSelection.OutputConflict" xml:space="preserve"><value>目标图已有相同的输出。请取消选择输出节点后重新复制；若要复制整张图，请在图库中创建副本。</value></data>
+  <data name="GraphSelection.Selected" xml:space="preserve"><value>已选择</value></data>
+  <data name="Sandbox.Title" xml:space="preserve"><value>沙箱文件管理</value></data>
+  <data name="Sandbox.Description" xml:space="preserve"><value>导入、导出和整理应用内文件</value></data>
+  <data name="Sandbox.Root" xml:space="preserve"><value>应用文件</value></data>
+  <data name="Sandbox.ImportFiles" xml:space="preserve"><value>导入文件</value></data>
+  <data name="Sandbox.ImportFolder" xml:space="preserve"><value>导入文件夹</value></data>
+  <data name="Sandbox.ImportZip" xml:space="preserve"><value>从压缩包导入文件夹</value></data>
+  <data name="Sandbox.Export" xml:space="preserve"><value>导出</value></data>
+  <data name="Sandbox.ExportCurrent" xml:space="preserve"><value>导出当前文件夹</value></data>
+  <data name="Sandbox.SaveToDevice" xml:space="preserve"><value>保存到设备</value></data>
+  <data name="Sandbox.NewFolder" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="Sandbox.Rename" xml:space="preserve"><value>重命名</value></data>
+  <data name="Sandbox.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Sandbox.More" xml:space="preserve"><value>更多操作</value></data>
+  <data name="Sandbox.ToggleSelection" xml:space="preserve"><value>全选 / 取消全选</value></data>
+  <data name="Sandbox.SelectionSummary" xml:space="preserve"><value>已选 {0} / {1} 项</value></data>
+  <data name="Sandbox.Folder" xml:space="preserve"><value>文件夹</value></data>
+  <data name="Sandbox.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="Sandbox.NameHint" xml:space="preserve"><value>请输入名称。重命名文件时请保留所需扩展名。</value></data>
+  <data name="Sandbox.Working" xml:space="preserve"><value>正在处理…</value></data>
+  <data name="Sandbox.Saving" xml:space="preserve"><value>正在保存修改…</value></data>
+  <data name="Sandbox.Completed" xml:space="preserve"><value>操作已完成。资源变更可能需要重启应用后生效。</value></data>
+  <data name="Sandbox.Cancelled" xml:space="preserve"><value>操作已取消；已完成的项目会保留。</value></data>
+  <data name="Sandbox.OperationFailed" xml:space="preserve"><value>操作未全部完成：{0}</value></data>
+  <data name="Sandbox.Imported" xml:space="preserve"><value>已导入 {0} 项。资源变更可能需要重启应用后生效。</value></data>
+  <data name="Sandbox.Deleted" xml:space="preserve"><value>已删除 {0} 项。</value></data>
+  <data name="Sandbox.Exported" xml:space="preserve"><value>已保存到设备。</value></data>
+  <data name="Sandbox.DownloadStarted" xml:space="preserve"><value>已发起下载，请在浏览器中查看保存结果。</value></data>
+  <data name="Sandbox.ExportReady" xml:space="preserve"><value>文件已准备好，可以保存到设备。</value></data>
+  <data name="Sandbox.PersistenceFailed" xml:space="preserve"><value>修改尚未保存到持久存储，请重试保存后再离开。</value></data>
+  <data name="Sandbox.RetrySave" xml:space="preserve"><value>重试保存</value></data>
+  <data name="Sandbox.ConflictTitle" xml:space="preserve"><value>存在同名项目</value></data>
+  <data name="Sandbox.ConflictMessage" xml:space="preserve"><value>“{0}”已存在。保留两者会为新导入的项目添加编号，原有内容不会被覆盖。</value></data>
+  <data name="Sandbox.KeepBoth" xml:space="preserve"><value>保留两者</value></data>
+  <data name="Sandbox.KeepAll" xml:space="preserve"><value>全部保留两者</value></data>
+  <data name="Sandbox.Skip" xml:space="preserve"><value>跳过</value></data>
+  <data name="Sandbox.SkipAll" xml:space="preserve"><value>全部跳过</value></data>
+  <data name="Sandbox.DeleteTitle" xml:space="preserve"><value>删除所选项目？</value></data>
+  <data name="Sandbox.DeleteMessage" xml:space="preserve"><value>将永久删除 {0} 项及所选文件夹中的全部内容，无法撤销。
+
+{1}</value></data>
+  <data name="Sandbox.InvalidName" xml:space="preserve"><value>名称无效。请勿使用路径、特殊符号、首尾空格或末尾句点。</value></data>
+  <data name="Sandbox.AlreadyExists" xml:space="preserve"><value>该名称已被使用。</value></data>
+  <data name="Sandbox.OutsideWorkspace" xml:space="preserve"><value>路径超出应用工作区。</value></data>
+  <data name="Sandbox.LinkNotAllowed" xml:space="preserve"><value>不支持对符号链接或重解析点进行此操作。</value></data>
+  <data name="Sandbox.Protected" xml:space="preserve"><value>该项目由应用管理，不能在此修改。插件请使用插件管理页。</value></data>
+  <data name="Sandbox.CloseEditor" xml:space="preserve"><value>请先关闭工程，再删除或重命名资源。</value></data>
+  <data name="Sandbox.ImportLimit" xml:space="preserve"><value>文件数量或目录深度超过限制。请分批处理。</value></data>
+  <data name="Sandbox.ZipFilesOnly" xml:space="preserve"><value>请选择 ZIP 文件；导入普通文件请使用“导入文件”。</value></data>
+  <data name="Sandbox.TransferUnavailable" xml:space="preserve"><value>当前无法打开系统文件选择器，请稍后重试。</value></data>
+  <data name="Sandbox.FolderUnavailable" xml:space="preserve"><value>当前不支持选择文件夹，请改用 ZIP 导入。</value></data>
+  <data name="Sandbox.SelectionActions" xml:space="preserve"><value>选择操作</value></data>
+  <data name="Sandbox.InvertSelection" xml:space="preserve"><value>反选</value></data>
+  <data name="Sandbox.ClearSelection" xml:space="preserve"><value>清除选择</value></data>
+  <data name="Sandbox.Add" xml:space="preserve"><value>新建或导入</value></data>
+  <data name="Sandbox.StopTitle" xml:space="preserve"><value>中止当前任务？</value></data>
+  <data name="Sandbox.StopMessage" xml:space="preserve"><value>仍有文件任务正在进行。是否中止并离开？将等待当前步骤、临时文件清理及保存完成，已完成的项目会保留。</value></data>
+  <data name="Sandbox.ContinueTask" xml:space="preserve"><value>继续任务</value></data>
+  <data name="Sandbox.StopAndLeave" xml:space="preserve"><value>中止并离开</value></data>
+  <data name="Sandbox.Stopping" xml:space="preserve"><value>正在中止并清理…</value></data>
+  <data name="Editor.Modes.Track" xml:space="preserve"><value>走带编辑模式</value></data>
+  <data name="Editor.Modes.PianoRoll" xml:space="preserve"><value>钢琴卷帘编辑模式</value></data>
+  <data name="Editor.Modes.Parameters" xml:space="preserve"><value>音素与参数编辑模式</value></data>
+  <data name="Editor.Metronome" xml:space="preserve"><value>节拍器</value></data>
+  <data name="Editor.Repeat" xml:space="preserve"><value>重复</value></data>
+  <data name="Editor.Record" xml:space="preserve"><value>录制</value></data>
+  <data name="Editor.RecordTodo" xml:space="preserve"><value>TODO: 录制功能</value></data>
+  <data name="SingerSetup.Review" xml:space="preserve"><value>检查安装</value></data>
+  <data name="SingerSetup.SelectInstaller" xml:space="preserve"><value>选择安装器</value></data>
+  <data name="SingerSetup.SearchInstaller" xml:space="preserve"><value>搜索安装器</value></data>
+  <data name="SingerSetup.MoreInstallers" xml:space="preserve"><value>更多安装器</value></data>
+  <data name="SingerSetup.RequiredField" xml:space="preserve"><value>必填</value></data>
+  <data name="SingerSetup.InvalidValue" xml:space="preserve"><value>值无效</value></data>
+  <data name="SingerSetup.PartialFailure" xml:space="preserve"><value>已安装，但发生错误</value></data>
+  <data name="SingerSetup.WrongInstaller" xml:space="preserve"><value>此安装器不支持该安装包。</value></data>
+  <data name="Common.Browse" xml:space="preserve"><value>浏览</value></data>
+  <data name="SingerAvailability.Unsupported" xml:space="preserve"><value>不支持</value></data>
+  <data name="SingerAvailability.Invalid" xml:space="preserve"><value>无效</value></data>
+  <data name="SingerAvailability.MissingResources" xml:space="preserve"><value>缺少资源</value></data>
+  <data name="SingerAvailability.Unavailable" xml:space="preserve"><value>不可用</value></data>
+  <data name="SingerSetup.TypeConflict" xml:space="preserve"><value>已选择 {0}，但 character.yaml 声明为 {1}。请返回选择对应安装器。</value></data>
+  <data name="SingerSetup.Cancelled" xml:space="preserve"><value>已取消</value></data>
+  <data name="SingerSetup.RollingBack" xml:space="preserve"><value>正在取消并回滚…</value></data>
+  <data name="SingerSetup.RollbackFailed" xml:space="preserve"><value>回滚失败</value></data>
+  <data name="SingerSetup.InstallInProgress" xml:space="preserve"><value>安装进行中，请先取消安装。</value></data>
+  <data name="SingerSetup.TargetExists" xml:space="preserve"><value>目标已存在。</value></data>
+  <data name="SingerSetup.PackageName" xml:space="preserve"><value>歌手名称</value></data>
+  <data name="SingerSetup.PackageVersion" xml:space="preserve"><value>声库版本</value></data>
+  <data name="SingerSetup.ReadingMetadata" xml:space="preserve"><value>正在读取元数据…</value></data>
+  <data name="SingerSetup.MetadataUnavailable" xml:space="preserve"><value>未能解析元数据</value></data>
+  <data name="SingerDiscovery.MissingReference" xml:space="preserve"><value>找不到歌手，请检查插件和歌手目录。</value></data>
+  <data name="SingerAvailability.Ready" xml:space="preserve"><value>可用</value></data>
+  <data name="PluginWebSettings.Title" xml:space="preserve"><value>插件设置</value></data>
+  <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>在系统浏览器打开</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>网页后退</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>刷新网页</value></data>
+  <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>当前插件没有可用的网页设置。</value></data>
+  <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>插件返回了无效的网页地址。</value></data>
+  <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>无法打开插件设置。</value></data>
+  <data name="PluginWebSettings.BrowserFailed" xml:space="preserve"><value>无法打开系统浏览器。</value></data>
+  <data name="PluginWebSettings.WebViewFailed" xml:space="preserve"><value>系统 WebView 无法加载页面，可使用右上角按钮在系统浏览器打开。</value></data>
+  <data name="Warning.Plugin.Title" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="Warning.Plugin.Detail" xml:space="preserve"><value>{2}</value></data>
+  <data name="ProjectSave.Capturing" xml:space="preserve"><value>正在捕获工程快照…</value></data>
+  <data name="ProjectSave.Waiting" xml:space="preserve"><value>正在等待当前保存完成…</value></data>
+  <data name="ProjectSave.Preparing" xml:space="preserve"><value>正在整理工程数据…</value></data>
+  <data name="ProjectSave.Serializing" xml:space="preserve"><value>正在序列化工程…</value></data>
+  <data name="ProjectSave.Writing" xml:space="preserve"><value>正在写入工程文件…</value></data>
+  <data name="ProjectSave.Replacing" xml:space="preserve"><value>正在替换工程文件…</value></data>
+  <data name="ProjectSave.Synchronizing" xml:space="preserve"><value>正在同步存储…</value></data>
+  <data name="ProjectSave.Confirming" xml:space="preserve"><value>正在确认已保存版本…</value></data>
+    <data name="TrackPreparation.Singer" xml:space="preserve"><value>正在加载歌手资源…</value></data>
+    <data name="TrackPreparation.Phonemizer" xml:space="preserve"><value>正在准备音素器…</value></data>
+    <data name="TrackPreparation.Applying" xml:space="preserve"><value>正在应用轨道设置…</value></data>
+    <data name="TrackPreparation.Mapping" xml:space="preserve"><value>正在准备音色映射…</value></data>
+    <data name="Editor.Phonemizing" xml:space="preserve"><value>正在音素化：剩余 {0}/{1} 个片段 · 已等待 {2} 秒</value></data>
+  <data name="Settings.Edit.ShowGhostNotes" xml:space="preserve">
+    <value>显示其它轨道音符</value>
+  </data>
+  <data name="Settings.Edit.ShowGhostNotes.Desc" xml:space="preserve">
+    <value>在钢琴卷帘背景显示与当前片段重叠的其它轨道音符。</value>
+  </data>
+  <data name="Settings.Edit.NoteCreationPreview" xml:space="preserve">
+    <value>创建音符前显示占位框</value>
+  </data>
+  <data name="Settings.Edit.NoteCreationPreview.Desc" xml:space="preserve">
+    <value>点击空白处先显示“+”占位框，再点击占位框创建音符。关闭后直接创建音符（桌面端为双击）。</value>
+  </data>
+  <data name="Settings.Edit.NoteVerticalInset" xml:space="preserve">
+    <value>音符纵向间距</value>
+  </data>
+  <data name="Settings.Edit.NoteVerticalInset.Desc" xml:space="preserve">
+    <value>钢琴卷帘中每个音符上下留白的像素数。</value>
+  </data>
+  <data name="Settings.Edit.NoteCornerRadius" xml:space="preserve">
+    <value>音符圆角</value>
+  </data>
+  <data name="Settings.Edit.NoteCornerRadius.Desc" xml:space="preserve">
+    <value>钢琴卷帘中音符的圆角半径（像素）。</value>
+  </data>
+  <data name="Common.More" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="PluginDetails.Title" xml:space="preserve"><value>插件详情</value></data>
+  <data name="PluginDetails.BasicInfo" xml:space="preserve"><value>基本信息</value></data>
+  <data name="PluginDetails.EnablePlugin" xml:space="preserve"><value>启用插件</value></data>
+  <data name="PluginDetails.Enabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="PluginDetails.Disabled" xml:space="preserve"><value>已禁用</value></data>
+  <data name="PluginDetails.RestartDescription" xml:space="preserve"><value>更改在重启应用后生效。</value></data>
+  <data name="PluginDetails.RestartRequired" xml:space="preserve"><value>重启应用以应用启用状态。</value></data>
+  <data name="PluginDetails.Loaded" xml:space="preserve"><value>已加载</value></data>
+  <data name="PluginDetails.NotLoaded" xml:space="preserve"><value>未加载。请重启应用；若仍未加载，请查看插件加载错误。</value></data>
+  <data name="PluginDetails.Capabilities" xml:space="preserve"><value>能力</value></data>
+  <data name="PluginDetails.CapabilitiesDescription" xml:space="preserve"><value>显示上次成功注册的能力，动态配置能力在打开本页时查询。</value></data>
+  <data name="PluginDetails.ConfigurationData" xml:space="preserve"><value>配置与数据</value></data>
+  <data name="PluginDetails.SettingsUnavailable" xml:space="preserve"><value>插件需已加载、已启用且提供配置能力。</value></data>
+  <data name="PluginDetails.DataDirectory" xml:space="preserve"><value>插件数据目录 · 复制路径</value></data>
+  <data name="PluginDetails.DataUnavailable" xml:space="preserve"><value>插件成功注册 ID 后可用。</value></data>
+  <data name="PluginDetails.ClearData" xml:space="preserve"><value>清除插件数据</value></data>
+  <data name="PluginDetails.CancelDataClear" xml:space="preserve"><value>取消清除数据</value></data>
+  <data name="PluginDetails.ClearDataDescription" xml:space="preserve"><value>重启后清除该目录内的配置及其他文件。</value></data>
+  <data name="PluginDetails.DataClearPending" xml:space="preserve"><value>下次启动加载插件前清除数据，点击可取消。</value></data>
+  <data name="PluginDetails.ClearDataQuestion" xml:space="preserve"><value>下次启动时清除“{0}”的全部数据？其中包含插件配置，清除后无法恢复。</value></data>
+  <data name="PluginDetails.UninstallQuestion" xml:space="preserve"><value>下次启动时卸载“{0}”？插件数据会保留，可通过“清除插件数据”删除。</value></data>
+  <data name="PluginDetails.UninstallDescription" xml:space="preserve"><value>重启后删除插件文件，保留插件数据。</value></data>
+  <data name="PluginDetails.PathCopied" xml:space="preserve"><value>已复制数据目录路径。</value></data>
+  <data name="PluginDetails.OperationFailed" xml:space="preserve"><value>插件操作失败：{0}</value></data>
+  <data name="PluginDetails.DataClearFailed" xml:space="preserve"><value>部分插件数据未能清除，请查看日志并在插件详情中重试。</value></data>
+  <data name="PluginDetails.SignatureDescription" xml:space="preserve"><value>签名标志和公钥仅为元数据，未验证发布者身份或签名有效性。</value></data>
+  <data name="PluginDetails.SignaturePresent" xml:space="preserve"><value>存在 · 未验证</value></data>
+  <data name="PluginDetails.Unsigned" xml:space="preserve"><value>无</value></data>
+  <data name="PluginDetails.Assembly" xml:space="preserve"><value>程序集</value></data>
+  <data name="PluginDetails.Version" xml:space="preserve"><value>程序集版本</value></data>
+  <data name="PluginDetails.File" xml:space="preserve"><value>插件文件</value></data>
+  <data name="PluginDetails.Size" xml:space="preserve"><value>文件大小</value></data>
+  <data name="PluginDetails.Architecture" xml:space="preserve"><value>体系结构</value></data>
+  <data name="PluginDetails.Module" xml:space="preserve"><value>模块 ID</value></data>
+  <data name="PluginDetails.Name" xml:space="preserve"><value>名称</value></data>
+  <data name="PluginDetails.Description" xml:space="preserve"><value>描述</value></data>
+  <data name="PluginDetails.Author" xml:space="preserve"><value>公司 / 作者</value></data>
+  <data name="PluginDetails.Product" xml:space="preserve"><value>产品</value></data>
+  <data name="PluginDetails.Copyright" xml:space="preserve"><value>版权</value></data>
+  <data name="PluginDetails.ProductVersion" xml:space="preserve"><value>产品版本</value></data>
+  <data name="PluginDetails.FileVersion" xml:space="preserve"><value>文件版本</value></data>
+  <data name="PluginDetails.Framework" xml:space="preserve"><value>目标框架</value></data>
+  <data name="PluginDetails.PublicKeyToken" xml:space="preserve"><value>公钥标记</value></data>
+  <data name="PluginDetails.PublicKey" xml:space="preserve"><value>公钥</value></data>
+  <data name="PluginDetails.StrongName" xml:space="preserve"><value>强名称签名标志</value></data>
+  <data name="PluginDetails.Authenticode" xml:space="preserve"><value>Authenticode 证书表</value></data>
+  <data name="PluginDetails.References" xml:space="preserve"><value>程序集引用</value></data>
+  <data name="PluginDetails.Hash" xml:space="preserve"><value>SHA-256</value></data>
+  <data name="PluginDetails.Id" xml:space="preserve"><value>插件 ID</value></data>
+  <data name="PluginDetails.SingerType" xml:space="preserve"><value>歌手类型</value></data>
+  <data name="PluginDetails.Renderer" xml:space="preserve"><value>渲染器</value></data>
+  <data name="PluginDetails.Provider" xml:space="preserve"><value>发现提供方</value></data>
+  <data name="PluginDetails.Installer" xml:space="preserve"><value>安装器</value></data>
+  <data name="PluginDetails.EntryPoint" xml:space="preserve"><value>插件入口</value></data>
+  <data name="PluginDetails.ContractVersion" xml:space="preserve"><value>契约版本</value></data>
+  <data name="PluginDetails.Phonemizer" xml:space="preserve"><value>音素器</value></data>
+  <data name="PluginDetails.BatchEdit" xml:space="preserve"><value>批量编辑工具</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>歌手名称显示语言</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>原始名称</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>音量</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>高频</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>低频</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>渲染时跳过静音的轨道</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>乐句合并间隔</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>自动合并</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>渲染深度</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>张量缓存</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>保留未编辑区域的演唱细节</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>在音素编辑器中隐藏语言前缀</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>在最近打开中记住以下文件格式</value></data>
+</root>

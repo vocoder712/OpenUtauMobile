@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:OpenUtauMobile.ViewModels"
+             xmlns:c="using:OpenUtauMobile.Controls"
+             x:Class="OpenUtauMobile.Controls.SingerInstallerListPopup"
+             x:DataType="vm:OptionConfirmPopupViewModel"
+             Classes="PopupDialogRoot DialogHeightList">
+    <c:DialogShell Header="{Binding Title}" CloseCommand="{Binding CancelCommand}">
+        <!-- 列表独立滚动，每行直接返回安装器标识。 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Border Classes="DialogBodyBorder">
+                <ItemsControl Classes="SegmentedList" ItemsSource="{Binding Options}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OptionConfirmOption">
+                            <Button Classes="Segment"
+                                    Command="{Binding $parent[UserControl].((vm:OptionConfirmPopupViewModel)DataContext).SelectOptionCommand}"
+                                    CommandParameter="{Binding}" AutomationProperties.Name="{Binding Label}">
+                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </ScrollViewer>
+    </c:DialogShell>
+</UserControl>

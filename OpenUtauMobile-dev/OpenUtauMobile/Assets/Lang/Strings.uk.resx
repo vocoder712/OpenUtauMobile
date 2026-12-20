@@ -1,0 +1,2768 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Common.Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Common.ToggleRail" xml:space="preserve">
+    <value>Розгорнути або згорнути бічну панель</value>
+  </data>
+  <data name="Common.Refresh" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Common.Confirm" xml:space="preserve">
+    <value>Підтвердити</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Common.Next" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="Common.Previous" xml:space="preserve">
+    <value>Попередній</value>
+  </data>
+  <data name="Common.Skip" xml:space="preserve">
+    <value>Пропустити</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Common.Apply" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="Common.File" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>Редагування</value>
+  </data>
+  <data name="Common.Copy" xml:space="preserve">
+    <value>Копіювати</value>
+  </data>
+  <data name="Common.Cut" xml:space="preserve">
+    <value>Вирізати</value>
+  </data>
+  <data name="Common.Paste" xml:space="preserve">
+    <value>Вставити</value>
+  </data>
+  <data name="Common.SelectAll" xml:space="preserve">
+    <value>Вибрати все</value>
+  </data>
+  <data name="Common.Install" xml:space="preserve">
+    <value>Встановити</value>
+  </data>
+  <data name="Common.Update" xml:space="preserve">
+    <value>Оновити</value>
+  </data>
+  <data name="Common.Installed" xml:space="preserve">
+    <value>Встановлено</value>
+  </data>
+  <data name="Common.Uninstall" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Common.Unknown" xml:space="preserve">
+    <value>Невідомо</value>
+  </data>
+  <data name="Common.Details" xml:space="preserve">
+    <value>Деталі</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="Settings.Nav.EditAndBehaviour" xml:space="preserve">
+    <value>Редагування та поведінка</value>
+  </data>
+  <data name="Settings.Nav.EditAndBehaviour.Sub" xml:space="preserve">
+    <value>Автоперегортання…</value>
+  </data>
+  <data name="Settings.Nav.RenderAndPerformance" xml:space="preserve">
+    <value>Рендеринг і продуктивність</value>
+  </data>
+  <data name="Settings.Nav.RenderAndPerformance.Sub" xml:space="preserve">
+    <value>Рендерер, аудіовихід, параметри ML…</value>
+  </data>
+  <data name="Settings.Nav.FileAndStorage" xml:space="preserve">
+    <value>Файли та сховище</value>
+  </data>
+  <data name="Settings.Nav.FileAndStorage.Sub" xml:space="preserve">
+    <value>Шляхи до банків, автозбереження…</value>
+  </data>
+  <data name="Settings.Nav.AppearanceAndLanguage" xml:space="preserve">
+    <value>Зовнішній вигляд і мова</value>
+  </data>
+  <data name="Settings.Nav.AppearanceAndLanguage.Sub" xml:space="preserve">
+    <value>Тема, мова, портрет банку…</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyBehavior" xml:space="preserve">
+    <value>Поведінка клавіш піаніно</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyBehavior.Desc" xml:space="preserve">
+    <value>Відтворення звуку під час натискання клавіш піаніно</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyLabelMode" xml:space="preserve">
+    <value>Показувати на клавішах</value>
+  </data>
+  <data name="Settings.Edit.PianoKeyLabelMode.Desc" xml:space="preserve">
+    <value>Виберіть позначення висоти на клавішах</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath" xml:space="preserve">
+    <value>Шлях до файлу SoundFont</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath.Change" xml:space="preserve">
+    <value>Вибрати</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath.Loaded" xml:space="preserve">
+    <value>✓ Завантажено</value>
+  </data>
+  <data name="Settings.Edit.SoundFontPath.NotLoaded" xml:space="preserve">
+    <value>⚠ Не завантажено - виберіть коректний файл SF2</value>
+  </data>
+  <data name="Settings.Edit.VerticalScrollBehavior" xml:space="preserve">
+    <value>Вертикальне прокручування під час відтворення</value>
+  </data>
+  <data name="Settings.Edit.VerticalScrollBehavior.Desc" xml:space="preserve">
+    <value>Стежити за поточною нотою. Після виходу за межі нота плавно переміщується на 10% усередину від відповідного краю; у режимі центру — у середину видимої області.</value>
+  </data>
+  <data name="Settings.VerticalScroll.Disabled" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Settings.VerticalScroll.Boundary" xml:space="preserve">
+    <value>Прокручувати біля меж</value>
+  </data>
+  <data name="Settings.VerticalScroll.Center" xml:space="preserve">
+    <value>Утримувати в центрі</value>
+  </data>
+  <data name="Settings.Edit.AutoScrollBehavior" xml:space="preserve">
+    <value>Поведінка автопрокручування</value>
+  </data>
+  <data name="Settings.Edit.AutoScrollBehavior.Desc" xml:space="preserve">
+    <value>Поведінка автоматичного перегортання під час відтворення</value>
+  </data>
+  <data name="Settings.Edit.AndroidFullscreenMode" xml:space="preserve"><value>Повноекранний режим</value></data>
+  <data name="Settings.Edit.AndroidFullscreenMode.Desc" xml:space="preserve"><value>Виберіть, коли приховувати системні панелі Android.</value></data>
+  <data name="Settings.AndroidFullscreen.Always" xml:space="preserve"><value>Завжди</value></data>
+  <data name="Settings.AndroidFullscreen.EditorOnly" xml:space="preserve"><value>Лише в редакторі</value></data>
+  <data name="Settings.AndroidFullscreen.Off" xml:space="preserve"><value>Вимк.</value></data>
+  <data name="Settings.Edit.AndroidKeepScreenAwake" xml:space="preserve"><value>Не вимикати екран під час редагування</value></data>
+  <data name="Settings.Edit.AndroidKeepScreenAwake.Desc" xml:space="preserve"><value>Не дозволяти екрану переходити в режим сну, поки відкрито редактор.</value></data>
+  <data name="Settings.Edit.PitchPenCanvasDrag" xml:space="preserve">
+    <value>Перетягування полотна під час редагування висоти</value>
+  </data>
+  <data name="Settings.Edit.PitchPenCanvasDrag.Desc" xml:space="preserve">
+    <value>Якщо ввімкнено, перетягування поза розширеною областю ноти рухає полотно, а всередині редагує висоту.</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitTickExtension" xml:space="preserve">
+    <value>Розширення по горизонталі (тіки)</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitTickExtension.Desc" xml:space="preserve">
+    <value>Розширює область ноти до та після неї на 0–960 тіків.</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitToneExtension" xml:space="preserve">
+    <value>Розширення по вертикалі (півтони)</value>
+  </data>
+  <data name="Settings.Edit.PitchPenHitToneExtension.Desc" xml:space="preserve">
+    <value>Розширює область ноти зверху та знизу на 0–12 півтонів.</value>
+  </data>
+  <data name="Settings.Edit.PlaybackRefreshRate" xml:space="preserve">
+    <value>Частота оновлення відтворення</value>
+  </data>
+  <data name="Settings.Edit.PlaybackRefreshRate.Desc" xml:space="preserve">
+    <value>Частота оновлення інтерфейсу під час відтворення. Вищі значення плавніші, але збільшують навантаження на CPU.</value>
+  </data>
+  <data name="Settings.Edit.ShowPortrait" xml:space="preserve">
+    <value>Показувати портрет</value>
+  </data>
+  <data name="Settings.Edit.ShowPortrait.Desc" xml:space="preserve">
+    <value>Показувати портрет банку на піаноролі.</value>
+  </data>
+  <data name="Settings.Edit.UndoLimit" xml:space="preserve">
+    <value>Ліміт кроків скасування</value>
+  </data>
+  <data name="Settings.Edit.UndoLimit.Desc" xml:space="preserve">
+    <value>Максимальна кількість кроків історії скасування, що зберігаються в пам'яті.</value>
+  </data>
+  <data name="Settings.Edit.AutoSave" xml:space="preserve">
+    <value>Автозбереження</value>
+  </data>
+  <data name="Settings.Edit.AutoSave.Enabled" xml:space="preserve">
+    <value>Увімкнути автозбереження</value>
+  </data>
+  <data name="Settings.Edit.AutoSave.Desc" xml:space="preserve">
+    <value>Інтервал автозбереження проєкту під час редагування.</value>
+  </data>
+  <data name="Settings.PianoKey.Silent" xml:space="preserve">
+    <value>Без звуку</value>
+  </data>
+  <data name="Settings.PianoKey.SineWave" xml:space="preserve">
+    <value>Синусоїда</value>
+  </data>
+  <data name="Settings.PianoKey.SoundFont" xml:space="preserve">
+    <value>Семпл піаніно (SF2)</value>
+  </data>
+  <data name="Settings.PianoKeyLabel.PitchLabels" xml:space="preserve">
+    <value>Назви нот</value>
+  </data>
+  <data name="Settings.PianoKeyLabel.TonicPitchLabels" xml:space="preserve">
+    <value>Лише тоніка</value>
+  </data>
+  <data name="Settings.PianoKeyLabel.NumberedNotation" xml:space="preserve">
+    <value>Цифрова нотація</value>
+  </data>
+  <data name="Settings.AutoScroll.Disabled" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Settings.AutoScroll.Enabled" xml:space="preserve">
+    <value>Увімкнено</value>
+  </data>
+  <data name="Settings.AutoScroll.Smooth" xml:space="preserve">
+    <value>Плавне прокручування</value>
+  </data>
+  <data name="Settings.Edit.StopButtonBehavior" xml:space="preserve">
+    <value>Поведінка кнопки Стоп</value>
+  </data>
+  <data name="Settings.Edit.StopButtonBehavior.Desc" xml:space="preserve">
+    <value>Налаштування поведінки кнопки зупинки під час та після відтворення.</value>
+  </data>
+  <data name="Settings.StopButton.StartTickSelectedPartZero" xml:space="preserve">
+    <value>Початок → Виділена партія → 0 (За замовчуванням)</value>
+  </data>
+  <data name="Settings.StopButton.StartTickZero" xml:space="preserve">
+    <value>Початок → 0</value>
+  </data>
+  <data name="Settings.StopButton.AlwaysZero" xml:space="preserve">
+    <value>Завжди до 0</value>
+  </data>
+  <data name="Settings.Render.DiffSingerParams" xml:space="preserve">
+    <value>Параметри інференсу DiffSinger</value>
+  </data>
+  <data name="Settings.Render.AcousticSteps" xml:space="preserve">
+    <value>Кроки акустичної моделі</value>
+  </data>
+  <data name="Settings.Render.AcousticSteps.Desc" xml:space="preserve">
+    <value>Керує якістю інференсу акустичної моделі. Вищі значення дають кращу якість, але нижчу швидкість (рекомендовано: 5–20)</value>
+  </data>
+  <data name="Settings.Render.VarianceSteps" xml:space="preserve">
+    <value>Кроки моделі варіативності</value>
+  </data>
+  <data name="Settings.Render.VarianceSteps.Desc" xml:space="preserve">
+    <value>Керує якістю інференсу моделі варіативності та виразності (рекомендовано: 5–20)</value>
+  </data>
+  <data name="Settings.Render.PitchSteps" xml:space="preserve">
+    <value>Кроки моделі висоти тону</value>
+  </data>
+  <data name="Settings.Render.PitchSteps.Desc" xml:space="preserve">
+    <value>Керує якістю інференсу моделі висоти тону (рекомендовано: 5–20)</value>
+  </data>
+  <data name="Settings.Render.PreRender" xml:space="preserve">
+    <value>Попередній рендеринг</value>
+  </data>
+  <data name="Settings.Render.PreRender.Desc" xml:space="preserve">
+    <value>Попередньо рендерить аудіо у фоновому режимі для плавнішого відтворення</value>
+  </data>
+  <data name="Settings.Render.TrackProgress" xml:space="preserve">
+    <value>Показувати поступ рендерингу фраз у кліпах</value>
+  </data>
+  <data name="Settings.Render.SineWhenNoSinger" xml:space="preserve">
+    <value>Відтворювати синусоїдальний тон, якщо голос недоступний</value>
+  </data>
+  <data name="Settings.Render.ThreadCount" xml:space="preserve">
+    <value>Кількість потоків рендерингу</value>
+  </data>
+  <data name="Settings.Render.ThreadCount.Desc" xml:space="preserve">
+    <value>Кількість одночасних потоків рендерингу. Налаштуйте відповідно до кількості ядер CPU (рекомендовано: 2–4)</value>
+  </data>
+  <data name="Settings.Render.AudioOutput" xml:space="preserve">
+    <value>Аудіовихід</value>
+  </data>
+  <data name="Settings.Render.OnnxRunner" xml:space="preserve">
+    <value>Бекенд ML-раннера</value>
+  </data>
+  <data name="Settings.Render.OnnxRunner.Desc" xml:space="preserve">
+    <value>Виберіть бекенд виконання ONNX Runtime для моделей машинного навчання.</value>
+  </data>
+  <data name="Settings.Render.OnnxDevice" xml:space="preserve">
+    <value>Апаратний пристрій</value>
+  </data>
+  <data name="Settings.Render.OnnxDevice.Desc" xml:space="preserve">
+    <value>Виберіть GPU для поточного апаратного бекенда ONNX. Перезапустіть застосунок, щоб застосувати зміни.</value>
+  </data>
+  <data name="Settings.Render.OnnxRunner.NnapiWarning" xml:space="preserve">
+    <value>Деякі пристрої не підтримують апаратне прискорення. Вибір NNAPI може спричинити збій застосунку.</value>
+  </data>
+  <data name="Settings.Render.AudioBackend" xml:space="preserve">
+    <value>Аудіобекенд</value>
+  </data>
+  <data name="Settings.Render.AudioBackend.Desc" xml:space="preserve">
+    <value>Виберіть бекенд аудіовиходу. Режим «Авто» вибере найкращий варіант для платформи</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency" xml:space="preserve">
+    <value>Низька затримка AudioTrack</value>
+  </data>
+  <data name="Settings.Render.AudioTrackLowLatency.Desc" xml:space="preserve">
+    <value>Зменшує затримку відтворення, але може збільшити споживання енергії. Щоб застосувати зміни, перезапустіть застосунок.</value>
+  </data>
+  <data name="Settings.Render.OutputDevice" xml:space="preserve">
+    <value>Пристрій виведення</value>
+  </data>
+  <data name="Settings.Render.OutputDevice.Desc" xml:space="preserve">
+    <value>Виберіть пристрій виведення звуку</value>
+  </data>
+  <data name="Settings.Render.AudioBackend.RestartRequired" xml:space="preserve">
+    <value>Зміна аудіобекенду потребує перезапуску застосунку</value>
+  </data>
+  <data name="Settings.Audio.DefaultDevice" xml:space="preserve">
+    <value>Типовий пристрій</value>
+  </data>
+  <data name="Settings.Audio.AutoSelect" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="Settings.Audio.Dummy" xml:space="preserve">
+    <value>Без звуку (фіктивний пристрій)</value>
+  </data>
+  <data name="Settings.Audio.Device" xml:space="preserve">
+    <value>Пристрій {0}</value>
+  </data>
+  <data name="Settings.File.AdditionalSingerPath" xml:space="preserve">
+    <value>Додатковий шлях до банків</value>
+  </data>
+  <data name="Settings.File.AdditionalSingerPath.Desc" xml:space="preserve">
+    <value>Вкажіть додаткову теку для пошуку банків.</value>
+  </data>
+  <data name="Settings.File.AdditionalSingerPath.Change" xml:space="preserve">
+    <value>Змінити</value>
+  </data>
+  <data name="Settings.File.Cache" xml:space="preserve">
+    <value>Кеш застосунку</value>
+  </data>
+  <data name="Settings.File.Cache.Desc" xml:space="preserve">
+    <value>Видаляє результати рендерингу, тимчасові файли та інші дані з папки кешу. Під час роботи файли можуть створюватися знову.</value>
+  </data>
+  <data name="Settings.File.Cache.Clear" xml:space="preserve">
+    <value>Очистити кеш</value>
+  </data>
+  <data name="Settings.File.Cache.Size" xml:space="preserve">
+    <value>Поточний розмір кешу</value>
+  </data>
+  <data name="Settings.Appearance.Theme" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="Settings.Appearance.Theme.Desc" xml:space="preserve">
+    <value>Перемикання світлої й темної теми, слідування системній темі тощо.</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Desc" xml:space="preserve">
+    <value>Використовувати системний акцентний колір або вибрати власний первинний колір.</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Mode.FollowSystem" xml:space="preserve">
+    <value>У системі</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Mode.Custom" xml:space="preserve">
+    <value>Власний</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.OpenPicker" xml:space="preserve">
+    <value>Вибір кольору</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.ResetDefault" xml:space="preserve">
+    <value>Скинути</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Presets" xml:space="preserve">
+    <value>Пресети</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Title" xml:space="preserve">
+    <value>Вибір кольору теми</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Hue" xml:space="preserve">
+    <value>Відтінок</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Saturation" xml:space="preserve">
+    <value>Насиченість</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Picker.Value" xml:space="preserve">
+    <value>Яскравість</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.InvalidHex" xml:space="preserve">
+    <value>Недійсний HEX-колір. Використайте #RRGGBB.</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.FallbackToSystem" xml:space="preserve">
+    <value>Недійсний власний колір, повертаємося до системного акценту.</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.SystemUnavailable" xml:space="preserve">
+    <value>Системний акцент недоступний, використовується запасний колір.</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor.Source" xml:space="preserve">
+    <value>Джерело кольору</value>
+  </data>
+  <data name="Settings.Appearance.Language" xml:space="preserve">
+    <value>Мова</value>
+  </data>
+  <data name="Settings.Appearance.Language.Desc" xml:space="preserve">
+    <value>Мова інтерфейсу.</value>
+  </data>
+  <data name="Settings.Appearance.Language.FollowSystem" xml:space="preserve">
+    <value>За системою</value>
+  </data>
+  <data name="FilePicker.Empty" xml:space="preserve">
+    <value>Ця тека порожня</value>
+  </data>
+  <data name="FilePicker.NoMatch" xml:space="preserve">
+    <value>Жоден файл не відповідає фільтру</value>
+  </data>
+  <data name="FilePicker.AccessDenied" xml:space="preserve">
+    <value>Доступ до цієї теки заборонено</value>
+  </data>
+  <data name="Ios.Document.ImportFailed" xml:space="preserve">
+    <value>Не вдалося відкрити вибраний проєкт.</value>
+  </data>
+  <data name="FilePicker.GoUp" xml:space="preserve">
+    <value>Перейти до батьківської теки</value>
+  </data>
+  <data name="FilePicker.SelectFolder" xml:space="preserve">
+    <value>Вибрати цю теку</value>
+  </data>
+  <data name="FilePicker.FileName" xml:space="preserve">
+    <value>Ім'я файлу</value>
+  </data>
+  <data name="FilePicker.FileNameHint" xml:space="preserve">
+    <value>Введіть ім'я файлу…</value>
+  </data>
+  <data name="FilePicker.Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="FilePicker.OpenProject" xml:space="preserve">
+    <value>Відкрити файл проєкту</value>
+  </data>
+  <data name="FilePicker.SaveProjectAs" xml:space="preserve">
+    <value>Зберегти проєкт як</value>
+  </data>
+  <data name="FilePicker.DefaultProjectName" xml:space="preserve">
+    <value>Новий проєкт</value>
+  </data>
+  <data name="FilePicker.OverwriteWarning" xml:space="preserve">
+    <value>У цій теці вже є файл «{0}». Перезаписати його?</value>
+  </data>
+  <data name="FilePicker.Overwrite" xml:space="preserve">
+    <value>Перезаписати файл</value>
+  </data>
+  <data name="FilePicker.CreateFolderFailed" xml:space="preserve">
+    <value>Не вдалося створити теку</value>
+  </data>
+  <data name="FilePicker.FolderCreated" xml:space="preserve">
+    <value>Теку «{0}» створено</value>
+  </data>
+  <data name="FilePicker.ImportAudio" xml:space="preserve">
+    <value>Імпорт аудіо</value>
+  </data>
+  <data name="FilePicker.ImportMIDI" xml:space="preserve">
+    <value>Імпорт MIDI</value>
+  </data>
+  <data name="FilePicker.SelectSingerFile" xml:space="preserve">
+    <value>Вибрати файл банку</value>
+  </data>
+  <data name="FilePicker.SelectSF2" xml:space="preserve">
+    <value>Вибрати файл SoundFont</value>
+  </data>
+  <data name="FilePicker.SelectSingerDir" xml:space="preserve">
+    <value>Вибрати додаткову теку банків</value>
+  </data>
+  <data name="Home.Action.New" xml:space="preserve">
+    <value>Створити</value>
+  </data>
+  <data name="Home.Action.Open" xml:space="preserve">
+    <value>Відкрити</value>
+  </data>
+  <data name="Home.Action.Singers" xml:space="preserve">
+    <value>Банки</value>
+  </data>
+  <data name="Home.Action.Options" xml:space="preserve">
+    <value>Параметри</value>
+  </data>
+  <data name="Home.Title" xml:space="preserve">
+    <value>Головна</value>
+  </data>
+  <data name="Home.Recent.Title" xml:space="preserve">
+    <value>Нещодавні</value>
+  </data>
+  <data name="Home.Recent.Empty" xml:space="preserve">
+    <value>Немає нещодавніх проєктів</value>
+  </data>
+  <data name="Home.Recent.Remove" xml:space="preserve">
+    <value>Видалити зі списку</value>
+  </data>
+  <data name="Home.Brand.Name" xml:space="preserve">
+    <value>OpenUtau Mobile</value>
+  </data>
+  <data name="Home.Recovery.Message" xml:space="preserve">
+    <value>Відновлено після аварійного завершення: </value>
+  </data>
+  <data name="Home.Recovery.Open" xml:space="preserve">
+    <value> Натисніть, щоб відкрити</value>
+  </data>
+  <data name="Home.Toast.BackToExit" xml:space="preserve">
+    <value>Натисніть «Назад» ще раз, щоб вийти</value>
+  </data>
+  <data name="SingerDetail.Title" xml:space="preserve">
+    <value>Деталі банку</value>
+  </data>
+  <data name="SingerDetail.OpenWeb" xml:space="preserve">
+    <value>Відкрити сайт</value>
+  </data>
+  <data name="SingerDetail.Details" xml:space="preserve">
+    <value>Деталі</value>
+  </data>
+  <data name="SingerDetail.Author" xml:space="preserve">
+    <value>Автор</value>
+  </data>
+  <data name="SingerDetail.Voice" xml:space="preserve">
+    <value>Голос</value>
+  </data>
+  <data name="SingerDetail.Website" xml:space="preserve">
+    <value>Сайт</value>
+  </data>
+  <data name="SingerDetail.DefaultPhonemizer" xml:space="preserve">
+    <value>Фонемайзер за замовчуванням</value>
+  </data>
+  <data name="SingerDetail.OtherInfo" xml:space="preserve">
+    <value>Інша інформація</value>
+  </data>
+  <data name="SingerDetail.Location" xml:space="preserve">
+    <value>Місце зберігання</value>
+  </data>
+  <data name="SingerDetail.DangerZone" xml:space="preserve">
+    <value>Небезпечна зона</value>
+  </data>
+  <data name="SingerDetail.Delete" xml:space="preserve">
+    <value>Видалити банк</value>
+  </data>
+  <data name="SingerDetail.Uninstalling" xml:space="preserve">
+    <value>Видалення банку…</value>
+  </data>
+  <data name="SingerDetail.UninstallSucceeded" xml:space="preserve">
+    <value>Банк {0} видалено</value>
+  </data>
+  <data name="SingerDetail.UninstallFailed" xml:space="preserve">
+    <value>Не вдалося видалити банк {0}.</value>
+  </data>
+  <data name="SingerDetail.UninstallConfirmTitle" xml:space="preserve">
+    <value>Видалити банк?</value>
+  </data>
+  <data name="SingerDetail.UninstallConfirmMessage" xml:space="preserve">
+    <value>Видалити банк {0} і назавжди стерти всі його файли? Цю дію неможливо скасувати.</value>
+  </data>
+  <data name="Editor.Undo" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="Editor.Redo" xml:space="preserve">
+    <value>Повторити</value>
+  </data>
+  <data name="Editor.More" xml:space="preserve">
+    <value>Ще</value>
+  </data>
+  <data name="Editor.Quantize" xml:space="preserve">
+    <value>Квантування (глобальне)</value>
+  </data>
+  <data name="Editor.Quantize.Auto" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="Editor.Quantize.Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Editor.Quantize.WholeNote" xml:space="preserve">
+    <value>Ціла нота</value>
+  </data>
+  <data name="Editor.NormalMode" xml:space="preserve">
+    <value>Звичайний</value>
+  </data>
+  <data name="Editor.MultiSelectMode" xml:space="preserve">
+    <value>Мультивибір</value>
+  </data>
+  <data name="Editor.Stop" xml:space="preserve">
+    <value>Стоп</value>
+  </data>
+  <data name="Editor.PlayPause" xml:space="preserve">
+    <value>Відтворення/пауза</value>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>Збережено</value>
+  </data>
+  <data name="Editor.ToggleTrackHeader" xml:space="preserve">
+    <value>Розгорнути/згорнути заголовок треку</value>
+  </data>
+  <data name="Editor.EmptyPart.Select" xml:space="preserve"><value>Виберіть партію</value></data>
+  <data name="Editor.EmptyPart.Hint" xml:space="preserve"><value>Виберіть партію для редагування або доріжку для створення нової партії.</value></data>
+  <data name="Editor.EmptyPart.Start" xml:space="preserve"><value>Почніть творити</value></data>
+  <data name="Editor.EmptyPart.Create" xml:space="preserve"><value>Створити партію</value></data>
+  <data name="Editor.EmptyPart.Multiple" xml:space="preserve"><value>Вибрано партій: {0}</value></data>
+  <data name="Editor.EmptyPart.EditOne" xml:space="preserve"><value>Для редагування виберіть одну партію.</value></data>
+  <data name="Editor.NoEditingPart" xml:space="preserve">
+    <value>Жодна партія не редагується</value>
+  </data>
+  <data name="Editor.Rendering" xml:space="preserve">
+    <value>Рендеринг...</value>
+  </data>
+  <data name="Editor.Undone" xml:space="preserve">
+    <value>Дію скасовано</value>
+  </data>
+  <data name="Editor.Redone" xml:space="preserve">
+    <value>Дію повторено</value>
+  </data>
+  <data name="Editor.NewPart" xml:space="preserve">
+    <value>Нова партія</value>
+  </data>
+  <data name="Editor.LoadingProject" xml:space="preserve">
+    <value>Завантаження проєкту...</value>
+  </data>
+  <data name="Editor.ProjectLoaded" xml:space="preserve">
+    <value>Проєкт завантажено</value>
+  </data>
+  <data name="Editor.Action.Rename" xml:space="preserve">
+    <value>Перейменувати</value>
+  </data>
+  <data name="Editor.Action.Split" xml:space="preserve">
+    <value>Розділити</value>
+  </data>
+  <data name="Editor.Action.AddTimeSig" xml:space="preserve">
+    <value>Додати розмір</value>
+  </data>
+  <data name="Editor.Action.AddTempo" xml:space="preserve">
+    <value>Додати позначку темпу</value>
+  </data>
+  <data name="Editor.Action.PrevTimeSig" xml:space="preserve">
+    <value>Перейти до попереднього розміру</value>
+  </data>
+  <data name="Editor.Action.NextTimeSig" xml:space="preserve">
+    <value>Перейти до наступного розміру</value>
+  </data>
+  <data name="Editor.Action.PrevTempo" xml:space="preserve">
+    <value>Перейти до попередньої позначки темпу</value>
+  </data>
+  <data name="Editor.Action.NextTempo" xml:space="preserve">
+    <value>Перейти до наступної позначки темпу</value>
+  </data>
+  <data name="Editor.Action.DeleteTimeSig" xml:space="preserve">
+    <value>Видалити розмір</value>
+  </data>
+  <data name="Editor.Action.DeleteTempo" xml:space="preserve">
+    <value>Видалити позначку темпу</value>
+  </data>
+  <data name="PianoRoll.DragSelect" xml:space="preserve">
+    <value>Перетягування/вибір</value>
+  </data>
+  <data name="PianoRoll.MultiSelect" xml:space="preserve">
+    <value>Мультивибір</value>
+  </data>
+  <data name="PianoRoll.NotePen" xml:space="preserve">
+    <value>Олівець нот</value>
+  </data>
+  <data name="PianoRoll.PitchPen" xml:space="preserve">
+    <value>Олівець висоти</value>
+  </data>
+  <data name="PianoRoll.Anchor" xml:space="preserve">
+    <value>Якір</value>
+  </data>
+  <data name="PianoRoll.Vibrato" xml:space="preserve">
+    <value>Вібрато</value>
+  </data>
+  <data name="PianoRoll.Action.Properties" xml:space="preserve">
+    <value>Властивості</value>
+  </data>
+  <data name="PianoRoll.Action.SelectionStart" xml:space="preserve">
+    <value>Почати виділення</value>
+  </data>
+  <data name="PianoRoll.Action.SelectionEnd" xml:space="preserve">
+    <value>Завершити виділення</value>
+  </data>
+  <data name="PianoRoll.Action.Split" xml:space="preserve">
+    <value>Розділити ноти</value>
+  </data>
+  <data name="PianoRoll.Action.Merge" xml:space="preserve">
+    <value>Об'єднати</value>
+  </data>
+  <data name="PianoRoll.Action.SwitchToPitchPen" xml:space="preserve">
+    <value>Перемкнутися на олівець висоти</value>
+  </data>
+  <data name="PianoRoll.Action.SwitchToEraser" xml:space="preserve">
+    <value>Перемкнутися на гумку</value>
+  </data>
+  <data name="PianoRoll.Clipboard.Cleared" xml:space="preserve">
+    <value>Буфер обміну нот очищено</value>
+  </data>
+  <data name="PianoRoll.Action.CreateNote" xml:space="preserve">
+    <value>Створити ноту</value>
+  </data>
+  <data name="PianoRoll.Action.AddControlPoint" xml:space="preserve">
+    <value>Додати контрольну точку на позиції курсора відтворення</value>
+  </data>
+  <data name="PianoRoll.Action.Previous" xml:space="preserve">
+    <value>Попередній</value>
+  </data>
+  <data name="PianoRoll.Action.Next" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="PianoRoll.Action.ControlPointShape" xml:space="preserve">
+    <value>Форма контрольної точки</value>
+  </data>
+  <data name="PianoRoll.Action.ToggleFirstAnchorSnap" xml:space="preserve">
+    <value>Перемкнути прив’язку першого якоря</value>
+  </data>
+  <data name="PianoRoll.Toast.AnchorShape" xml:space="preserve">
+    <value>Форма якоря: {0}</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.EaseInOut" xml:space="preserve">
+    <value>Плавно з обох боків</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.Linear" xml:space="preserve">
+    <value>Лінійна</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.EaseIn" xml:space="preserve">
+    <value>Плавний початок</value>
+  </data>
+  <data name="PianoRoll.AnchorShape.EaseOut" xml:space="preserve">
+    <value>Плавне завершення</value>
+  </data>
+  <data name="PianoRoll.Toast.FirstAnchorSnapEnabled" xml:space="preserve">
+    <value>Прив’язку першого якоря ввімкнено</value>
+  </data>
+  <data name="PianoRoll.Toast.FirstAnchorSnapDisabled" xml:space="preserve">
+    <value>Прив’язку першого якоря вимкнено</value>
+  </data>
+  <data name="PianoRoll.Action.ResetVibrato" xml:space="preserve">
+    <value>Скинути вібрато</value>
+  </data>
+  <data name="PianoRoll.Action.AddVibrato" xml:space="preserve">
+    <value>Додати вібрато</value>
+  </data>
+  <data name="PianoRoll.Action.VibratoPreset" xml:space="preserve">
+    <value>Пресет вібрато</value>
+  </data>
+  <data name="PianoRoll.Toast.Vibrato" xml:space="preserve">
+    <value>Режим вібрато</value>
+  </data>
+  <data name="PianoRoll.Toast.PitchEraser" xml:space="preserve">
+    <value>Режим стирання висоти</value>
+  </data>
+  <data name="PianoRoll.Toast.PitchPen" xml:space="preserve">
+    <value>Режим олівця висоти</value>
+  </data>
+  <data name="PianoRoll.Toast.AnchorEdit" xml:space="preserve">
+    <value>Режим редагування якорів висоти</value>
+  </data>
+  <data name="PianoRoll.Toast.DragMode" xml:space="preserve">
+    <value>Режим перетягування</value>
+  </data>
+  <data name="PianoRoll.Toast.MultiSelectMode" xml:space="preserve">
+    <value>Режим мультивибору</value>
+  </data>
+  <data name="PianoRoll.Toast.NoteMode" xml:space="preserve">
+    <value>Режим нот</value>
+  </data>
+  <data name="PianoRoll.Toast.VibratoNotReady" xml:space="preserve">
+    <value>Режим вібрато поки недоступний</value>
+  </data>
+  <data name="PianoRoll.Selection.EndTip" xml:space="preserve">
+    <value>Натисніть "|◀", щоб завершити виділення</value>
+  </data>
+  <data name="PianoRoll.Selection.Cut" xml:space="preserve">
+    <value>Вирізано нот: {0}</value>
+  </data>
+  <data name="PianoRoll.Selection.Pasted" xml:space="preserve">
+    <value>Вставлено нот: {0}</value>
+  </data>
+  <data name="PianoRoll.Toast.NotePropertiesNotImpl" xml:space="preserve">
+    <value>Редактор властивостей нот ще не реалізовано</value>
+  </data>
+  <data name="PianoRoll.Toast.ControlPointNotFound" xml:space="preserve">
+    <value>Не знайдено список контрольних точок для вставлення</value>
+  </data>
+  <data name="PianoRoll.Undone" xml:space="preserve">
+    <value>Скасовано</value>
+  </data>
+  <data name="PianoRoll.Redone" xml:space="preserve">
+    <value>Повторено</value>
+  </data>
+  <data name="SingerManagement.Title" xml:space="preserve">
+    <value>Керування банками</value>
+  </data>
+  <data name="SingerManagement.Install" xml:space="preserve">
+    <value>Встановити банк</value>
+  </data>
+  <data name="DependencyManager.Title" xml:space="preserve">
+    <value>Керування залежностями</value>
+  </data>
+  <data name="LoadingPopup.Title" xml:space="preserve">
+    <value>Будь ласка, зачекайте</value>
+  </data>
+  <data name="LoadingPopup.DefaultMessage" xml:space="preserve">
+    <value>Виконується фонова операція…</value>
+  </data>
+  <data name="DependencyManager.Refresh" xml:space="preserve">
+    <value>Оновити список</value>
+  </data>
+  <data name="DependencyManager.InstallFromFile" xml:space="preserve">
+    <value>Встановити з файла</value>
+  </data>
+  <data name="DependencyManager.Available" xml:space="preserve">
+    <value>Доступні</value>
+  </data>
+  <data name="DependencyManager.InstalledTab" xml:space="preserve">
+    <value>Встановлені</value>
+  </data>
+  <data name="DependencyManager.Search" xml:space="preserve">
+    <value>Пошук пакунків...</value>
+  </data>
+  <data name="DependencyManager.LoadingAvailable" xml:space="preserve">
+    <value>Завантаження доступних пакунків...</value>
+  </data>
+  <data name="DependencyManager.NoAvailable" xml:space="preserve">
+    <value>Немає доступних пакунків</value>
+  </data>
+  <data name="DependencyManager.LoadingInstalled" xml:space="preserve">
+    <value>Завантаження встановлених пакунків...</value>
+  </data>
+  <data name="DependencyManager.NoInstalled" xml:space="preserve">
+    <value>Немає встановлених пакунків</value>
+  </data>
+  <data name="DependencyManager.Uninstalling" xml:space="preserve">
+    <value>Видалення...</value>
+  </data>
+  <data name="DependencyManager.UnknownDeveloper" xml:space="preserve">
+    <value>Невідомий розробник</value>
+  </data>
+  <data name="DependencyManager.Installing" xml:space="preserve">
+    <value>Встановлення...</value>
+  </data>
+  <data name="DependencyManager.Toast.LoadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити: {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.InstalledListFailed" xml:space="preserve">
+    <value>Не вдалося завантажити список встановлених: {0}</value>
+  </data>
+  <data name="DependencyManager.FilePicker.SelectPackage" xml:space="preserve">
+    <value>Виберіть пакет залежностей</value>
+  </data>
+  <data name="DependencyManager.Loading.InstallFromFile" xml:space="preserve">
+    <value>Встановлення пакета залежностей…</value>
+  </data>
+  <data name="DependencyManager.Toast.InstallFromFileSuccess" xml:space="preserve">
+    <value>Пакет залежностей «{0}» встановлено</value>
+  </data>
+  <data name="DependencyManager.Error.InvalidPackage" xml:space="preserve">
+    <value>Вибраний файл не є припустимим пакетом залежностей або пошкоджений.</value>
+  </data>
+  <data name="DependencyManager.Error.AccessDenied" xml:space="preserve">
+    <value>Не вдалося прочитати пакет або записати дані залежностей. Перевірте дозволи сховища.</value>
+  </data>
+  <data name="DependencyManager.Error.FileUnavailable" xml:space="preserve">
+    <value>Вибраний пакет більше недоступний. Виберіть файл ще раз.</value>
+  </data>
+  <data name="DependencyManager.Error.Storage" xml:space="preserve">
+    <value>Не вдалося встановити пакет. Перевірте вільне місце та чи не використовується файл.</value>
+  </data>
+  <data name="DependencyManager.Toast.Uninstalled" xml:space="preserve">
+    <value>Видалено {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.UninstallFailed" xml:space="preserve">
+    <value>Не вдалося видалити: {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.InstallSuccess" xml:space="preserve">
+    <value>Встановлено {0}</value>
+  </data>
+  <data name="DependencyManager.Toast.InstallFailed" xml:space="preserve">
+    <value>Не вдалося встановити: {0}</value>
+  </data>
+  <data name="Options.Title" xml:space="preserve">
+    <value>Параметри</value>
+  </data>
+  <data name="Options.Settings" xml:space="preserve">
+    <value>Налаштування</value>
+  </data>
+  <data name="Options.Settings.Desc" xml:space="preserve">
+    <value>Мова, аудіо, зовнішній вигляд…</value>
+  </data>
+  <data name="Options.DependencyManager" xml:space="preserve">
+    <value>Керування залежностями</value>
+  </data>
+  <data name="Options.DependencyManager.Desc" xml:space="preserve">
+    <value>Встановлюйте та керуйте банками, фонемами й залежностями</value>
+  </data>
+  <data name="Options.Help" xml:space="preserve">
+    <value>Довідка та посібники</value>
+  </data>
+  <data name="Options.Help.Desc" xml:space="preserve">
+    <value>Переглянути посібник користувача та FAQ</value>
+  </data>
+  <data name="Options.ExportLog" xml:space="preserve">
+    <value>Експорт журналу</value>
+  </data>
+  <data name="Options.ExportLog.Desc" xml:space="preserve">
+    <value>Експорт і надсилання журналів для діагностики</value>
+  </data>
+  <data name="Options.About" xml:space="preserve">
+    <value>Про програму</value>
+  </data>
+  <data name="Options.About.Desc" xml:space="preserve">
+    <value>Версія, ліцензія, подяки</value>
+  </data>
+  <data name="Options.Toast.HelpNotImpl" xml:space="preserve">
+    <value>Сторінку довідки ще не реалізовано</value>
+  </data>
+  <data name="Options.Toast.ExportLogNotImpl" xml:space="preserve">
+    <value>Експорт журналу ще не реалізовано</value>
+  </data>
+  <data name="About.Title" xml:space="preserve">
+    <value>Про програму</value>
+  </data>
+  <data name="About.Version" xml:space="preserve">
+    <value>Версія</value>
+  </data>
+  <data name="About.CoreVersion" xml:space="preserve">
+    <value>Версія ядра</value>
+  </data>
+  <data name="About.BuildNumber" xml:space="preserve">
+    <value>Номер збірки</value>
+  </data>
+  <data name="About.BuildTime" xml:space="preserve">
+    <value>Час збірки (UTC)</value>
+  </data>
+  <data name="About.BuildMachine" xml:space="preserve">
+    <value>Система збірки</value>
+  </data>
+  <data name="About.CommitId" xml:space="preserve">
+    <value>ID коміту</value>
+  </data>
+  <data name="About.ActionId" xml:space="preserve">
+    <value>ID запуску Action</value>
+  </data>
+  <data name="About.PluginCompatibility" xml:space="preserve">
+    <value>Сумісність плагінів</value>
+  </data>
+  <data name="About.MinimumContractVersion" xml:space="preserve">
+    <value>Мінімальна версія контракту</value>
+  </data>
+  <data name="About.BuildInformation" xml:space="preserve">
+    <value>Відомості про збірку</value>
+  </data>
+  <data name="About.Update.Check" xml:space="preserve">
+    <value>Перевірити оновлення</value>
+  </data>
+  <data name="About.Update.Checking" xml:space="preserve">
+    <value>Перевірка…</value>
+  </data>
+  <data name="About.Update.Now" xml:space="preserve">
+    <value>Оновити зараз</value>
+  </data>
+  <data name="About.Update.Error" xml:space="preserve">
+    <value>Не вдалося перевірити оновлення</value>
+  </data>
+  <data name="About.Update.UpToDate" xml:space="preserve">
+    <value>Встановлено останню версію</value>
+  </data>
+  <data name="About.Update.Found" xml:space="preserve">
+    <value>Доступна нова версія</value>
+  </data>
+  <data name="About.ProjectHome" xml:space="preserve">
+    <value>Домашня сторінка проєкту</value>
+  </data>
+  <data name="About.License" xml:space="preserve">
+    <value>Ліцензія відкритого коду</value>
+  </data>
+  <data name="About.Credits" xml:space="preserve">
+    <value>Подяки</value>
+  </data>
+  <data name="About.Credits.Desc" xml:space="preserve">
+    <value>Сторонні бібліотеки та учасники</value>
+  </data>
+  <data name="About.Contribute" xml:space="preserve">
+    <value>Допоможіть покращити OpenUtau Mobile</value>
+  </data>
+  <data name="About.Contribute.Desc" xml:space="preserve">
+    <value>Повідомити про помилку | Запропонувати функцію | Зробити внесок у код</value>
+  </data>
+  <data name="About.Toast.LicenseNotImpl" xml:space="preserve">
+    <value>Сторінку ліцензії ще не реалізовано</value>
+  </data>
+  <data name="About.Toast.CreditsNotImpl" xml:space="preserve">
+    <value>Сторінку подяк ще не реалізовано</value>
+  </data>
+  <data name="About.Toast.OpenLinkNotImpl" xml:space="preserve">
+    <value>Відкриття зовнішніх посилань ще не реалізовано</value>
+  </data>
+  <data name="About.Toast.OpenLinkFailed" xml:space="preserve">
+    <value>Не вдалося відкрити посилання</value>
+  </data>
+  <data name="ErrorDialog.Title" xml:space="preserve">
+    <value>Помилка виконання OpenUtau Mobile</value>
+  </data>
+  <data name="ErrorDialog.UnknownError" xml:space="preserve">
+    <value>Невідома помилка</value>
+  </data>
+  <data name="EditorMore.Title" xml:space="preserve">
+    <value>Додаткові дії</value>
+  </data>
+  <data name="EditorMore.Save" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="EditorMore.SaveAs" xml:space="preserve">
+    <value>Зберегти як</value>
+  </data>
+  <data name="EditorMore.ImportTab" xml:space="preserve">
+    <value>Імпорт</value>
+  </data>
+  <data name="EditorMore.ExportTab" xml:space="preserve">
+    <value>Експорт</value>
+  </data>
+  <data name="EditorMore.ImportAudio" xml:space="preserve">
+    <value>Імпорт аудіо</value>
+  </data>
+  <data name="EditorMore.ImportMIDI" xml:space="preserve">
+    <value>Імпорт MIDI</value>
+  </data>
+  <data name="EditorMore.ImportTrack" xml:space="preserve">
+    <value>Імпорт треку</value>
+  </data>
+  <data name="EditorMore.ExportAudio" xml:space="preserve">
+    <value>Експортувати як аудіо</value>
+  </data>
+  <data name="EditorMore.Toast.ExportAudio" xml:space="preserve">
+    <value>TODO: Експорт аудіо</value>
+  </data>
+  <data name="ExportAudioPopup.Title" xml:space="preserve">
+    <value>Експорт аудіо</value>
+  </data>
+  <data name="ExportAudioPopup.PathLabel" xml:space="preserve">
+    <value>Шлях вихідного файлу</value>
+  </data>
+  <data name="ExportAudioPopup.PathPlaceholder" xml:space="preserve">
+    <value>Виберіть шлях вихідного файлу .wav</value>
+  </data>
+  <data name="ExportAudioPopup.SelectPath" xml:space="preserve">
+    <value>Вибрати шлях</value>
+  </data>
+  <data name="ExportAudioPopup.ModeLabel" xml:space="preserve">
+    <value>Режим експорту</value>
+  </data>
+  <data name="ExportAudioPopup.Mode.Mixdown" xml:space="preserve">
+    <value>Зведення (один файл)</value>
+  </data>
+  <data name="ExportAudioPopup.Mode.Tracks" xml:space="preserve">
+    <value>Потреково (декілька файлів)</value>
+  </data>
+  <data name="ExportAudioPopup.Mode.TracksHint" xml:space="preserve">
+    <value>Потрековий експорт створить декілька wav-файлів на основі вибраного імені файлу.</value>
+  </data>
+  <data name="ExportAudioPopup.Start" xml:space="preserve">
+    <value>Почати експорт</value>
+  </data>
+  <data name="ExportAudioPopup.Exporting" xml:space="preserve">
+    <value>Триває експорт, зачекайте...</value>
+  </data>
+  <data name="ExportAudioPopup.SaveDialogTitle" xml:space="preserve">
+    <value>Виберіть файл для експорту аудіо</value>
+  </data>
+  <data name="ExportAudioPopup.PathRequired" xml:space="preserve">
+    <value>Спочатку виберіть шлях експорту</value>
+  </data>
+  <data name="ExportAudioPopup.Toast.Success.Mixdown" xml:space="preserve">
+    <value>Експорт зведення завершено</value>
+  </data>
+  <data name="ExportAudioPopup.Toast.Success.Tracks" xml:space="preserve">
+    <value>Потрековий експорт завершено</value>
+  </data>
+  <data name="ExportAudioPopup.Toast.Failed" xml:space="preserve">
+    <value>Не вдалося експортувати аудіо</value>
+  </data>
+  <data name="Editor.BackConfirm.Title" xml:space="preserve">
+    <value>Вийти з редактора</value>
+  </data>
+  <data name="Editor.BackConfirm.Message" xml:space="preserve">
+    <value>У поточному проєкті є незбережені зміни.</value>
+  </data>
+  <data name="Editor.BackConfirm.ExitWithoutSave" xml:space="preserve">
+    <value>Вийти без збереження</value>
+  </data>
+  <data name="Editor.BackConfirm.SaveAndExit" xml:space="preserve">
+    <value>Зберегти та вийти</value>
+  </data>
+  <data name="LyricEdit.Title" xml:space="preserve">
+    <value>Редагувати текст</value>
+  </data>
+  <data name="LyricEdit.Watermark" xml:space="preserve">
+    <value>Введіть текст</value>
+  </data>
+  <data name="LyricEdit.NoteInfo" xml:space="preserve">
+    <value>Нота {0}/{1}</value>
+  </data>
+  <data name="LyricEdit.NextNote" xml:space="preserve">
+    <value>Наступна нота: {0}</value>
+  </data>
+  <data name="LyricEdit.LastNote" xml:space="preserve">
+    <value>Це остання нота</value>
+  </data>
+  <data name="LyricEdit.PhoneticSource" xml:space="preserve"><value>Фонетика</value></data>
+  <data name="LyricEdit.NoSinger" xml:space="preserve"><value>Банк не призначено або не завантажено</value></data>
+  <data name="LyricEdit.NoSuggestions" xml:space="preserve"><value>Відповідних варіантів немає</value></data>
+  <data name="Settings.Edit.DesktopMode" xml:space="preserve">
+    <value>Режим робочого столу</value>
+  </data>
+  <data name="Settings.Edit.DesktopMode.Desc" xml:space="preserve">
+    <value>Використовувати інтерфейс для комп’ютера. Вимкніть, щоб використовувати мобільний інтерфейс. Перезапустіть застосунок для застосування.</value>
+  </data>
+  <data name="Settings.Edit.LyricsHelper" xml:space="preserve"><value>Помічник для тексту</value></data>
+  <data name="Settings.Edit.LyricsHelper.Desc" xml:space="preserve"><value>Перетворює введений текст на кану, романізацію або фонеми.</value></data>
+  <data name="Settings.Edit.LyricsHelper.Brackets" xml:space="preserve"><value>Також пропонувати результат у квадратних дужках</value></data>
+  <data name="Picker.Singer.Title" xml:space="preserve">
+    <value>Вибрати банк</value>
+  </data>
+  <data name="Picker.Singer.Clear" xml:space="preserve"><value>Очистити банк</value></data>
+  <data name="Picker.Singer.Cleared" xml:space="preserve"><value>Банк для доріжки «{0}» очищено.</value></data>
+  <data name="Picker.Phonemizer.Title" xml:space="preserve">
+    <value>Вибрати фонемайзер</value>
+  </data>
+  <data name="Picker.Phonemizer.Language.DE" xml:space="preserve"><value>Німецька</value></data>
+  <data name="Picker.Phonemizer.Language.EN" xml:space="preserve"><value>Англійська</value></data>
+  <data name="Picker.Phonemizer.Language.ES" xml:space="preserve"><value>Іспанська</value></data>
+  <data name="Picker.Phonemizer.Language.FI" xml:space="preserve"><value>Фінська</value></data>
+  <data name="Picker.Phonemizer.Language.FIL" xml:space="preserve"><value>Філіппінська</value></data>
+  <data name="Picker.Phonemizer.Language.FR" xml:space="preserve"><value>Французька</value></data>
+  <data name="Picker.Phonemizer.Language.IT" xml:space="preserve"><value>Італійська</value></data>
+  <data name="Picker.Phonemizer.Language.JA" xml:space="preserve"><value>Японська</value></data>
+  <data name="Picker.Phonemizer.Language.KO" xml:space="preserve"><value>Корейська</value></data>
+  <data name="Picker.Phonemizer.Language.PL" xml:space="preserve"><value>Польська</value></data>
+  <data name="Picker.Phonemizer.Language.PT" xml:space="preserve"><value>Португальська</value></data>
+  <data name="Picker.Phonemizer.Language.RU" xml:space="preserve"><value>Російська</value></data>
+  <data name="Picker.Phonemizer.Language.TH" xml:space="preserve"><value>Тайська</value></data>
+  <data name="Picker.Phonemizer.Language.TR" xml:space="preserve"><value>Турецька</value></data>
+  <data name="Picker.Phonemizer.Language.UK" xml:space="preserve"><value>Українська</value></data>
+  <data name="Picker.Phonemizer.Language.VI" xml:space="preserve"><value>В’єтнамська</value></data>
+  <data name="Picker.Phonemizer.Language.ZH" xml:space="preserve"><value>Китайська</value></data>
+  <data name="Picker.Phonemizer.Language.ZH-YUE" xml:space="preserve"><value>Кантонська</value></data>
+  <data name="Picker.Renderer.Title" xml:space="preserve">
+    <value>Вибрати рендерер</value>
+  </data>
+  <data name="Picker.TrackRename.Title" xml:space="preserve">
+    <value>Перейменувати трек</value>
+  </data>
+  <data name="Picker.TrackRename.Placeholder" xml:space="preserve">
+    <value>Введіть назву треку</value>
+  </data>
+  <data name="Picker.TrackColor.Title" xml:space="preserve">
+    <value>Вибрати колір треку</value>
+  </data>
+  <data name="ProjectEdit.Tempo" xml:space="preserve">
+    <value>Змінити темп</value>
+  </data>
+  <data name="ProjectEdit.TimeSignature" xml:space="preserve">
+    <value>Змінити розмір</value>
+  </data>
+  <data name="ProjectEdit.KeySignature" xml:space="preserve">
+    <value>Змінити тональність</value>
+  </data>
+  <data name="ProjectEdit.TempoLabel" xml:space="preserve">
+    <value>Темп (BPM)</value>
+  </data>
+  <data name="ProjectEdit.TempoWatermark" xml:space="preserve">
+    <value>наприклад, 120</value>
+  </data>
+  <data name="ProjectEdit.Beats" xml:space="preserve">
+    <value>Долі (чисельник)</value>
+  </data>
+  <data name="ProjectEdit.NoteValue" xml:space="preserve">
+    <value>Тривалість ноти (знаменник)</value>
+  </data>
+  <data name="ProjectEdit.KeySignature.Hint" xml:space="preserve">
+    <value>Натисніть назву ноти, щоб вибрати</value>
+  </data>
+  <data name="ProjectEdit.Toast.BeatsValidation" xml:space="preserve">
+    <value>Кількість долей має бути цілим числом від 1 до 32</value>
+  </data>
+  <data name="ProjectEdit.Toast.NoteValueValidation" xml:space="preserve">
+    <value>Значення ноти має бути 1/2/4/8/16/32</value>
+  </data>
+  <data name="Vibrato.Title" xml:space="preserve">
+    <value>Параметри вібрато</value>
+  </data>
+  <data name="Vibrato.Depth" xml:space="preserve">
+    <value>Глибина</value>
+  </data>
+  <data name="Vibrato.Period" xml:space="preserve">
+    <value>Період</value>
+  </data>
+  <data name="Vibrato.FadeIn" xml:space="preserve">
+    <value>Плавний вхід</value>
+  </data>
+  <data name="Vibrato.FadeOut" xml:space="preserve">
+    <value>Плавний вихід</value>
+  </data>
+  <data name="Vibrato.Phase" xml:space="preserve">
+    <value>Фаза</value>
+  </data>
+  <data name="Vibrato.Pitch" xml:space="preserve">
+    <value>Висота</value>
+  </data>
+  <data name="Vibrato.VolLink" xml:space="preserve">
+    <value>Зв'язок гучн.</value>
+  </data>
+  <data name="Vibrato.Length" xml:space="preserve">
+    <value>Довжина</value>
+  </data>
+  <data name="TrackHeader.Singer" xml:space="preserve">
+    <value>Змінити банк</value>
+  </data>
+  <data name="TrackHeader.Phonemizer" xml:space="preserve">
+    <value>Змінити фонемайзер</value>
+  </data>
+  <data name="TrackHeader.Renderer" xml:space="preserve">
+    <value>Змінити рендерер</value>
+  </data>
+  <data name="TrackHeader.Rename" xml:space="preserve">
+    <value>Перейменувати трек</value>
+  </data>
+  <data name="TrackHeader.ChangeColor" xml:space="preserve">
+    <value>Змінити колір треку</value>
+  </data>
+  <data name="TrackHeader.Volume" xml:space="preserve">
+    <value>Гучність (дБ)</value>
+  </data>
+  <data name="TrackHeader.Pan" xml:space="preserve">
+    <value>Панорама</value>
+  </data>
+  <data name="TrackHeader.Mute" xml:space="preserve">
+    <value>Увімк./вимк. приглушення</value>
+  </data>
+  <data name="TrackRename.Toast.Empty" xml:space="preserve">
+    <value>Назва треку не може бути порожньою</value>
+  </data>
+  <data name="TrackAdder.AddTrack" xml:space="preserve">
+    <value>Додати трек</value>
+  </data>
+  <data name="ContextAction.ToggleExpand" xml:space="preserve">
+    <value>Розгорнути/згорнути дії</value>
+  </data>
+  <data name="SingerSetup.Title" xml:space="preserve">
+    <value>Майстер встановлення банку</value>
+  </data>
+  <data name="SingerSetup.Step1.Title" xml:space="preserve">
+    <value>Виберіть файл архіву</value>
+  </data>
+  <data name="SingerSetup.Step1.Desc" xml:space="preserve">
+    <value>Виберіть ZIP, RAR, UAR або інший архівний файл із даними банку</value>
+  </data>
+  <data name="SingerSetup.Step1.ArchiveEncoding" xml:space="preserve">
+    <value>Кодування архіву</value>
+  </data>
+  <data name="SingerSetup.Step1.Preview" xml:space="preserve">
+    <value>Попередній перегляд вмісту архіву:</value>
+  </data>
+  <data name="SingerSetup.Step2.Title" xml:space="preserve">
+    <value>Кодування текстових файлів</value>
+  </data>
+  <data name="SingerSetup.Step2.Desc" xml:space="preserve">
+    <value>Виберіть правильне кодування для текстових файлів. Перевірте відображення в попередньому перегляді</value>
+  </data>
+  <data name="SingerSetup.Step2.Preview" xml:space="preserve">
+    <value>Попередній перегляд текстового файла:</value>
+  </data>
+  <data name="SingerSetup.Step3.SingerType" xml:space="preserve">
+    <value>Тип банку</value>
+  </data>
+  <data name="SingerSetup.Step3.ManualDesc" xml:space="preserve">
+    <value>Виявлено неповні відомості про банк. Виберіть тип банку вручну</value>
+  </data>
+  <data name="SingerSetup.Step3.SingerInfo" xml:space="preserve">
+    <value>Відомості про банк</value>
+  </data>
+  <data name="SingerSetup.Step3.AutoDesc" xml:space="preserve">
+    <value>Відомості про банк визначено автоматично. Підтвердьте, щоб продовжити</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeHelp" xml:space="preserve">
+    <value>Довідка про типи банків</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeUtau" xml:space="preserve">
+    <value>• utau: класичний банк UTAU (найпоширеніший)</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeEnunu" xml:space="preserve">
+    <value>• enunu: використовує синтезатор ENUNU</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeDiffSinger" xml:space="preserve">
+    <value>• diffsinger: використовує AI-синтезатор DiffSinger</value>
+  </data>
+  <data name="SingerSetup.Step3.TypeNeutrino" xml:space="preserve">
+    <value>• neutrino: використовує ШІ-рушій синтезу NEUTRINO v3</value>
+  </data>
+  <data name="SingerSetup.Step4.Title" xml:space="preserve">
+    <value>Підсумок встановлення</value>
+  </data>
+  <data name="SingerSetup.Step4.Desc" xml:space="preserve">
+    <value>Перевірте відомості про встановлення й натисніть «Встановити», щоб продовжити</value>
+  </data>
+  <data name="SingerSetup.Step4.FileInfo" xml:space="preserve">
+    <value>Відомості про файл</value>
+  </data>
+  <data name="SingerSetup.Step4.File" xml:space="preserve">
+    <value>Файл: </value>
+  </data>
+  <data name="SingerSetup.Step4.EncodingInfo" xml:space="preserve">
+    <value>Відомості про кодування</value>
+  </data>
+  <data name="SingerSetup.Step4.ArchiveEncoding" xml:space="preserve">
+    <value>Кодування архіву: </value>
+  </data>
+  <data name="SingerSetup.Step4.TextEncoding" xml:space="preserve">
+    <value>Кодування текстових файлів: </value>
+  </data>
+  <data name="SingerSetup.Step4.Type" xml:space="preserve">
+    <value>Тип: </value>
+  </data>
+  <data name="SingerSetup.ConfirmInstall" xml:space="preserve">
+    <value>Підтвердити встановлення</value>
+  </data>
+  <data name="SingerSetup.Success" xml:space="preserve">
+    <value>Встановлення завершено</value>
+  </data>
+  <data name="SingerSetup.Success.Desc" xml:space="preserve">
+    <value>Банк успішно встановлено. Тепер ним можна користуватися в редакторі</value>
+  </data>
+  <data name="SingerSetup.Failed" xml:space="preserve">
+    <value>Не вдалося виконати встановлення</value>
+  </data>
+  <data name="SingerSetup.Error.Encrypted" xml:space="preserve">
+    <value>Зашифровані архіви не підтримуються</value>
+  </data>
+  <data name="SingerSetup.Installing" xml:space="preserve">
+    <value>Підготовка до встановлення...</value>
+  </data>
+  <data name="SingerSetup.InstallComplete" xml:space="preserve">
+    <value>Встановлення завершено</value>
+  </data>
+  <data name="SingerSetup.InstallFailed" xml:space="preserve">
+    <value>Не вдалося виконати встановлення: {0}</value>
+  </data>
+  <data name="SingerSetup.StepFormat" xml:space="preserve">
+    <value>Крок {0} / {1}</value>
+  </data>
+  <data name="Splash.DocManager" xml:space="preserve">
+    <value>Ініціалізація менеджера документів</value>
+  </data>
+  <data name="Splash.Phonemizer" xml:space="preserve">
+    <value>Завантаження плагінів фонемайзера</value>
+  </data>
+  <data name="Splash.ToolManager" xml:space="preserve">
+    <value>Ініціалізація менеджера інструментів</value>
+  </data>
+  <data name="Splash.SingerManager" xml:space="preserve">
+    <value>Ініціалізація менеджера банків</value>
+  </data>
+  <data name="Splash.AudioBackend" xml:space="preserve">
+    <value>Ініціалізація аудіобекенду</value>
+  </data>
+  <data name="Splash.Localization" xml:space="preserve">
+    <value>Ініціалізація локалізації</value>
+  </data>
+  <data name="Splash.Complete" xml:space="preserve">
+    <value>Ініціалізацію завершено</value>
+  </data>
+  <data name="SingerManagement.VogenNotImplemented" xml:space="preserve">
+    <value>Майстер встановлення банків Vogen ще не реалізовано, встановіть вручну</value>
+  </data>
+  <data name="ProjectEdit.BpmRange" xml:space="preserve">
+    <value>BPM має бути в межах від 10 до 1000</value>
+  </data>
+  <data name="PianoRoll.PortraitLoadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити портрет</value>
+  </data>
+  <data name="SetupWizard.Title" xml:space="preserve">
+    <value>Майстер налаштування</value>
+  </data>
+  <data name="SetupWizard.Step0.Title" xml:space="preserve">
+    <value>Ласкаво просимо</value>
+  </data>
+  <data name="SetupWizard.Step0.Desc" xml:space="preserve">
+    <value>OpenUtau Mobile — це кросплатформний редактор синтезу вокалу, що підтримує UTAU, DiffSinger, Vogen та інші рушії. Приділіть хвилину базовому налаштуванню, щоб почати творити.</value>
+  </data>
+  <data name="SetupWizard.Step0.Skip" xml:space="preserve">
+    <value>Пропустити</value>
+  </data>
+  <data name="SetupWizard.Step1.Title" xml:space="preserve">
+    <value>Права сховища</value>
+  </data>
+  <data name="SetupWizard.Step1.Desc" xml:space="preserve">
+    <value>Наступні дозволи допомагають програмі працювати правильно. Ви можете використовувати обмежені функції без їх надання.</value>
+  </data>
+  <data name="SetupWizard.Step1.Card.Storage" xml:space="preserve">
+    <value>Файлове сховище</value>
+  </data>
+  <data name="SetupWizard.Step1.Card.Storage.Desc" xml:space="preserve">
+    <value>Використовується для читання бібліотек банків і відкриття/збереження файлів проєктів.</value>
+  </data>
+  <data name="SetupWizard.Step1.Grant" xml:space="preserve">
+    <value>Надати</value>
+  </data>
+  <data name="SetupWizard.Step1.PermissionGranted" xml:space="preserve">
+    <value>Надано</value>
+  </data>
+  <data name="SetupWizard.Step1.DesktopReady" xml:space="preserve">
+    <value>Ваша платформа не потребує додаткових дозволів. Доступ до файлів готовий.</value>
+  </data>
+  <data name="SetupWizard.Step2.Title" xml:space="preserve">
+    <value>Шлях до банків</value>
+  </data>
+  <data name="SetupWizard.Step2.Desc" xml:space="preserve">
+    <value>Виберіть спосіб зберігання банків. Ви можете змінити це будь-коли в Налаштуваннях.</value>
+  </data>
+  <data name="SetupWizard.Step2.Builtin" xml:space="preserve">
+    <value>Вбудований</value>
+  </data>
+  <data name="SetupWizard.Step2.Builtin.Desc" xml:space="preserve">
+    <value>Використовувати стандартний каталог банків програми. Додаткове налаштування не потрібне.</value>
+  </data>
+  <data name="SetupWizard.Step2.External" xml:space="preserve">
+    <value>Зовнішня папка</value>
+  </data>
+  <data name="SetupWizard.Step2.External.Desc" xml:space="preserve">
+    <value>Виберіть користувацьку папку для зберігання та читання банків. Ідеально для користувачів із наявними банками UTAU.</value>
+  </data>
+  <data name="SetupWizard.Step2.Selected" xml:space="preserve">
+    <value>Вибрано</value>
+  </data>
+  <data name="SetupWizard.Step2.SelectFolder" xml:space="preserve">
+    <value>Вибрати папку</value>
+  </data>
+  <data name="SetupWizard.Step3.Title" xml:space="preserve">
+    <value>Налаштування завершено</value>
+  </data>
+  <data name="SetupWizard.Step3.Desc" xml:space="preserve">
+    <value>Ви готові використовувати OpenUtau Mobile!</value>
+  </data>
+  <data name="SetupWizard.Finish" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="BatchEdit.Title" xml:space="preserve">
+    <value>Пакетне редагування</value>
+  </data>
+  <data name="BatchEdit.Tab.Lyrics" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="BatchEdit.Tab.Notes" xml:space="preserve">
+    <value>Ноти</value>
+  </data>
+  <data name="BatchEdit.Tab.Reset" xml:space="preserve">
+    <value>Скидання</value>
+  </data>
+  <data name="BatchEdit.Scope.Selected" xml:space="preserve">
+    <value>Вибрані ноти ({0})</value>
+  </data>
+  <data name="BatchEdit.Scope.Part" xml:space="preserve">
+    <value>Усі ноти поточної партії ({0})</value>
+  </data>
+  <data name="BatchEdit.Run" xml:space="preserve">
+    <value>Виконати</value>
+  </data>
+  <data name="BatchEdit.Pin" xml:space="preserve">
+    <value>Закріпити</value>
+  </data>
+  <data name="BatchEdit.Unpin" xml:space="preserve">
+    <value>Відкріпити</value>
+  </data>
+  <data name="BatchEdit.Pinned" xml:space="preserve">
+    <value>Закріплені</value>
+  </data>
+  <data name="BatchEdit.Parameter.Lyric" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="BatchEdit.Parameter.Semitones" xml:space="preserve">
+    <value>Півтони</value>
+  </data>
+  <data name="BatchEdit.Parameter.Ticks" xml:space="preserve">
+    <value>Тіки</value>
+  </data>
+  <data name="BatchEdit.Parameter.Ratio" xml:space="preserve">
+    <value>Коефіцієнт (0–1)</value>
+  </data>
+  <data name="BatchEdit.Parameter.Cents" xml:space="preserve">
+    <value>Макс. центи</value>
+  </data>
+  <data name="BatchEdit.Validation.Required" xml:space="preserve">
+    <value>Введіть значення.</value>
+  </data>
+  <data name="BatchEdit.Validation.Number" xml:space="preserve">
+    <value>Введіть коректне число в допустимому діапазоні.</value>
+  </data>
+  <data name="BatchEdit.Validation.RendererUnsupported" xml:space="preserve">
+    <value>Поточний рендерер не підтримує операцію «{0}».</value>
+  </data>
+  <data name="BatchEdit.Status.Running" xml:space="preserve">
+    <value>Виконання «{0}»…</value>
+  </data>
+  <data name="BatchEdit.Status.Progress" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="BatchEdit.Action.RomajiToHiragana" xml:space="preserve">
+    <value>Ромадзі в хіраґану</value>
+  </data>
+  <data name="BatchEdit.Action.HiraganaToRomaji" xml:space="preserve">
+    <value>Хіраґана в ромадзі</value>
+  </data>
+  <data name="BatchEdit.Action.JapaneseVcvToCv" xml:space="preserve">
+    <value>Японський VCV в CV</value>
+  </data>
+  <data name="BatchEdit.Action.RemoveToneSuffix" xml:space="preserve">
+    <value>Видалити суфікс тону</value>
+  </data>
+  <data name="BatchEdit.Action.RemoveLetterSuffix" xml:space="preserve">
+    <value>Видалити буквений суфікс</value>
+  </data>
+  <data name="BatchEdit.Action.MoveSuffixToVoiceColor" xml:space="preserve">
+    <value>Перенести суфікс у тембр (Voice Color)</value>
+  </data>
+  <data name="BatchEdit.Action.RemovePhoneticHint" xml:space="preserve">
+    <value>Видалити фонетичну підказку</value>
+  </data>
+  <data name="BatchEdit.Action.DashToPlus" xml:space="preserve">
+    <value>Замінити тире на плюс</value>
+  </data>
+  <data name="BatchEdit.Action.DashToPlusTilde" xml:space="preserve">
+    <value>Замінити тире на плюс-тільду</value>
+  </data>
+  <data name="BatchEdit.Action.InsertSlur" xml:space="preserve">
+    <value>Вставити легато (Slur)</value>
+  </data>
+  <data name="BatchEdit.Action.AddTailNote" xml:space="preserve">
+    <value>Додати хвостову ноту</value>
+  </data>
+  <data name="BatchEdit.Action.RemoveTailNote" xml:space="preserve">
+    <value>Видалити хвостову ноту</value>
+  </data>
+  <data name="BatchEdit.Action.AddBreathNote" xml:space="preserve">
+    <value>Додати ноту дихання</value>
+  </data>
+  <data name="BatchEdit.Action.Transpose" xml:space="preserve">
+    <value>Транспонувати</value>
+  </data>
+  <data name="BatchEdit.Action.Quantize" xml:space="preserve">
+    <value>Квантування нот</value>
+  </data>
+  <data name="BatchEdit.Action.AutoLegato" xml:space="preserve">
+    <value>Авто-легато</value>
+  </data>
+  <data name="BatchEdit.Action.FixOverlap" xml:space="preserve">
+    <value>Виправити перекриття нот</value>
+  </data>
+  <data name="BatchEdit.Action.CommonNoteCopy" xml:space="preserve">
+    <value>Копіювати як CommonNote</value>
+  </data>
+  <data name="BatchEdit.Action.CommonNotePaste" xml:space="preserve">
+    <value>Вставити CommonNote</value>
+  </data>
+  <data name="BatchEdit.Action.HanziToPinyin" xml:space="preserve">
+    <value>Ієрогліфи (Ханьцзи) в піньїнь</value>
+  </data>
+  <data name="BatchEdit.Action.LengthenCrossfade" xml:space="preserve">
+    <value>Збільшити кросфейд</value>
+  </data>
+  <data name="BatchEdit.Action.RandomizeTiming" xml:space="preserve">
+    <value>Випадковий зсув часу</value>
+  </data>
+  <data name="BatchEdit.Action.RandomizePhonemeOffset" xml:space="preserve">
+    <value>Випадковий зсув фонем</value>
+  </data>
+  <data name="BatchEdit.Action.RandomizeTuning" xml:space="preserve">
+    <value>Випадковий пітч (розстроювання)</value>
+  </data>
+  <data name="BatchEdit.Action.LoadRenderedPitch" xml:space="preserve">
+    <value>Завантажити відрендерений пітч</value>
+  </data>
+  <data name="BatchEdit.Action.BakePitch" xml:space="preserve">
+    <value>Запекти пітч</value>
+  </data>
+  <data name="BatchEdit.Action.RefreshRealCurves" xml:space="preserve">
+    <value>Оновити відрендерені криві</value>
+  </data>
+  <data name="BatchEdit.Action.ResetPitchBends" xml:space="preserve">
+    <value>Скинути бенди висоти тону</value>
+  </data>
+  <data name="BatchEdit.Action.ResetExpressions" xml:space="preserve">
+    <value>Скинути вирази</value>
+  </data>
+  <data name="BatchEdit.Action.ClearVibratos" xml:space="preserve">
+    <value>Очистити вібрато</value>
+  </data>
+  <data name="BatchEdit.Action.ResetVibratos" xml:space="preserve">
+    <value>Скинути вібрато</value>
+  </data>
+  <data name="BatchEdit.Action.ClearTimings" xml:space="preserve">
+    <value>Очистити таймінги фонем</value>
+  </data>
+  <data name="BatchEdit.Action.ResetAliases" xml:space="preserve">
+    <value>Скинути аліаси фонем</value>
+  </data>
+  <data name="BatchEdit.Action.ResetAll" xml:space="preserve">
+    <value>Скинути всі дані нот</value>
+  </data>
+  <data name="BatchEdit.Validation.SelectionUnavailable" xml:space="preserve">
+    <value>Вибрані ноти більше не знаходяться в поточній партії.</value>
+  </data>
+  <data name="Settings.Render.PerformanceMonitor" xml:space="preserve">
+    <value>Монітор продуктивності</value>
+  </data>
+  <data name="Settings.Render.PerformanceMonitor.Desc" xml:space="preserve">
+    <value>Відображати використання ресурсів у режимі реального часу у верхньому правому куті.</value>
+  </data>
+  <data name="PerformanceMonitor.AppMemory" xml:space="preserve">
+    <value>Пам’ять застосунку</value>
+  </data>
+  <data name="PerformanceMonitor.ManagedHeap" xml:space="preserve">
+    <value>Керована купа</value>
+  </data>
+  <data name="PerformanceMonitor.SystemMemory" xml:space="preserve">
+    <value>Системна пам’ять</value>
+  </data>
+  <data name="PerformanceMonitor.Cpu" xml:space="preserve">
+    <value>ЦП</value>
+  </data>
+  <data name="PerformanceMonitor.AppShort" xml:space="preserve">
+    <value>Заст.</value>
+  </data>
+  <data name="PerformanceMonitor.SystemShort" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="PerformanceMonitor.Fps" xml:space="preserve">
+    <value>FPS (кадрів/с)</value>
+  </data>
+  <data name="PhonemePanel.EditMode.Switch" xml:space="preserve">
+    <value>Перемкнути режим редагування фонем і параметрів</value>
+  </data>
+  <data name="PhonemePanel.Mode.Simple" xml:space="preserve">
+    <value>Прості фонеми</value>
+  </data>
+  <data name="PhonemePanel.Mode.Advanced" xml:space="preserve">
+    <value>Розширені фонеми</value>
+  </data>
+  <data name="PhonemePanel.Mode.Draw" xml:space="preserve">
+    <value>Малювання параметрів</value>
+  </data>
+  <data name="PhonemePanel.Mode.Erase" xml:space="preserve">
+    <value>Гумка параметрів</value>
+  </data>
+  <data name="PhonemePanel.Toast.Simple" xml:space="preserve">
+    <value>Перемкнуто в простий режим фонем</value>
+  </data>
+  <data name="PhonemePanel.Toast.Advanced" xml:space="preserve">
+    <value>Перемкнуто в розширений режим фонем</value>
+  </data>
+  <data name="PhonemePanel.Toast.Draw" xml:space="preserve">
+    <value>Перемкнуто в режим малювання параметрів</value>
+  </data>
+  <data name="PhonemePanel.Toast.Erase" xml:space="preserve">
+    <value>Перемкнуто в режим гумки параметрів</value>
+  </data>
+  <data name="PhonemePanel.Param.Primary" xml:space="preserve">
+    <value>Основний параметр</value>
+  </data>
+  <data name="PhonemePanel.Param.Secondary" xml:space="preserve">
+    <value>Фоновий параметр</value>
+  </data>
+  <data name="PhonemePanel.Param.Swap" xml:space="preserve">
+    <value>Поміняти місцями основний і фоновий параметри</value>
+  </data>
+  <data name="PhonemePanel.Param.None" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="PhonemePanel.Split.Tooltip" xml:space="preserve">
+    <value>Потягніть, щоб змінити розмір панелі фонем і параметрів</value>
+  </data>
+  <data name="PhonemeEdit.Title" xml:space="preserve">
+    <value>Редагувати аліас фонеми</value>
+  </data>
+  <data name="PhonemeEdit.Watermark" xml:space="preserve">
+    <value>Аліас за замовчуванням (залиште порожнім для авто)</value>
+  </data>
+  <data name="PhonemeEdit.Reset" xml:space="preserve">
+    <value>Скинути</value>
+  </data>
+  <data name="PhonemeEdit.Info" xml:space="preserve">
+    <value>Нота: {0} | Фонема #{1}</value>
+  </data>
+  <data name="Settings.Appearance.Theme.System" xml:space="preserve">
+    <value>Як у системі</value>
+  </data>
+  <data name="Settings.Appearance.Theme.Light" xml:space="preserve">
+    <value>Світла</value>
+  </data>
+  <data name="Settings.Appearance.Theme.Dark" xml:space="preserve">
+    <value>Темна</value>
+  </data>
+  <data name="Settings.Appearance.ThemeColor" xml:space="preserve">
+    <value>Колір теми</value>
+  </data>
+  <data name="Home.Recovery.OpenAction" xml:space="preserve">
+    <value>Відкрити</value>
+  </data>
+  <data name="Home.Recovery.Dismiss" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="Editor.Action.Merge" xml:space="preserve">
+    <value>Об'єднати</value>
+  </data>
+  <data name="PhonemeEdit.ViewError" xml:space="preserve">
+    <value>Переглянути помилку</value>
+  </data>
+  <data name="PhonemeEdit.UnknownError" xml:space="preserve">
+    <value>У цій фонемі виявлено помилку, але докладна причина недоступна. Перевірте текст, фонемайзер і налаштування голосового банку.</value>
+  </data>
+  <data name="PhonemePanel.Reset.ReleaseHint" xml:space="preserve">
+    <value>Відпустіть, щоб скинути параметр</value>
+  </data>
+  <data name="ErrorDialog.CopySucceeded" xml:space="preserve">
+    <value>Інформацію про помилку скопійовано</value>
+  </data>
+  <data name="ErrorDialog.CopyFailed" xml:space="preserve">
+    <value>Не вдалося скопіювати інформацію про помилку</value>
+  </data>
+  <data name="BulkLyricEdit.Title" xml:space="preserve">
+    <value>Пакетне редагування тексту</value>
+  </data>
+  <data name="BulkLyricEdit.Watermark" xml:space="preserve">
+    <value>Введіть текст; лапки зберігають пробіли та групи символів</value>
+  </data>
+  <data name="BulkLyricEdit.SelectedOnly" xml:space="preserve">
+    <value>Застосувати лише до вибраних нот</value>
+  </data>
+  <data name="ImportTracks.FilesSelected" xml:space="preserve"><value>Вибрано файлів: {0}</value></data>
+  <data name="ImportTracks.ImportCount" xml:space="preserve"><value>Імпортувати доріжки: {0}</value></data>
+  <data name="ImportTracks.SourceSummary" xml:space="preserve"><value>Доріжок: {0}</value></data>
+  <data name="ImportTracks.TrackSummary" xml:space="preserve"><value>Вокальних частин: {0} · Аудіочастин: {1}</value></data>
+  <data name="ImportTracks.MissingSinger" xml:space="preserve"><value>Банк не призначено або не встановлено: {0}</value></data>
+  <data name="ImportTracks.Unassigned" xml:space="preserve"><value>Не призначено</value></data>
+  <data name="ImportTracks.MissingAudio" xml:space="preserve"><value>Аудіофайл відсутній: {0}</value></data>
+  <data name="ImportTracks.ColorMismatch" xml:space="preserve"><value>Тембри джерела відрізняються від установленого банку. Перевірте параметри після імпорту.</value></data>
+  <data name="ImportTracks.AppendHint" xml:space="preserve"><value>Додати нові доріжки на початкових позиціях, не замінюючи наявні.</value></data>
+  <data name="ImportTracks.ExpressionsHint" xml:space="preserve"><value>Пріоритет мають наявні визначення параметрів, потім перший вибраний файл. Відсутні визначення буде додано.</value></data>
+  <data name="ImportTracks.UseSourceTiming" xml:space="preserve"><value>Використати темп і розміри джерела (вимк.: зберегти поточні)</value></data>
+  <data name="ImportTracks.TimingSource" xml:space="preserve"><value>Темп і розміри беруться з першого проєкту в списку, у якому вибрано доріжки:</value></data>
+  <data name="ImportTracks.TimingSummary" xml:space="preserve"><value>Початок: {0} BPM · {1}/{2}; маркерів темпу: {3}, розміру: {4}</value></data>
+  <data name="ImportTracks.TempoMarker" xml:space="preserve"><value>Позиція {0} тіків: {1} BPM</value></data>
+  <data name="ImportTracks.SignatureMarker" xml:space="preserve"><value>Такт {0}: {1}/{2}</value></data>
+  <data name="ImportTracks.ReplaceTimingWarning" xml:space="preserve"><value>Темп і розміри буде замінено в усьому проєкті, включно з наявними доріжками.</value></data>
+  <data name="ImportTracks.MarkerDetails" xml:space="preserve"><value>Усі маркери</value></data>
+  <data name="ImportTracks.SelectAll" xml:space="preserve"><value>Вибрати все</value></data>
+  <data name="ImportTracks.SelectNone" xml:space="preserve"><value>Зняти виділення</value></data>
+  <data name="ImportTracks.RemoveFile" xml:space="preserve"><value>Вилучити файл зі списку</value></data>
+  <data name="ImportTracks.Reading" xml:space="preserve"><value>Читання файлів доріжок…</value></data>
+  <data name="ImportTracks.Importing" xml:space="preserve"><value>Імпорт доріжок…</value></data>
+  <data name="ImportTracks.Success" xml:space="preserve"><value>Імпортовано доріжок: {0}</value></data>
+  <data name="ImportTracks.ProjectChanged" xml:space="preserve"><value>Поточний проєкт змінився. Почніть імпорт знову.</value></data>
+  <data name="ImportTracks.HistoryNotice" xml:space="preserve"><value>Імпорт доріжок не можна скасувати. Історію скасування та повторення дій буде очищено, а курсор відтворення повернеться на початок проєкту.</value></data>
+  <data name="VoiceMapping.Title" xml:space="preserve"><value>Зіставлення тембрів</value></data>
+  <data name="VoiceMapping.VocalModesTitle" xml:space="preserve"><value>Зіставлення імпортованих вокальних режимів</value></data>
+  <data name="VoiceMapping.Hint" xml:space="preserve"><value>Зіставте початкові тембри з поточним банком. Пропуск зберігає імпортовані доріжки.</value></data>
+  <data name="VoiceMapping.VocalModesHint" xml:space="preserve"><value>Зіставте криві вокальних режимів із тембрами DiffSinger. За замовчуванням перетворення пропускається; наявні криві зберігаються.</value></data>
+  <data name="VoiceMapping.Default" xml:space="preserve"><value>За замовчуванням</value></data>
+  <data name="VoiceMapping.Apply" xml:space="preserve"><value>Застосувати</value></data>
+  <data name="VoiceMapping.NoNotes" xml:space="preserve"><value>На доріжці немає нот або тембрів для зіставлення.</value></data>
+  <data name="VoiceMapping.Undo" xml:space="preserve"><value>Зіставлення тембрів</value></data>
+  <data name="DependencyManager.Sort" xml:space="preserve"><value>Сортування</value></data>
+  <data name="Settings.Edit.Magnifier" xml:space="preserve"><value>Лупа</value></data>
+  <data name="Settings.Edit.MagnifierFactor" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="Settings.Edit.MagnifierFactor.Desc" xml:space="preserve"><value>Для редагування висоти тону та кривих параметрів. Значення менше 1× показує ширшу область; 1× — початковий масштаб.</value></data>
+  <data name="Mixer.Close" xml:space="preserve"><value>Закрити мікшер</value></data>
+  <data name="Mixer.Compressor" xml:space="preserve"><value>Компресор</value></data>
+  <data name="Mixer.Effects" xml:space="preserve"><value>Ефекти</value></data>
+  <data name="Mixer.Empty" xml:space="preserve"><value>Немає доріжок</value></data>
+  <data name="Mixer.High" xml:space="preserve"><value>Високі частоти</value></data>
+  <data name="Mixer.Low" xml:space="preserve"><value>Низькі частоти</value></data>
+  <data name="Mixer.MeterPending" xml:space="preserve"><value>Індикатор недоступний</value></data>
+  <data name="Mixer.Mid" xml:space="preserve"><value>Середні частоти</value></data>
+  <data name="Mixer.Mute" xml:space="preserve"><value>Приглушити</value></data>
+  <data name="Mixer.Order" xml:space="preserve"><value>Порядок: EQ → Компресор → Реверберація</value></data>
+  <data name="Mixer.Preview" xml:space="preserve"><value>Звук — попередній перегляд; назви й кольори змінюються в проєкті</value></data>
+  <data name="Mixer.Ratio" xml:space="preserve"><value>Ступінь стиснення</value></data>
+  <data name="Mixer.Reverb" xml:space="preserve"><value>Реверберація</value></data>
+  <data name="Mixer.Size" xml:space="preserve"><value>Тривалість затухання</value></data>
+  <data name="Mixer.Solo" xml:space="preserve"><value>Соло</value></data>
+  <data name="Mixer.Threshold" xml:space="preserve"><value>Поріг</value></data>
+  <data name="Mixer.Title" xml:space="preserve"><value>Мікшер</value></data>
+  <data name="Mixer.Wet" xml:space="preserve"><value>Рівень ефекту (множник пресета)</value></data>
+  <data name="Mixer.ResetHint" xml:space="preserve"><value>Подвійне натискання відновлює типове значення</value></data>
+  <data name="Mixer.ToggleFx" xml:space="preserve"><value>Увімкнути ефекти / обхід (підсвічено — увімкнені)</value></data>
+  <data name="Mixer.FxOn" xml:space="preserve"><value>Увімкнені</value></data>
+  <data name="History.Edit" xml:space="preserve"><value>Редагування</value></data>
+  <data name="Mixer.MidFrequency" xml:space="preserve"><value>Центр середньої смуги (Гц)</value></data>
+  <data name="Mixer.Makeup" xml:space="preserve"><value>Компенсація підсилення (дБ)</value></data>
+  <data name="Mixer.Damp" xml:space="preserve"><value>Затухання високих частот</value></data>
+  <data name="Mixer.PreDelay" xml:space="preserve"><value>Передзатримка (мс)</value></data>
+  <data name="Mixer.EqGraph" xml:space="preserve"><value>3-смуговий EQ · Частота Гц → / Підсилення дБ ↑</value></data>
+  <data name="Mixer.EqGraphHint" xml:space="preserve"><value>Рухайте точки вертикально; середню — також за частотою.</value></data>
+  <data name="Mixer.CompGraph" xml:space="preserve"><value>Цифровий компресор · Вхід дБ → / Вихід дБ ↑</value></data>
+  <data name="Mixer.CompGraphHint" xml:space="preserve"><value>Ліва точка — поріг, права — ступінь стиснення. Статична крива з компенсацією.</value></data>
+  <data name="Mixer.ReverbGraph" xml:space="preserve"><value>Freeverb · Час с → / Пік ефекту дБ ↑</value></data>
+  <data name="Mixer.ReverbGraphHint" xml:space="preserve"><value>Спад імпульсу L/R за 4 с, лише ефект. Не поточний сигнал; хвіст може бути довшим за вікно.</value></data>
+  <data name="Mixer.Preset" xml:space="preserve"><value>Пресет ефекту</value></data>
+  <data name="Mixer.ApplyPresetUndo" xml:space="preserve"><value>Застосувати пресет ефекту</value></data>
+  <data name="Mixer.PresetLibrary" xml:space="preserve"><value>Пресети ланцюга ефектів</value></data>
+  <data name="Mixer.DefaultPreset" xml:space="preserve"><value>Застосувати стандартний ланцюг</value></data>
+  <data name="Mixer.PresetName" xml:space="preserve"><value>Назва пресета</value></data>
+  <data name="Mixer.SavePreset" xml:space="preserve"><value>Зберегти (замінити однойменний)</value></data>
+  <data name="Mixer.PresetNameRequired" xml:space="preserve"><value>Введіть назву пресета</value></data>
+  <data name="Mixer.PresetSaved" xml:space="preserve"><value>Пресет збережено: {0}</value></data>
+  <data name="Mixer.Preset.off" xml:space="preserve"><value>Вимкнено</value></data>
+  <data name="Mixer.Preset.vocal_air" xml:space="preserve"><value>Повітряний вокал</value></data>
+  <data name="Mixer.Preset.warm" xml:space="preserve"><value>Теплий</value></data>
+  <data name="Mixer.Preset.demud" xml:space="preserve"><value>Зменшити гул</value></data>
+  <data name="Mixer.Preset.telephone" xml:space="preserve"><value>Телефон</value></data>
+  <data name="Mixer.Preset.gentle" xml:space="preserve"><value>М’який</value></data>
+  <data name="Mixer.Preset.pop" xml:space="preserve"><value>Поп-вокал</value></data>
+  <data name="Mixer.Preset.limit" xml:space="preserve"><value>Сильне стиснення (10:1)</value></data>
+  <data name="Mixer.Preset.small_room" xml:space="preserve"><value>Мала кімната</value></data>
+  <data name="Mixer.Preset.vocal_plate" xml:space="preserve"><value>Вокальна пластина (стиль)</value></data>
+  <data name="Mixer.Preset.hall" xml:space="preserve"><value>Зала</value></data>
+  <data name="Mixer.Preset.ambient" xml:space="preserve"><value>Атмосферний</value></data>
+  <data name="Mixer.ChoosePreset" xml:space="preserve"><value>Виберіть для застосування</value></data>
+  <data name="Mixer.UpdatePreset" xml:space="preserve"><value>Оновити</value></data>
+  <data name="Mixer.AddPreset" xml:space="preserve"><value>Додати</value></data>
+  <data name="Mixer.LoadPreset" xml:space="preserve"><value>Завантажити пресет</value></data>
+  <data name="Mixer.PresetDefault" xml:space="preserve"><value>Типовий</value></data>
+  <data name="Mixer.NewPresetTitle" xml:space="preserve"><value>Новий пресет ефектів</value></data>
+  <data name="Mixer.NewPresetHint" xml:space="preserve"><value>Зберегти EQ, компресію та реверберацію цієї доріжки.</value></data>
+  <data name="Mixer.PresetNameExists" xml:space="preserve"><value>Назва вже існує. Для заміни натисніть «Оновити».</value></data>
+  <data name="Mixer.Axis.Frequency" xml:space="preserve"><value>Частота (Гц)</value></data>
+  <data name="Mixer.Axis.Gain" xml:space="preserve"><value>Підсилення (дБ)</value></data>
+  <data name="Mixer.Axis.Input" xml:space="preserve"><value>Вхід (дБ)</value></data>
+  <data name="Mixer.Axis.Output" xml:space="preserve"><value>Вихід (дБ)</value></data>
+  <data name="Mixer.Axis.Time" xml:space="preserve"><value>Час (с)</value></data>
+  <data name="Mixer.Axis.WetPeak" xml:space="preserve"><value>Пік ефекту (дБ)</value></data>
+  <data name="PerformanceMonitor.AudioLatency" xml:space="preserve"><value>Затримка черги аудіо</value></data>
+  <data name="Expressions.Title" xml:space="preserve"><value>Експресії</value></data>
+  <data name="Expressions.Project" xml:space="preserve"><value>Експресії проєкту</value></data>
+  <data name="Expressions.Track" xml:space="preserve"><value>Експресії доріжки (перевизначення)</value></data>
+  <data name="Expressions.Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="Expressions.Abbr" xml:space="preserve"><value>Скорочення</value></data>
+  <data name="Expressions.Type" xml:space="preserve"><value>Тип</value></data>
+  <data name="Expressions.Numerical" xml:space="preserve"><value>Числовий</value></data>
+  <data name="Expressions.Options" xml:space="preserve"><value>Варіанти</value></data>
+  <data name="Expressions.Curve" xml:space="preserve"><value>Крива</value></data>
+  <data name="Expressions.MaskedCurve" xml:space="preserve"><value>Крива з маскою</value></data>
+  <data name="Expressions.IsFlag" xml:space="preserve"><value>Прапорець ресемплера</value></data>
+  <data name="Expressions.Flag" xml:space="preserve"><value>Прапорець ресемплера</value></data>
+  <data name="Expressions.Min" xml:space="preserve"><value>Мінімум</value></data>
+  <data name="Expressions.Max" xml:space="preserve"><value>Максимум</value></data>
+  <data name="Expressions.Default" xml:space="preserve"><value>Типове значення</value></data>
+  <data name="Expressions.SystemDefault" xml:space="preserve"><value>Системне типове значення</value></data>
+  <data name="Expressions.ProjectDefault" xml:space="preserve"><value>Типове значення проєкту</value></data>
+  <data name="Expressions.TrackDefault" xml:space="preserve"><value>Типове значення доріжки</value></data>
+  <data name="Expressions.SkipOutput" xml:space="preserve"><value>Не виводити прапорець для системного типового значення</value></data>
+  <data name="Expressions.OptionValues" xml:space="preserve"><value>Варіанти значень</value></data>
+  <data name="Expressions.CommaHint" xml:space="preserve"><value>Розділяйте значення комами</value></data>
+  <data name="Expressions.Apply" xml:space="preserve"><value>Застосувати</value></data>
+  <data name="Expressions.Error.Name" xml:space="preserve"><value>Вкажіть назву</value></data>
+  <data name="Expressions.Error.Abbr" xml:space="preserve"><value>Вкажіть скорочення</value></data>
+  <data name="Expressions.Error.AbbrLength" xml:space="preserve"><value>Скорочення має містити від 1 до 4 символів</value></data>
+  <data name="Expressions.Error.Range" xml:space="preserve"><value>Мінімум має бути меншим за максимум</value></data>
+  <data name="Expressions.Error.Default" xml:space="preserve"><value>Типове значення має бути в межах діапазону</value></data>
+  <data name="Expressions.Error.CustomDefault" xml:space="preserve"><value>Типове значення проєкту або доріжки має бути в межах діапазону</value></data>
+  <data name="Expressions.Error.DuplicateAbbr" xml:space="preserve"><value>Скорочення мають бути унікальними</value></data>
+  <data name="Expressions.Error.DuplicateFlag" xml:space="preserve"><value>Прапорці мають бути унікальними</value></data>
+  <data name="Expressions.Add" xml:space="preserve"><value>Додати</value></data>
+  <data name="Expressions.Remove" xml:space="preserve"><value>Видалити</value></data>
+  <data name="Expressions.Suggestions" xml:space="preserve"><value>Рекомендації</value></data>
+  <data name="Expressions.ProjectScope" xml:space="preserve"><value>Проєкт</value></data>
+  <data name="Expressions.TrackScope" xml:space="preserve"><value>Доріжка</value></data>
+  <data name="Expressions.RendererUnsupported" xml:space="preserve">
+    <value>Поточний рендерер не підтримує наведені вирази.</value>
+  </data>
+  <data name="NoteExtraction.Title" xml:space="preserve"><value>Видобути ноти</value></data>
+<data name="NoteExtraction.Running" xml:space="preserve"><value>Видобування нот…</value></data>
+  <data name="NoteExtraction.Empty" xml:space="preserve"><value>Нот не виявлено.</value></data>
+  <data name="NoteExtraction.Unsupported" xml:space="preserve"><value>Видобування нот не підтримується на цій платформі.</value></data>
+  <data name="NoteExtraction.MissingOnnx" xml:space="preserve"><value>Установіть модель GAME ONNX (game) у розділі залежностей.</value></data>
+  <data name="NoteExtraction.MissingGgml" xml:space="preserve"><value>Установіть пакет GAME GGML (game-ggml-medium), що містить рівно одну модель GGUF.</value></data>
+  <data name="NoteExtraction.MissingNative" xml:space="preserve"><value>Ця збірка не містить сумісної бібліотеки GAME GGML. Скористайтеся збіркою з підтримкою GGML або виберіть ONNX.</value></data>
+  <data name="NoteExtraction.BackendStatus" xml:space="preserve"><value>{0} · {1}: {2}</value></data>
+  <data name="NoteExtraction.NotInstalled" xml:space="preserve"><value>Відсутній або неповний пакет</value></data>
+  <data name="NoteExtraction.LanguageUnavailable" xml:space="preserve"><value>Мова не підтримується</value></data>
+  <data name="NoteExtraction.RmvpeInstalled" xml:space="preserve"><value>rmvpe: встановлено</value></data>
+  <data name="NoteExtraction.RmvpeMissing" xml:space="preserve"><value>Для виділення висоти встановіть залежність rmvpe</value></data>
+  <data name="NoteExtraction.ExtractPitch" xml:space="preserve"><value>Виділити криву висоти через RMVPE</value></data>
+  <data name="NoteExtraction.Universal" xml:space="preserve"><value>Універсальна</value></data>
+  <data name="NoteExtraction.Language" xml:space="preserve"><value>Мова</value></data>
+  <data name="NoteExtraction.SamplingSteps" xml:space="preserve"><value>Кроки семплювання</value></data>
+  <data name="NoteExtraction.BoundaryThreshold" xml:space="preserve"><value>Поріг меж нот</value></data>
+  <data name="NoteExtraction.BoundaryRadius" xml:space="preserve"><value>Радіус меж (кадри)</value></data>
+  <data name="NoteExtraction.ScoreThreshold" xml:space="preserve"><value>Поріг впевненості ноти</value></data>
+  <data name="NoteExtraction.BatchSize" xml:space="preserve"><value>Фрагментів у пакеті</value></data>
+  <data name="NoteExtraction.BatchDuration" xml:space="preserve"><value>Макс. тривалість із доповненням (с)</value></data>
+  <data name="NoteExtraction.BatchHint" xml:space="preserve"><value>Лише ONNX: фрагменти доповнюються до найдовшого. 1 — по одному; 0 с — без обмеження тривалості.</value></data>
+  <data name="NoteExtraction.RunOnnx" xml:space="preserve"><value>Виділити: ONNX</value></data>
+  <data name="NoteExtraction.RunGgml" xml:space="preserve"><value>Виділити: GGML</value></data>
+  <data name="NoteExtraction.ExtractingPitch" xml:space="preserve"><value>Виділення кривої висоти…</value></data>
+  <data name="NoteExtraction.InvalidSettings" xml:space="preserve"><value>Введіть допустимі значення; радіус і кількість фрагментів мають бути цілими.</value></data>
+  <data name="NoteProperties.Summary" xml:space="preserve"><value>Вибрано нот: {0}</value></data>
+  <data name="NoteProperties.Hint" xml:space="preserve"><value>Застосовуються лише змінені поля. Порожні поля означають різні значення.</value></data>
+  <data name="NoteProperties.Mixed" xml:space="preserve"><value>Різні значення</value></data>
+  <data name="NoteProperties.Choose" xml:space="preserve"><value>Виберіть значення</value></data>
+  <data name="NoteProperties.Reset" xml:space="preserve"><value>Скинути параметр до типового</value></data>
+  <data name="NoteProperties.Basic" xml:space="preserve"><value>Основне</value></data>
+  <data name="NoteProperties.Lyric" xml:space="preserve"><value>Текст</value></data>
+  <data name="NoteProperties.Tone" xml:space="preserve"><value>Висота</value></data>
+  <data name="NoteProperties.Tuning" xml:space="preserve"><value>Підлаштування (центи)</value></data>
+  <data name="NoteProperties.Phonemizer" xml:space="preserve"><value>Фонемайзер</value></data>
+  <data name="NoteProperties.TrackDefault" xml:space="preserve"><value>Фонемайзер доріжки</value></data>
+  <data name="NoteProperties.Portamento" xml:space="preserve"><value>Портаменто</value></data>
+  <data name="NoteProperties.PortamentoLength" xml:space="preserve"><value>Довжина (мс)</value></data>
+  <data name="NoteProperties.PortamentoStart" xml:space="preserve"><value>Початок (мс)</value></data>
+  <data name="NoteProperties.Shape" xml:space="preserve"><value>Форма кривої</value></data>
+  <data name="NoteProperties.EaseInOut" xml:space="preserve"><value>Плавний вхід/вихід</value></data>
+  <data name="NoteProperties.Linear" xml:space="preserve"><value>Лінійна</value></data>
+  <data name="NoteProperties.EaseIn" xml:space="preserve"><value>Плавний вхід</value></data>
+  <data name="NoteProperties.EaseOut" xml:space="preserve"><value>Плавний вихід</value></data>
+  <data name="NoteProperties.Smooth" xml:space="preserve"><value>Згладжена</value></data>
+  <data name="NoteProperties.Preset" xml:space="preserve"><value>Пресет</value></data>
+  <data name="NoteProperties.Vibrato" xml:space="preserve"><value>Вібрато</value></data>
+  <data name="NoteProperties.VibratoLength" xml:space="preserve"><value>Довжина (%) · 0 = вимк.</value></data>
+  <data name="NoteProperties.Period" xml:space="preserve"><value>Період (мс)</value></data>
+  <data name="NoteProperties.Depth" xml:space="preserve"><value>Глибина (центи)</value></data>
+  <data name="NoteProperties.FadeIn" xml:space="preserve"><value>Наростання (%)</value></data>
+  <data name="NoteProperties.FadeOut" xml:space="preserve"><value>Згасання (%)</value></data>
+  <data name="NoteProperties.Shift" xml:space="preserve"><value>Зсув фази (%)</value></data>
+  <data name="NoteProperties.Drift" xml:space="preserve"><value>Дрейф (%)</value></data>
+  <data name="NoteProperties.VolumeLink" xml:space="preserve"><value>Зв’язок із гучністю (%)</value></data>
+  <data name="NoteProperties.Expressions" xml:space="preserve"><value>Параметри</value></data>
+  <data name="NoteProperties.Stale" xml:space="preserve"><value>Редагована партія або ноти більше недоступні. Відкрийте діалог знову.</value></data>
+  <data name="NoteProperties.Invalid" xml:space="preserve"><value>Перевірте діапазони, порожні значення та вимоги до цілих чисел.</value></data>
+  <data name="NoteProperties.Title" xml:space="preserve"><value>Властивості нот</value></data>
+  <data name="NoteProperties.ToneHint" xml:space="preserve"><value>Введіть C4, F#4, номер MIDI або +2 / -2 для відносного зсуву.</value></data>
+  <data name="NoteProperties.InvalidTone" xml:space="preserve"><value>Введіть ноту, номер MIDI або зсув у півтонах із результатом у діапазоні MIDI 0–127.</value></data>
+  <data name="NoteProperties.PhonemizerHint" xml:space="preserve"><value>Ноти-продовження (текст починається з +) використовують фонемайзер попередньої ноти.</value></data>
+  <data name="NoteProperties.NoExpressions" xml:space="preserve"><value>Доріжка не має доступних параметрів, окрім кривих.</value></data>
+  <data name="NoteProperties.VibratoEnabled" xml:space="preserve"><value>Увімкнути вібрато</value></data>
+  <data name="NoteProperties.AutoVibrato" xml:space="preserve"><value>Вібрато лише для довгих нот</value></data>
+  <data name="NoteProperties.AutoDuration" xml:space="preserve"><value>Мінімальна тривалість (тики)</value></data>
+  <data name="NoteProperties.AutoHint" xml:space="preserve"><value>Діє під час зміни довжини або ввімкнення вібрато. Обмеження тривалості не поширюється на першу вибрану ноту.</value></data>
+  <data name="NoteProperties.PresetName" xml:space="preserve"><value>Назва пресета</value></data>
+  <data name="NoteProperties.SavePreset" xml:space="preserve"><value>Зберегти пресет</value></data>
+  <data name="NoteProperties.RemovePreset" xml:space="preserve"><value>Видалити пресет</value></data>
+  <data name="NoteProperties.PresetHint" xml:space="preserve"><value>Зберігається чернетка першої вибраної ноти. Зміни пресетів зберігаються кнопкою «Застосувати».</value></data>
+  <data name="NoteProperties.PresetNameRequired" xml:space="preserve"><value>Введіть назву пресета.</value></data>
+  <data name="NoteProperties.On" xml:space="preserve"><value>Увімк.</value></data>
+  <data name="NoteProperties.Off" xml:space="preserve"><value>Вимк.</value></data>
+  <data name="NoteProperties.Tab.Basic" xml:space="preserve"><value>Основні</value></data>
+  <data name="NoteProperties.Tab.Portamento" xml:space="preserve"><value>Порт.</value></data>
+  <data name="NoteProperties.Tab.Vibrato" xml:space="preserve"><value>Вібр.</value></data>
+  <data name="NoteProperties.Tab.Expressions" xml:space="preserve"><value>Парам.</value></data>
+  <data name="EditorMore.SaveAsTemplate" xml:space="preserve"><value>Зберегти як шаблон</value></data>
+  <data name="ProjectTemplates.Title" xml:space="preserve"><value>Шаблони проєктів</value></data>
+  <data name="ProjectTemplates.Empty" xml:space="preserve"><value>Шаблонів ще немає. Збережіть шаблон у меню «Ще → Файл» редактора.</value></data>
+  <data name="ProjectTemplates.Name" xml:space="preserve"><value>Назва шаблону</value></data>
+  <data name="ProjectTemplates.HoldHint" xml:space="preserve"><value>Утримуйте для відкриття шаблонів</value></data>
+  <data name="Picker.PartRename.Title" xml:space="preserve"><value>Перейменувати фрагмент</value></data>
+  <data name="Picker.PartRename.Placeholder" xml:space="preserve"><value>Введіть назву фрагмента</value></data>
+  <data name="PartRename.Error.Empty" xml:space="preserve"><value>Назва фрагмента не може бути порожньою</value></data>
+  <data name="ExportLogs.Title" xml:space="preserve"><value>Експорт журналів</value></data>
+  <data name="ExportLogs.Refresh" xml:space="preserve"><value>Оновити список журналів</value></data>
+  <data name="ExportLogs.Hint" xml:space="preserve"><value>Виберіть журнали для діагностики. Архів може містити відомості про пристрій і шляхи до файлів — перевірте його перед поширенням.</value></data>
+  <data name="ExportLogs.Available" xml:space="preserve"><value>Доступні журнали</value></data>
+  <data name="ExportLogs.SelectNone" xml:space="preserve"><value>Зняти вибір</value></data>
+  <data name="ExportLogs.SelectionSummary" xml:space="preserve"><value>Вибрано: {0} з {1}</value></data>
+  <data name="ExportLogs.Export" xml:space="preserve"><value>Експорт</value></data>
+  <data name="ExportLogs.Exporting" xml:space="preserve"><value>Експорт…</value></data>
+  <data name="ExportLogs.Loading" xml:space="preserve"><value>Завантаження журналів…</value></data>
+  <data name="ExportLogs.EmptyTitle" xml:space="preserve"><value>Журналів ще немає</value></data>
+  <data name="ExportLogs.EmptyDescription" xml:space="preserve"><value>Журнали з’являться тут після їх створення застосунком.</value></data>
+  <data name="ExportLogs.LoadFailed" xml:space="preserve"><value>Не вдалося завантажити список журналів.</value></data>
+  <data name="ExportLogs.Retry" xml:space="preserve"><value>Повторити</value></data>
+  <data name="ExportLogs.SaveDialogTitle" xml:space="preserve"><value>Виберіть місце для архіву журналів</value></data>
+  <data name="ExportLogs.ExportSuccess" xml:space="preserve"><value>Експортовано файлів журналів: {0}</value></data>
+  <data name="ExportLogs.ExportFailed" xml:space="preserve"><value>Не вдалося експортувати журнали</value></data>
+  <data name="ExportLogs.IncludeCrashLogs" xml:space="preserve"><value>Додати журнали збоїв Android</value></data>
+  <data name="ExportLogs.CrashCount" xml:space="preserve"><value>Збоїв: {0}</value></data>
+  <data name="Editor.Split.NotesInTheWay" xml:space="preserve">
+    <value>Бігунок перетинається з однією або більше нотами. Продовжити поділ у найближчій позиції після бігунка, де немає нот?</value>
+  </data>
+  <data name="PianoRoll.Split.NoIntersection" xml:space="preserve">
+    <value>Для поділу перемістіть курсор відтворення всередину вибраної ноти.</value>
+  </data>
+  <data name="PianoRoll.Split.TooShort" xml:space="preserve">
+    <value>Кожна частина ноти має бути не коротшою за 10 тіків. Точку поділу не змінено.</value>
+  </data>
+  <data name="Settings.Graphics.Title" xml:space="preserve">
+    <value>Графічний бекенд інтерфейсу</value>
+  </data>
+  <data name="Settings.Graphics.Auto" xml:space="preserve">
+    <value>Автоматично (рекомендовано)</value>
+  </data>
+  <data name="Settings.Graphics.Vulkan" xml:space="preserve">
+    <value>Надавати перевагу Vulkan</value>
+  </data>
+  <data name="Settings.Graphics.OpenGLES" xml:space="preserve">
+    <value>Надавати перевагу OpenGL ES</value>
+  </data>
+  <data name="Settings.Graphics.Software" xml:space="preserve">
+    <value>Програмний рендеринг (діагностика)</value>
+  </data>
+  <data name="Settings.Graphics.ANGLE" xml:space="preserve">
+    <value>Надавати перевагу ANGLE</value>
+  </data>
+  <data name="Settings.Graphics.OpenGL" xml:space="preserve">
+    <value>Надавати перевагу OpenGL</value>
+  </data>
+  <data name="Settings.Graphics.GLX" xml:space="preserve">
+    <value>Надавати перевагу OpenGL (GLX)</value>
+  </data>
+  <data name="Settings.Graphics.EGL" xml:space="preserve">
+    <value>Надавати перевагу EGL</value>
+  </data>
+  <data name="Settings.Graphics.Metal" xml:space="preserve">
+    <value>Надавати перевагу Metal</value>
+  </data>
+  <data name="Settings.Graphics.MetalExperimental" xml:space="preserve">
+    <value>Надавати перевагу Metal (експериментально)</value>
+  </data>
+  <data name="Settings.Graphics.WebGL2" xml:space="preserve">
+    <value>Надавати перевагу WebGL 2</value>
+  </data>
+  <data name="Settings.Graphics.WebGL1" xml:space="preserve">
+    <value>Надавати перевагу WebGL 1</value>
+  </data>
+  <data name="Settings.Graphics.Custom" xml:space="preserve">
+    <value>Власний</value>
+  </data>
+  <data name="Settings.Graphics.Default" xml:space="preserve">
+    <value>Avalonia вибирає автоматично</value>
+  </data>
+  <data name="Settings.Graphics.RestartRequired" xml:space="preserve">
+    <value>Зміни потребують перезапуску застосунку.</value>
+  </data>
+  <data name="Settings.Graphics.ReloadRequired" xml:space="preserve">
+    <value>Зміни потребують перезавантаження сторінки.</value>
+  </data>
+  <data name="Settings.Graphics.RestartPending" xml:space="preserve">
+    <value>Збережено. Зміни набудуть чинності після перезапуску застосунку.</value>
+  </data>
+  <data name="Settings.Graphics.ReloadPending" xml:space="preserve">
+    <value>Збережено. Зміни набудуть чинності після перезавантаження сторінки.</value>
+  </data>
+  <data name="Settings.Graphics.StorageUnavailable" xml:space="preserve">
+    <value>Сховище налаштувань недоступне. Неможливо змінити графічний бекенд.</value>
+  </data>
+  <data name="Settings.Graphics.SaveFailed" xml:space="preserve">
+    <value>Не вдалося зберегти. Спробуйте ще раз.</value>
+  </data>
+  <data name="Settings.Graphics.InvalidConfiguration" xml:space="preserve">
+    <value>Некоректні або повторювані бекенди пропущено. Збережені налаштування не змінено.</value>
+  </data>
+  <data name="Splash.Failed" xml:space="preserve">
+    <value>Помилка ініціалізації</value>
+  </data>
+  <data name="FilePicker.InvalidFileName" xml:space="preserve">
+    <value>Введіть припустиме ім’я файлу без роздільників каталогів.</value>
+  </data>
+  <data name="PhonemePanel.Param.ClearValue" xml:space="preserve"><value>Очистити намальовані значення</value></data>
+  <data name="Editor.Split.MaskedGridAdjustment" xml:space="preserve"><value>Партія «{0}»: щоб зберегти сітку кривих із маскою з кроком 5 тіків і не розрізати ноти, позицію поділу буде перенесено з {1} на {2} тіків від початку партії. Продовжити?</value></data>
+  <data name="Editor.Split.NoValidPosition" xml:space="preserve"><value>Неможливо розділити партію «{0}» тут: до її кінця немає допустимої позиції поділу.</value></data>
+  <data name="Expressions.GraphCalculatedValues" xml:space="preserve"><value>Пунктир: значення, обчислені графом</value></data>
+  <data name="EditorMore.MergeNearbyPhrases" xml:space="preserve">
+    <value>Об’єднувати фрази DiffSinger</value>
+  </data>
+  <data name="EditorMore.MergeNearbyPhrases.Desc" xml:space="preserve">
+    <value>Типово вимкнено. Фрази обабіч короткої паузи можуть синтезуватися разом, що може змінити спів. Діє для всіх доріжок DiffSinger; після зміни фрази групуються заново.</value>
+  </data>
+  <data name="Mixer.EnableEffect" xml:space="preserve"><value>Увімкнути ефект</value></data>
+  <data name="Mixer.FxBypassed" xml:space="preserve"><value>Усі ефекти в обхідному режимі</value></data>
+  <data name="Mixer.ModuleBypassed" xml:space="preserve"><value>Ефект в обхідному режимі</value></data>
+  <data name="ErrorDialog.MissingPackage" xml:space="preserve">
+    <value>Відсутній пакет залежностей: {0}</value>
+  </data>
+  <data name="PianoRoll.PitchTarget.FollowGraph" xml:space="preserve"><value>Ціль малювання: за графом ({0})</value></data>
+  <data name="PianoRoll.PitchTarget.Deviation" xml:space="preserve"><value>Ціль малювання: відхилення (PITD)</value></data>
+  <data name="PianoRoll.PitchTarget.Override" xml:space="preserve"><value>Ціль малювання: перевизначення (PITO)</value></data>
+  <data name="PianoRoll.PitchTarget.Title" xml:space="preserve"><value>Ціль пензля висоти тону</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Auto" xml:space="preserve"><value>За графом (G)</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Deviation" xml:space="preserve"><value>Відхилення (PITD)</value></data>
+  <data name="PianoRoll.PitchTarget.Option.Override" xml:space="preserve"><value>Перевизначення (PITO)</value></data>
+  <data name="Settings.Edit.ShowPitchPenHitArea" xml:space="preserve"><value>Показувати область пензля висоти тону</value></data>
+  <data name="RendererSettings.Title" xml:space="preserve">
+    <value>Налаштування рендерингу доріжки</value>
+  </data>
+  <data name="RendererSettings.Renderer" xml:space="preserve">
+    <value>Рендерер</value>
+  </data>
+  <data name="RendererSettings.Resampler" xml:space="preserve">
+    <value>Ресемплер</value>
+  </data>
+  <data name="RendererSettings.Wavtool" xml:space="preserve">
+    <value>Wavtool</value>
+  </data>
+  <data name="RendererSettings.Apply" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="RendererSettings.Graph.Title" xml:space="preserve">
+    <value>Граф виразів (Graph)</value>
+  </data>
+  <data name="RendererSettings.Graph.Default" xml:space="preserve">
+    <value>Типовий для проєкту</value>
+  </data>
+  <data name="RendererSettings.Graph.Unavailable" xml:space="preserve">
+    <value>Недоступний: {0}</value>
+  </data>
+  <data name="RendererSettings.Graph.NoEffective" xml:space="preserve">
+    <value>Немає активного графа виразів.</value>
+  </data>
+  <data name="RendererSettings.Graph.DefaultEffective" xml:space="preserve">
+    <value>Типовий для проєкту: {0}</value>
+  </data>
+  <data name="RendererSettings.Graph.Effective" xml:space="preserve">
+    <value>Активний граф: {0}</value>
+  </data>
+  <data name="RendererSettings.Graph.Empty" xml:space="preserve">
+    <value>У проєкті немає графів виразів, сумісних із цим рендерером.</value>
+  </data>
+  <data name="RendererSettings.Graph.Missing" xml:space="preserve">
+    <value>Граф виразів «{0}» не знайдено. Виберіть інший варіант.</value>
+  </data>
+  <data name="RendererSettings.Graph.Incompatible" xml:space="preserve">
+    <value>Граф виразів «{0}» несумісний із цим рендерером.</value>
+  </data>
+  <data name="RendererSettings.Graph.Invalid" xml:space="preserve">
+    <value>Неможливо виконати граф виразів «{0}»: {1}</value>
+  </data>
+  <data name="RendererSettings.Warning.HifiSampler" xml:space="preserve">
+    <value>Попередження: це вбудована реалізація HIFISAMPLER в OpenUtau Mobile. Рекомендуємо перейти на CLASSIC → hifisampler, щоб використовувати офіційну реалізацію.</value>
+  </data>
+  <data name="RendererSettings.Warning.WorldlineR2" xml:space="preserve">
+    <value>Попередження: розробку Worldline-R2 не завершено, і він застарів. Використання не рекомендовано.</value>
+  </data>
+  <data name="RendererSettings.Error.Renderer" xml:space="preserve">
+    <value>Поточний рендерер відсутній або несумісний. Виберіть сумісний рендерер.</value>
+  </data>
+  <data name="RendererSettings.Error.Resampler" xml:space="preserve">
+    <value>Виберіть сумісний ресемплер. Зовнішні Wavtool не підтримують ресемплер Worldline.</value>
+  </data>
+  <data name="RendererSettings.Error.Wavtool" xml:space="preserve">
+    <value>Виберіть Wavtool.</value>
+  </data>
+  <data name="RendererSettings.Error.NoResamplers" xml:space="preserve">
+    <value>Немає сумісних ресемплерів. Перевірте встановлені інструменти в налаштуваннях.</value>
+  </data>
+  <data name="RendererSettings.Error.NoWavtools" xml:space="preserve">
+    <value>Немає доступних Wavtool. Перевірте встановлені інструменти в налаштуваннях.</value>
+  </data>
+  <data name="RendererSettings.Error.Stale" xml:space="preserve">
+    <value>Доріжка, співак або налаштування змінилися. Закрийте та відкрийте це вікно знову.</value>
+  </data>
+  <data name="RendererSettings.Error.NoSinger" xml:space="preserve">
+    <value>Спочатку виберіть співака для доріжки.</value>
+  </data>
+  <data name="RendererSettings.Error.MissingSinger" xml:space="preserve">
+    <value>Співак відсутній. Виберіть доступного співака.</value>
+  </data>
+  <data name="Options.PluginManager" xml:space="preserve">
+    <value>Керування плагінами</value>
+  </data>
+  <data name="Options.PluginManager.Desc" xml:space="preserve">
+    <value>Встановлення та видалення DLL-плагінів</value>
+  </data>
+  <data name="PluginManager.Title" xml:space="preserve">
+    <value>Керування плагінами</value>
+  </data>
+  <data name="PluginManager.Install" xml:space="preserve">
+    <value>Встановити плагін</value>
+  </data>
+  <data name="PluginManager.Empty" xml:space="preserve">
+    <value>DLL-плагіни не встановлено. Натисніть кнопку «+», щоб додати плагін.</value>
+  </data>
+  <data name="PluginManager.RefreshFailed" xml:space="preserve">
+    <value>Не вдалося прочитати список плагінів: {0}</value>
+  </data>
+  <data name="PluginManager.SelectFile" xml:space="preserve">
+    <value>Виберіть DLL-плагін</value>
+  </data>
+  <data name="PluginManager.TrustTitle" xml:space="preserve">
+    <value>Довіра до плагіна</value>
+  </data>
+  <data name="PluginManager.TrustQuestion" xml:space="preserve">
+    <value>Чи довіряєте ви плагіну «{0}»?</value>
+  </data>
+  <data name="PluginManager.TrustMessage" xml:space="preserve">
+    <value>Плагіни мають ті самі дозволи, що й застосунок. Шкідливі плагіни можуть читати або розголошувати особисту інформацію, змінювати чи видаляти файли або виконувати інші шкідливі дії.&#10;&#10;Розробники OpenUtau Mobile не несуть відповідальності за поведінку плагінів. Встановлюйте плагіни лише з надійних джерел.</value>
+  </data>
+  <data name="PluginManager.Continue" xml:space="preserve">
+    <value>Продовжити</value>
+  </data>
+  <data name="PluginManager.Checking" xml:space="preserve">
+    <value>Перевірка керованої збірки…</value>
+  </data>
+  <data name="PluginManager.Copying" xml:space="preserve">
+    <value>Встановлення плагіна…</value>
+  </data>
+  <data name="PluginManager.Completed" xml:space="preserve">
+    <value>Встановлення завершено</value>
+  </data>
+  <data name="PluginManager.InvalidAssembly" xml:space="preserve">
+    <value>Вибраний файл не є коректною керованою DLL-збіркою.</value>
+  </data>
+  <data name="PluginManager.BuiltinNotAllowed" xml:space="preserve">
+    <value>Вбудованими плагінами керує застосунок. Їх не можна встановити тут.</value>
+  </data>
+  <data name="PluginManager.AlreadyExists" xml:space="preserve">
+    <value>Плагін із таким ім’ям уже існує або очікує видалення. Видаліть його та перезапустіть застосунок перед встановленням.</value>
+  </data>
+  <data name="PluginManager.InstallFailed" xml:space="preserve">
+    <value>Не вдалося встановити плагін</value>
+  </data>
+  <data name="PluginManager.InstallSucceeded" xml:space="preserve">
+    <value>Плагін встановлено</value>
+  </data>
+  <data name="PluginManager.RestartToActivate" xml:space="preserve">
+    <value>Плагін успішно встановлено. Перезапустіть застосунок, щоб активувати його.</value>
+  </data>
+  <data name="PluginManager.DeleteTitle" xml:space="preserve">
+    <value>Видалити плагін</value>
+  </data>
+  <data name="PluginManager.DeleteMessage" xml:space="preserve">
+    <value>Позначити «{0}» для видалення?&#10;&#10;Цю DLL буде видалено під час наступного запуску до завантаження плагінів. Перезапустіть застосунок для повного видалення завантажених функцій.</value>
+  </data>
+  <data name="PluginManager.PendingDeletion" xml:space="preserve">
+    <value>Буде видалено після перезапуску</value>
+  </data>
+  <data name="PluginManager.DeleteFailed" xml:space="preserve">
+    <value>Не вдалося видалити плагін</value>
+  </data>
+  <data name="PluginManager.PendingDeletionFailed" xml:space="preserve">
+    <value>Деякі плагіни не вдалося видалити. Перевірте список плагінів.</value>
+  </data>
+  <data name="PluginManager.LoadFailedTitle" xml:space="preserve">
+    <value>Помилка завантаження плагінів</value>
+  </data>
+  <data name="PluginManager.LoadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити такі DLL-плагіни або прочитати їхній каталог:&#10;{0}&#10;&#10;Перевірте подробиці помилки, потрібні збірки та сумісність із цією версією застосунку.</value>
+  </data>
+  <data name="PluginManager.CancelDeletion" xml:space="preserve">
+    <value>Скасувати видалення</value>
+  </data>
+  <data name="PluginManager.DeletionCancelled" xml:space="preserve">
+    <value>Позначку видалення знято</value>
+  </data>
+  <data name="PluginManager.CancelDeletionFailed" xml:space="preserve">
+    <value>Не вдалося скасувати видалення</value>
+  </data>
+  <data name="Desktop.Workspace" xml:space="preserve"><value>Робоча область</value></data>
+  <data name="Desktop.Arrangement" xml:space="preserve"><value>Аранжування</value></data>
+  <data name="Desktop.PianoRoll" xml:space="preserve"><value>Піанорол</value></data>
+  <data name="Desktop.TuningMode" xml:space="preserve"><value>Налаштування висоти</value></data>
+  <data name="Desktop.ArrangementAndPianoRoll" xml:space="preserve"><value>Аранжування + Піанорол</value></data>
+  <data name="Desktop.ArrangementHint" xml:space="preserve"><value>Клацання: виділити · Ctrl + клацання: перемкнути виділення · Shift + клацання: розширити виділення · Перетягування порожнього місця: рамка · Подвійне клацання: створити / змінити · Середня кнопка: прокрутка · Ctrl/Cmd + коліщатко: масштаб</value></data>
+  <data name="Desktop.InputHint" xml:space="preserve"><value>Клацання: виділення · Shift/Ctrl: доповнити виділення · Перетягування порожнього місця: рамка · Подвійне клацання: створити / змінити текст · Середня кнопка: прокрутка · Ctrl/Cmd + колесо: масштаб</value></data>
+  <data name="Desktop.Tools" xml:space="preserve"><value>Зовнішні інструменти</value></data>
+  <data name="Desktop.View" xml:space="preserve"><value>Вигляд</value></data>
+  <data name="Desktop.Project" xml:space="preserve"><value>Проєкт</value></data>
+  <data name="Desktop.Transport" xml:space="preserve"><value>Транспорт</value></data>
+  <data name="Desktop.Help" xml:space="preserve"><value>Довідка</value></data>
+  <data name="Desktop.CloseProject" xml:space="preserve"><value>Закрити проєкт</value></data>
+  <data name="Desktop.NoteProperties" xml:space="preserve"><value>Властивості нот</value></data>
+  <data name="Desktop.Inspector" xml:space="preserve"><value>Інспектор</value></data>
+  <data name="Desktop.ResetLayout" xml:space="preserve"><value>Скинути розташування</value></data>
+  <data name="Desktop.DropOneProject" xml:space="preserve"><value>Перетягніть один проєкт. Аудіофайли можна додавати разом.</value></data>
+  <data name="Desktop.Templates" xml:space="preserve"><value>Шаблони</value></data>
+  <data name="Desktop.NoTemplates" xml:space="preserve"><value>Тут з’являться збережені шаблони.</value></data>
+  <data name="Desktop.Search" xml:space="preserve"><value>Пошук</value></data>
+  <data name="Desktop.InstallFile" xml:space="preserve"><value>Встановити файл інструмента</value></data>
+  <data name="Desktop.InstallFolder" xml:space="preserve"><value>Встановити теку інструмента</value></data>
+  <data name="Desktop.OpenFolder" xml:space="preserve"><value>Відкрити теку</value></data>
+  <data name="Desktop.Resamplers" xml:space="preserve"><value>Ресамплери</value></data>
+  <data name="Desktop.Wavtools" xml:space="preserve"><value>Wavtool</value></data>
+  <data name="Desktop.WinePath" xml:space="preserve"><value>Виконуваний файл Wine</value></data>
+  <data name="Desktop.Builtin" xml:space="preserve"><value>Вбудований</value></data>
+  <data name="Desktop.Discovered" xml:space="preserve"><value>Знайдено</value></data>
+  <data name="Desktop.Unavailable" xml:space="preserve"><value>Недоступний або відсутнє середовище виконання</value></data>
+  <data name="Desktop.ExperimentalWine" xml:space="preserve"><value>Експериментально · потрібен Wine</value></data>
+  <data name="Desktop.NativeWavtoolUnavailable" xml:space="preserve"><value>Поточний рушій пакетних скриптів не підтримує нативні Unix wavtool</value></data>
+  <data name="Desktop.ToolChangesQueued" xml:space="preserve"><value>У черзі. Закрийте проєкт для застосування змін.</value></data>
+  <data name="Desktop.ToolsCompatibility" xml:space="preserve"><value>Інструменти мають відповідати ОС та архітектурі CPU. Встановлення не підтверджує роботу. Під час встановлення одного файлу копіюються лише його YAML-маніфест і moreconfig.txt для MoReSampler; для залежностей установіть теку.</value></data>
+  <data name="Desktop.InvalidToolFolder" xml:space="preserve"><value>Виберіть звичайну теку поза каталогом інструментів. Посилання не підтримуються.</value></data>
+  <data name="Desktop.InvalidToolFile" xml:space="preserve"><value>Виберіть підтримуваний виконуваний файл або скрипт інструмента.</value></data>
+  <data name="Desktop.ReplaceTool" xml:space="preserve"><value>Замінити встановлені файли?</value></data>
+  <data name="Desktop.Replace" xml:space="preserve"><value>Замінити</value></data>
+  <data name="Desktop.ToolInUse" xml:space="preserve"><value>Інструмент використовується проєктом і не може бути видалений.</value></data>
+  <data name="Desktop.Track" xml:space="preserve"><value>Доріжка</value></data>
+  <data name="Desktop.Notes" xml:space="preserve"><value>Ноти</value></data>
+  <data name="Desktop.Phoneme" xml:space="preserve"><value>Фонема</value></data>
+  <data name="Desktop.NoNotes" xml:space="preserve"><value>Виберіть ноти для редагування.</value></data>
+  <data name="Desktop.NoTrack" xml:space="preserve"><value>Додайте або виберіть доріжку.</value></data>
+  <data name="Desktop.NoPhoneme" xml:space="preserve"><value>Виберіть ноти з фонемами.</value></data>
+  <data name="Desktop.Color" xml:space="preserve"><value>Колір доріжки</value></data>
+  <data name="Desktop.UseDefault" xml:space="preserve"><value>Використовувати за замовчуванням</value></data>
+  <data name="Desktop.Alias" xml:space="preserve"><value>Аліас</value></data>
+  <data name="Desktop.Offset" xml:space="preserve"><value>Зсув (тіки)</value></data>
+  <data name="Desktop.Preutter" xml:space="preserve"><value>Зсув preutterance (мс)</value></data>
+  <data name="Desktop.Overlap" xml:space="preserve"><value>Зсув перекриття (мс)</value></data>
+  <data name="Desktop.Attack" xml:space="preserve"><value>Зсув атаки (мс)</value></data>
+  <data name="Desktop.Release" xml:space="preserve"><value>Зсув закінчення (мс)</value></data>
+  <data name="Desktop.ToolChangesApplied" xml:space="preserve"><value>Зміни інструментів застосовано.</value></data>
+  <data name="Desktop.NotExecutable" xml:space="preserve"><value>Немає дозволу на виконання</value></data>
+  <data name="Desktop.NoteTool" xml:space="preserve"><value>Ноти · виділення, переміщення, розмір і створення</value></data>
+  <data name="Desktop.TuningTool" xml:space="preserve"><value>Налаштування · якорі висоти та вібрато</value></data>
+  <data name="Desktop.TuningHint" xml:space="preserve"><value>Перетягування: якорі висоти / ручки вібрато · Клацання кривої: додати якір · Подвійне клацання вібрато: перемкнути · Середня кнопка: прокрутка · Ctrl/Cmd + коліщатко: масштаб</value></data>
+  <data name="Desktop.PitchHint" xml:space="preserve"><value>Перетягування: малювати висоту · Перетягування правою кнопкою: стерти · Середня кнопка: прокрутка · Ctrl/Cmd + коліщатко: масштаб</value></data>
+  <data name="Desktop.AllLanguages" xml:space="preserve"><value>Усі мови</value></data>
+  <data name="Desktop.DropOneInstaller" xml:space="preserve"><value>Перетягуйте по одному інсталяційному файлу.</value></data>
+  <data name="Desktop.Parameters" xml:space="preserve"><value>Панель параметрів</value></data>
+  <data name="Desktop.EditExpressionLane" xml:space="preserve"><value>Редагувати вираз у панелі параметрів</value></data>
+  <data name="DependencyManager.SortByName" xml:space="preserve"><value>За назвою</value></data>
+  <data name="DependencyManager.SortByDeveloper" xml:space="preserve"><value>За розробником</value></data>
+  <data name="DependencyManager.LatestVersion" xml:space="preserve"><value>Остання версія</value></data>
+  <data name="DependencyManager.InstalledVersion" xml:space="preserve"><value>Встановлена версія</value></data>
+  <data name="DependencyManager.EmptyAvailable" xml:space="preserve"><value>Немає доступних пакетів.</value></data>
+  <data name="DependencyManager.EmptyInstalled" xml:space="preserve"><value>Пакети не встановлено.</value></data>
+  <data name="DependencyManager.NoResults" xml:space="preserve"><value>За запитом нічого не знайдено.</value></data>
+  <data name="Desktop.Window" xml:space="preserve"><value>OUM</value></data>
+  <data name="Desktop.SurfaceUnavailable" xml:space="preserve"><value>Цей екран поки недоступний у настільній версії.</value></data>
+  <data name="Desktop.Favorite" xml:space="preserve"><value>В обраному</value></data>
+  <data name="Home.Action.OpenTemplate" xml:space="preserve"><value>Створити з вибраного шаблону</value></data>
+  <data name="Desktop.NavigationHint" xml:space="preserve"><value>Середня кнопка: прокрутка · Ctrl/Cmd + коліщатко: масштаб</value></data>
+  <data name="Desktop.PitchEraserHint" xml:space="preserve"><value>Перетягування: стерти висоту · Середня кнопка: прокрутка · Ctrl/Cmd + коліщатко: масштаб</value></data>
+  <data name="BulkLyricEdit.TargetCount" xml:space="preserve"><value>Нот для оновлення: {0}</value></data>
+  <data name="Editor.Clipboard.Cleared" xml:space="preserve">
+    <value>Буфер обміну фрагментів очищено</value>
+  </data>
+  <data name="Editor.Selection.Copied" xml:space="preserve">
+    <value>Скопійовано частин: {0}</value>
+  </data>
+  <data name="PianoRoll.Selection.Selected" xml:space="preserve">
+    <value>Вибрано нот: {0}</value>
+  </data>
+  <data name="PianoRoll.Selection.AllSelected" xml:space="preserve">
+    <value>Вибрано всі {0} нот</value>
+  </data>
+  <data name="PianoRoll.Selection.Copied" xml:space="preserve">
+    <value>Скопійовано нот: {0}</value>
+  </data>
+  <data name="TrackSettings.Singer" xml:space="preserve"><value>Банк</value></data>
+  <data name="TrackSettings.Phonemizer" xml:space="preserve"><value>Фонемайзер</value></data>
+  <data name="TrackSettings.Renderer" xml:space="preserve"><value>Рендерер</value></data>
+  <data name="NoteProperties.PhonemizerUnavailable" xml:space="preserve"><value>Фонемайзер «{0}» недоступний.</value></data>
+  <data name="Picker.Phonemizer.Empty" xml:space="preserve"><value>Немає доступних фонемайзерів.</value></data>
+  <data name="SingerManagement.NoResults" xml:space="preserve"><value>Немає банків, що відповідають запиту.</value></data>
+  <data name="SingerManagement.FilterAll" xml:space="preserve"><value>Усі</value></data>
+  <data name="ExpressionGraph.Title" xml:space="preserve"><value>Expression graphs</value></data>
+  <data name="ExpressionGraph.LibraryTitle" xml:space="preserve"><value>Графи виразів проєкту</value></data>
+  <data name="ExpressionGraph.AllRenderers" xml:space="preserve"><value>All renderers</value></data>
+  <data name="ExpressionGraph.RendererFilter" xml:space="preserve"><value>Filter by renderer</value></data>
+  <data name="ExpressionGraph.OtherRenderers" xml:space="preserve"><value>Other renderers</value></data>
+  <data name="ExpressionGraph.Create" xml:space="preserve"><value>Create expression graph</value></data>
+  <data name="ExpressionGraph.CreateHint" xml:space="preserve"><value>Choose a renderer to create a graph. If its family has no default, a new preset graph becomes the default for tracks following it.</value></data>
+  <data name="ExpressionGraph.NewName" xml:space="preserve"><value>{0} graph</value></data>
+  <data name="ExpressionGraph.CopyName" xml:space="preserve"><value>{0} (copy)</value></data>
+  <data name="ExpressionGraph.Copy" xml:space="preserve"><value>Клонувати</value></data>
+  <data name="ExpressionGraph.NoRenderer" xml:space="preserve"><value>No renderer specified</value></data>
+  <data name="ExpressionGraph.ReferenceCount" xml:space="preserve"><value>Referenced by {0} tracks</value></data>
+  <data name="ExpressionGraph.Valid" xml:space="preserve"><value>Status: valid</value></data>
+  <data name="ExpressionGraph.Invalid" xml:space="preserve"><value>Status: invalid — {0}</value></data>
+  <data name="ExpressionGraph.DefaultBadge" xml:space="preserve"><value>Типовий граф: {0}</value></data>
+  <data name="ExpressionGraph.DefaultFor" xml:space="preserve"><value>Default for {0}</value></data>
+  <data name="ExpressionGraph.FollowingTrack" xml:space="preserve"><value>{0} · follows default</value></data>
+  <data name="ExpressionGraph.ExplicitTrack" xml:space="preserve"><value>{0} · explicit reference</value></data>
+  <data name="ExpressionGraph.Unused" xml:space="preserve"><value>No tracks reference this graph.</value></data>
+  <data name="ExpressionGraph.FollowDefault" xml:space="preserve"><value>Follows default</value></data>
+  <data name="ExpressionGraph.Explicit" xml:space="preserve"><value>Explicit selection</value></data>
+  <data name="ExpressionGraph.Builtin" xml:space="preserve"><value>Uses built-in behavior</value></data>
+  <data name="ExpressionGraph.DefaultProblem" xml:space="preserve"><value>Default for {0}: {1}</value></data>
+  <data name="ExpressionGraph.Empty" xml:space="preserve"><value>This project has no expression graphs. Use the floating button to create one.</value></data>
+  <data name="ExpressionGraph.FilterEmpty" xml:space="preserve"><value>No expression graphs for this renderer family.</value></data>
+  <data name="ExpressionGraph.Settings" xml:space="preserve"><value>Graph settings</value></data>
+  <data name="ExpressionGraph.Name" xml:space="preserve"><value>Graph name</value></data>
+  <data name="ExpressionGraph.PitchTarget" xml:space="preserve"><value>Curve for editing and loading pitch</value></data>
+  <data name="ExpressionGraph.PitchDeviation" xml:space="preserve"><value>Pitch deviation (PITD)</value></data>
+  <data name="ExpressionGraph.PitchOverride" xml:space="preserve"><value>Pitch override (PITO)</value></data>
+  <data name="ExpressionGraph.SetDefault" xml:space="preserve"><value>Default graph for this renderer family</value></data>
+  <data name="ExpressionGraph.References" xml:space="preserve"><value>References and usage</value></data>
+  <data name="ExpressionGraph.DefaultImpact" xml:space="preserve"><value>Applying will change the default graph for these tracks: {0}</value></data>
+  <data name="ExpressionGraph.PageActions" xml:space="preserve"><value>Library actions</value></data>
+  <data name="ExpressionGraph.GraphActions" xml:space="preserve"><value>Graph actions</value></data>
+  <data name="ExpressionGraph.UndoProject" xml:space="preserve"><value>Undo project action</value></data>
+  <data name="ExpressionGraph.RedoProject" xml:space="preserve"><value>Redo project action</value></data>
+  <data name="ExpressionGraph.DeleteTitle" xml:space="preserve"><value>Delete expression graph</value></data>
+  <data name="ExpressionGraph.DeleteMessage" xml:space="preserve"><value>Deleting “{0}” clears its default and track override references.
+
+{1}
+
+Affected tracks will resolve their remaining references or use built-in behavior. You can undo this action.</value></data>
+  <data name="ExpressionGraph.StaleProject" xml:space="preserve"><value>The project changed. Return to the editor and reopen the library.</value></data>
+  <data name="ExpressionGraph.StaleSettings" xml:space="preserve"><value>The graph or its references changed. Close and reopen settings before editing.</value></data>
+  <data name="ExpressionGraph.Busy" xml:space="preserve"><value>Another project action is being committed. Try again shortly.</value></data>
+  <data name="ExpressionGraph.NameRequired" xml:space="preserve"><value>Enter a graph name.</value></data>
+  <data name="FabMenu.Close" xml:space="preserve"><value>Close creation menu</value></data>
+  <data name="FabMenu.Expanded" xml:space="preserve"><value>Menu expanded</value></data>
+  <data name="FabMenu.Collapsed" xml:space="preserve"><value>Menu collapsed</value></data>
+  <data name="ExpressionGraph.ReferenceWarnings" xml:space="preserve"><value>Reference warnings ({0})</value></data>
+  <data name="ExpressionGraph.Import" xml:space="preserve"><value>Імпорт графа експресій</value></data>
+  <data name="ExpressionGraph.Export" xml:space="preserve"><value>Експорт графа експресій</value></data>
+  <data name="ExpressionGraph.Imported" xml:space="preserve"><value>Граф «{0}» імпортовано.</value></data>
+  <data name="ExpressionGraph.ImportAdded" xml:space="preserve"><value>Додано визначення експресій: {0}</value></data>
+  <data name="ExpressionGraph.ImportConflicts" xml:space="preserve"><value>Конфліктні визначення; збережено визначення проєкту: {0}</value></data>
+  <data name="ExpressionGraph.ImportFailed" xml:space="preserve"><value>Помилка імпорту: {0}</value></data>
+  <data name="ExpressionGraph.ExportFailed" xml:space="preserve"><value>Помилка експорту: {0}</value></data>
+  <data name="ExpressionGraph.Exported" xml:space="preserve"><value>Граф експортовано до: {0}</value></data>
+  <data name="ExpressionGraph.InvalidFileData" xml:space="preserve"><value>Файл графа містить пошкоджені або повторювані дані.</value></data>
+  <data name="GraphViewer.ReadOnly" xml:space="preserve"><value>Read-only view</value></data>
+  <data name="GraphViewer.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="GraphViewer.Fit" xml:space="preserve"><value>Fit graph</value></data>
+  <data name="GraphViewer.Locate" xml:space="preserve"><value>Locate</value></data>
+  <data name="GraphViewer.ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="GraphViewer.ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="GraphViewer.Canvas" xml:space="preserve"><value>Expression graph canvas</value></data>
+  <data name="GraphViewer.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="GraphViewer.SearchHint" xml:space="preserve"><value>Node type, ID or parameter</value></data>
+  <data name="GraphViewer.SearchLimit" xml:space="preserve"><value>Up to 50 results. Type to narrow the search.</value></data>
+  <data name="GraphViewer.Input" xml:space="preserve"><value>Input</value></data>
+  <data name="GraphViewer.Output" xml:space="preserve"><value>Output</value></data>
+  <data name="GraphViewer.Fallback" xml:space="preserve"><value>Fallback</value></data>
+  <data name="GraphViewer.Diagnostic" xml:space="preserve"><value>Graph diagnostics</value></data>
+  <data name="GraphViewer.GraphMissing" xml:space="preserve"><value>This graph was removed from the project.</value></data>
+  <data name="GraphViewer.InvalidNode" xml:space="preserve"><value>Damaged node record</value></data>
+  <data name="GraphViewer.InvalidPosition" xml:space="preserve"><value>Invalid coordinates; displayed at the origin</value></data>
+  <data name="GraphViewer.UnknownNode" xml:space="preserve"><value>Unsupported node type</value></data>
+  <data name="GraphViewer.DuplicateId" xml:space="preserve"><value>Duplicate node ID; connected links are ambiguous</value></data>
+  <data name="GraphViewer.InvalidLink" xml:space="preserve"><value>Damaged or unsupported link</value></data>
+  <data name="GraphViewer.Unconnected" xml:space="preserve"><value>Unconnected</value></data>
+  <data name="GraphViewer.Empty" xml:space="preserve"><value>This graph has no nodes.</value></data>
+  <data name="GraphEdit.Parameters" xml:space="preserve"><value>Node parameters</value></data>
+  <data name="GraphEdit.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="GraphEdit.Reload" xml:space="preserve"><value>Cancel / reload</value></data>
+  <data name="GraphEdit.Conflict" xml:space="preserve"><value>This node changed while you were editing. Cancel / reload before editing again.</value></data>
+  <data name="GraphEdit.MissingChoice" xml:space="preserve"><value>{0} (unavailable)</value></data>
+  <data name="GraphEdit.InvalidNumber" xml:space="preserve"><value>Enter a finite number using a decimal point.</value></data>
+  <data name="GraphEdit.InvalidChoice" xml:space="preserve"><value>Select an available value.</value></data>
+  <data name="GraphEdit.Range" xml:space="preserve"><value>Enter a value between {0} and {1}.</value></data>
+  <data name="GraphEdit.OverriddenFallback" xml:space="preserve"><value>Fallback value. The connected source currently overrides this value.</value></data>
+  <data name="GraphEdit.OptionalNumber" xml:space="preserve"><value>Leave empty to use the node's built-in fallback.</value></data>
+  <data name="GraphTopology.AddNode" xml:space="preserve"><value>Add node</value></data>
+  <data name="GraphTopology.DeleteNode" xml:space="preserve"><value>Delete node</value></data>
+  <data name="GraphTopology.ChangeSource" xml:space="preserve"><value>Change source</value></data>
+  <data name="GraphTopology.Disconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="GraphTopology.DeleteMessage" xml:space="preserve"><value>Delete {0} and its {1} connected links? You can undo this.</value></data>
+  <data name="GraphTopology.Stale" xml:space="preserve"><value>The graph changed. Cancel and reopen this operation.</value></data>
+  <data name="GraphTopology.InvalidLink" xml:space="preserve"><value>Cannot connect: invalid port or a cycle would form. The existing connection is unchanged.</value></data>
+  <data name="GraphTopology.SourceMessage" xml:space="preserve"><value>{0} · {1}
+Current source: {2}
+Applying replaces the source of this input.</value></data>
+  <data name="GraphTopology.Search" xml:space="preserve"><value>Search type, node ID or output port</value></data>
+  <data name="GraphTopology.Results" xml:space="preserve"><value>{0} results</value></data>
+  <data name="GraphTopology.MoreResults" xml:space="preserve"><value>{0} results; showing the first 100. Search to narrow the list.</value></data>
+  <data name="GraphTopology.TemplateHint" xml:space="preserve"><value>Add nodes and connections to an empty graph to produce outputs. It is not automatically made the default.</value></data>
+  <data name="GraphTopology.PresetGraph" xml:space="preserve"><value>Preset graph</value></data>
+  <data name="GraphTopology.EmptyGraph" xml:space="preserve"><value>Empty graph</value></data>
+  <data name="GraphTopology.EmptyName" xml:space="preserve"><value>{0} empty graph</value></data>
+  <data name="GraphTopology.Editing" xml:space="preserve"><value>Graph editing</value></data>
+  <data name="GraphTopology.Unavailable" xml:space="preserve"><value>Incomplete or unavailable</value></data>
+  <data name="GraphTopology.NoOutputs" xml:space="preserve"><value>No connected outputs yet</value></data>
+  <data name="GraphEdit.Title" xml:space="preserve"><value>Редактор графа</value></data>
+  <data name="GraphEdit.ResizePanel" xml:space="preserve"><value>Змінити розмір панелі властивостей</value></data>
+  <data name="Warning.Center" xml:space="preserve"><value>Центр попереджень</value></data>
+  <data name="Warning.Close" xml:space="preserve"><value>Закрити центр попереджень</value></data>
+  <data name="Warning.ClearAll" xml:space="preserve"><value>Очистити всі попередження</value></data>
+  <data name="Warning.Ignore" xml:space="preserve"><value>Ігнорувати</value></data>
+  <data name="Warning.OrbName" xml:space="preserve"><value>Центр попереджень: {0}</value></data>
+  <data name="warnings.singers.duplicate" xml:space="preserve"><value>Повторюваний ID голосового банку: {0}</value></data>
+  <data name="warnings.singers.duplicate.detail" xml:space="preserve"><value>Використовується: {1}. Інші папки з цим ID пропущено: {2}</value></data>
+  <data name="Warning.FallbackTitle" xml:space="preserve"><value>Попередження застосунку</value></data>
+  <data name="Warning.Dismiss" xml:space="preserve"><value>Видалити попередження</value></data>
+  <data name="errors.failed.prerender" xml:space="preserve">
+    <value>Не вдалося виконати фоновий попередній рендеринг.</value>
+  </data>
+  <data name="Editor.Action.ReplaceAudio" xml:space="preserve"><value>Замінити аудіо</value></data>
+  <data name="AudioReplacement.Loading" xml:space="preserve"><value>Завантаження нового аудіо…</value></data>
+  <data name="AudioReplacement.Success" xml:space="preserve"><value>Аудіо замінено</value></data>
+  <data name="AudioReplacement.Unreadable" xml:space="preserve"><value>Не вдалося прочитати аудіофайл: {0}</value></data>
+  <data name="AudioReplacement.ProjectChanged" xml:space="preserve"><value>Проєкт або фрагмент змінився. Виберіть фрагмент знову, щоб замінити аудіо.</value></data>
+  <data name="ImportTracks.UnreadableAudio" xml:space="preserve"><value>Неможливо прочитати аудіофайл: {0}</value></data>
+  <data name="GraphSelection.Count" xml:space="preserve"><value>Вибрано: {0}</value></data>
+  <data name="GraphSelection.Enter" xml:space="preserve"><value>Вибрати кілька вузлів</value></data>
+  <data name="GraphSelection.Exit" xml:space="preserve"><value>Вийти з режиму вибору</value></data>
+  <data name="GraphSelection.All" xml:space="preserve"><value>Вибрати всі вузли</value></data>
+  <data name="GraphSelection.Invert" xml:space="preserve"><value>Обернути вибір</value></data>
+  <data name="GraphSelection.Clear" xml:space="preserve"><value>Зняти виділення</value></data>
+  <data name="GraphSelection.Copy" xml:space="preserve"><value>Копіювати вузли</value></data>
+  <data name="GraphSelection.Paste" xml:space="preserve"><value>Вставити вузли</value></data>
+  <data name="GraphSelection.Delete" xml:space="preserve"><value>Видалити вибрані вузли</value></data>
+  <data name="GraphSelection.DeleteMessage" xml:space="preserve"><value>Видалити вузли ({0}) та пов’язані з ними з’єднання ({1})?</value></data>
+  <data name="GraphSelection.InvalidNode" xml:space="preserve"><value>У виділенні є повторювані ID, невідомі типи вузлів або неправильні координати. Перевірте діагностику графа.</value></data>
+  <data name="GraphSelection.Copied" xml:space="preserve"><value>Скопійовано вузлів: {0}</value></data>
+  <data name="GraphSelection.CopiedWithoutExternal" xml:space="preserve"><value>Скопійовано вузлів: {0}; зовнішні з’єднання не включено</value></data>
+  <data name="GraphSelection.IncompatibleRenderer" xml:space="preserve"><value>Не можна вставити вузли в граф іншої родини рендерерів. Виберіть сумісний граф.</value></data>
+  <data name="GraphSelection.InvalidTarget" xml:space="preserve"><value>Цільовий граф містить помилки. Спочатку перевірте його діагностику.</value></data>
+  <data name="GraphSelection.IdOverflow" xml:space="preserve"><value>У цільовому графі вичерпано доступні ID вузлів.</value></data>
+  <data name="GraphSelection.MissingExpression" xml:space="preserve"><value>У цільовому графі відсутній або не підтримується вираз «{0}».</value></data>
+  <data name="GraphSelection.OutputConflict" xml:space="preserve"><value>У цільовому графі вже є такий вихід. Зніміть виділення з вихідних вузлів і скопіюйте знову. Щоб дублювати весь граф, створіть копію в бібліотеці.</value></data>
+  <data name="GraphSelection.Selected" xml:space="preserve"><value>Вибрано</value></data>
+  <data name="Sandbox.Title" xml:space="preserve"><value>Файли пісочниці</value></data>
+  <data name="Sandbox.Description" xml:space="preserve"><value>Імпорт, експорт і впорядкування файлів</value></data>
+  <data name="Sandbox.Root" xml:space="preserve"><value>Файли застосунку</value></data>
+  <data name="Sandbox.ImportFiles" xml:space="preserve"><value>Імпортувати файли</value></data>
+  <data name="Sandbox.ImportFolder" xml:space="preserve"><value>Імпортувати папку</value></data>
+  <data name="Sandbox.ImportZip" xml:space="preserve"><value>Імпортувати папку із ZIP</value></data>
+  <data name="Sandbox.Export" xml:space="preserve"><value>Експортувати</value></data>
+  <data name="Sandbox.ExportCurrent" xml:space="preserve"><value>Експортувати поточну папку</value></data>
+  <data name="Sandbox.SaveToDevice" xml:space="preserve"><value>Зберегти на пристрій</value></data>
+  <data name="Sandbox.NewFolder" xml:space="preserve"><value>Нова папка</value></data>
+  <data name="Sandbox.Rename" xml:space="preserve"><value>Перейменувати</value></data>
+  <data name="Sandbox.Delete" xml:space="preserve"><value>Видалити</value></data>
+  <data name="Sandbox.More" xml:space="preserve"><value>Інші дії</value></data>
+  <data name="Sandbox.ToggleSelection" xml:space="preserve"><value>Вибрати / скасувати вибір</value></data>
+  <data name="Sandbox.SelectionSummary" xml:space="preserve"><value>Вибрано {0} із {1}</value></data>
+  <data name="Sandbox.Folder" xml:space="preserve"><value>Папка</value></data>
+  <data name="Sandbox.Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="Sandbox.NameHint" xml:space="preserve"><value>Введіть назву. Для файлу вкажіть потрібне розширення.</value></data>
+  <data name="Sandbox.Working" xml:space="preserve"><value>Обробка…</value></data>
+  <data name="Sandbox.Saving" xml:space="preserve"><value>Збереження змін…</value></data>
+  <data name="Sandbox.Completed" xml:space="preserve"><value>Готово. Зміни ресурсів можуть вимагати перезапуску.</value></data>
+  <data name="Sandbox.Cancelled" xml:space="preserve"><value>Скасовано. Завершені елементи збережено.</value></data>
+  <data name="Sandbox.OperationFailed" xml:space="preserve"><value>Операцію виконано не повністю: {0}</value></data>
+  <data name="Sandbox.Imported" xml:space="preserve"><value>Імпортовано: {0}. Може знадобитися перезапуск.</value></data>
+  <data name="Sandbox.Deleted" xml:space="preserve"><value>Видалено: {0}.</value></data>
+  <data name="Sandbox.Exported" xml:space="preserve"><value>Збережено на пристрій.</value></data>
+  <data name="Sandbox.DownloadStarted" xml:space="preserve"><value>Завантаження розпочато. Перевірте збережений файл у браузері.</value></data>
+  <data name="Sandbox.ExportReady" xml:space="preserve"><value>Файл готовий до збереження.</value></data>
+  <data name="Sandbox.PersistenceFailed" xml:space="preserve"><value>Зміни не записано до постійного сховища. Повторіть збереження перед виходом.</value></data>
+  <data name="Sandbox.RetrySave" xml:space="preserve"><value>Повторити збереження</value></data>
+  <data name="Sandbox.ConflictTitle" xml:space="preserve"><value>Збіг назв</value></data>
+  <data name="Sandbox.ConflictMessage" xml:space="preserve"><value>«{0}» уже існує. Збереження обох додасть номер до нової назви та збереже наявний елемент.</value></data>
+  <data name="Sandbox.KeepBoth" xml:space="preserve"><value>Зберегти обидва</value></data>
+  <data name="Sandbox.KeepAll" xml:space="preserve"><value>Зберегти обидва для всіх</value></data>
+  <data name="Sandbox.Skip" xml:space="preserve"><value>Пропустити</value></data>
+  <data name="Sandbox.SkipAll" xml:space="preserve"><value>Пропустити всі збіги</value></data>
+  <data name="Sandbox.DeleteTitle" xml:space="preserve"><value>Видалити вибране?</value></data>
+  <data name="Sandbox.DeleteMessage" xml:space="preserve"><value>Буде видалено {0} елементів і весь вміст вибраних папок. Скасувати дію неможливо.
+
+{1}</value></data>
+  <data name="Sandbox.InvalidName" xml:space="preserve"><value>Неприпустима назва: не використовуйте шляхи, службові символи, пробіли по краях і крапку в кінці.</value></data>
+  <data name="Sandbox.AlreadyExists" xml:space="preserve"><value>Ця назва вже використовується.</value></data>
+  <data name="Sandbox.OutsideWorkspace" xml:space="preserve"><value>Шлях розташований поза робочою областю застосунку.</value></data>
+  <data name="Sandbox.LinkNotAllowed" xml:space="preserve"><value>Операція не підтримує символічні посилання та точки повторної обробки.</value></data>
+  <data name="Sandbox.Protected" xml:space="preserve"><value>Цим елементом керує застосунок. Для плагінів використовуйте менеджер плагінів.</value></data>
+  <data name="Sandbox.CloseEditor" xml:space="preserve"><value>Закрийте проєкт перед видаленням або перейменуванням ресурсів.</value></data>
+  <data name="Sandbox.ImportLimit" xml:space="preserve"><value>Перевищено ліміт кількості файлів або глибини папок. Розділіть операцію.</value></data>
+  <data name="Sandbox.ZipFilesOnly" xml:space="preserve"><value>Виберіть ZIP-файли. Для звичайних файлів використовуйте імпорт файлів.</value></data>
+  <data name="Sandbox.TransferUnavailable" xml:space="preserve"><value>Системний вибір файлів недоступний. Повторіть пізніше.</value></data>
+  <data name="Sandbox.FolderUnavailable" xml:space="preserve"><value>Вибір папки недоступний. Імпортуйте ZIP.</value></data>
+  <data name="Sandbox.SelectionActions" xml:space="preserve"><value>Дії з вибраним</value></data>
+  <data name="Sandbox.InvertSelection" xml:space="preserve"><value>Інвертувати вибір</value></data>
+  <data name="Sandbox.ClearSelection" xml:space="preserve"><value>Очистити вибір</value></data>
+  <data name="Sandbox.Add" xml:space="preserve"><value>Створити або імпортувати</value></data>
+  <data name="Sandbox.StopTitle" xml:space="preserve"><value>Зупинити поточне завдання?</value></data>
+  <data name="Sandbox.StopMessage" xml:space="preserve"><value>Файлове завдання ще виконується. Зупинити його й дочекатися завершення поточного кроку, очищення тимчасових файлів і збереження перед виходом? Готові елементи залишаться.</value></data>
+  <data name="Sandbox.ContinueTask" xml:space="preserve"><value>Продовжити завдання</value></data>
+  <data name="Sandbox.StopAndLeave" xml:space="preserve"><value>Зупинити й вийти</value></data>
+  <data name="Sandbox.Stopping" xml:space="preserve"><value>Зупинення й очищення…</value></data>
+  <data name="Editor.Modes.Track" xml:space="preserve"><value>Режим редагування аранжування</value></data>
+  <data name="Editor.Modes.PianoRoll" xml:space="preserve"><value>Режим редагування піанорола</value></data>
+  <data name="Editor.Modes.Parameters" xml:space="preserve"><value>Режим редагування фонем і параметрів</value></data>
+  <data name="Editor.Metronome" xml:space="preserve"><value>Метроном</value></data>
+  <data name="Editor.Repeat" xml:space="preserve"><value>Повтор</value></data>
+  <data name="Editor.Record" xml:space="preserve"><value>Запис</value></data>
+  <data name="Editor.RecordTodo" xml:space="preserve"><value>TODO: Запис</value></data>
+  <data name="SingerSetup.Review" xml:space="preserve"><value>Перевірити встановлення</value></data>
+  <data name="SingerSetup.SelectInstaller" xml:space="preserve"><value>Вибрати інсталятор</value></data>
+  <data name="SingerSetup.SearchInstaller" xml:space="preserve"><value>Пошук інсталяторів</value></data>
+  <data name="SingerSetup.MoreInstallers" xml:space="preserve"><value>Інші інсталятори</value></data>
+  <data name="SingerSetup.RequiredField" xml:space="preserve"><value>Обов’язково</value></data>
+  <data name="SingerSetup.InvalidValue" xml:space="preserve"><value>Неприпустиме значення</value></data>
+  <data name="SingerSetup.PartialFailure" xml:space="preserve"><value>Встановлено з помилками</value></data>
+  <data name="SingerSetup.WrongInstaller" xml:space="preserve"><value>Інсталятор не підтримує цей пакет.</value></data>
+  <data name="Common.Browse" xml:space="preserve"><value>Огляд</value></data>
+  <data name="SingerAvailability.Unsupported" xml:space="preserve"><value>Не підтримується</value></data>
+  <data name="SingerAvailability.Invalid" xml:space="preserve"><value>Пошкоджено</value></data>
+  <data name="SingerAvailability.MissingResources" xml:space="preserve"><value>Бракує ресурсів</value></data>
+  <data name="SingerAvailability.Unavailable" xml:space="preserve"><value>Недоступно</value></data>
+  <data name="SingerSetup.TypeConflict" xml:space="preserve"><value>Вибрано {0}, але в character.yaml вказано {1}. Поверніться та виберіть відповідний інсталятор.</value></data>
+  <data name="SingerSetup.Cancelled" xml:space="preserve"><value>Скасовано</value></data>
+  <data name="SingerSetup.RollingBack" xml:space="preserve"><value>Скасування та відновлення…</value></data>
+  <data name="SingerSetup.RollbackFailed" xml:space="preserve"><value>Не вдалося відновити файли</value></data>
+  <data name="SingerSetup.InstallInProgress" xml:space="preserve"><value>Триває встановлення. Спочатку скасуйте його.</value></data>
+  <data name="SingerSetup.TargetExists" xml:space="preserve"><value>Шлях призначення вже існує.</value></data>
+  <data name="SingerSetup.PackageName" xml:space="preserve"><value>Ім’я співака</value></data>
+  <data name="SingerSetup.PackageVersion" xml:space="preserve"><value>Версія голосового банку</value></data>
+  <data name="SingerSetup.ReadingMetadata" xml:space="preserve"><value>Читання метаданих…</value></data>
+  <data name="SingerSetup.MetadataUnavailable" xml:space="preserve"><value>Не вдалося прочитати метадані</value></data>
+  <data name="SingerDiscovery.MissingReference" xml:space="preserve"><value>Співака не знайдено. Перевірте плагіни та папки співаків.</value></data>
+  <data name="SingerAvailability.Ready" xml:space="preserve"><value>Готовий</value></data>
+  <data name="PluginWebSettings.Title" xml:space="preserve"><value>Налаштування плагіна</value></data>
+  <data name="PluginWebSettings.OpenBrowser" xml:space="preserve"><value>Відкрити в системному браузері</value></data>
+  <data name="PluginWebSettings.WebBack" xml:space="preserve"><value>Назад в історії перегляду</value></data>
+  <data name="PluginWebSettings.WebRefresh" xml:space="preserve"><value>Перезавантажити вебсторінку</value></data>
+  <data name="PluginWebSettings.Unavailable" xml:space="preserve"><value>Вебналаштування зараз недоступні.</value></data>
+  <data name="PluginWebSettings.InvalidAddress" xml:space="preserve"><value>Плагін повернув недійсну вебадресу.</value></data>
+  <data name="PluginWebSettings.OpenFailed" xml:space="preserve"><value>Не вдалося відкрити налаштування плагіна.</value></data>
+  <data name="PluginWebSettings.BrowserFailed" xml:space="preserve"><value>Не вдалося відкрити системний браузер.</value></data>
+  <data name="PluginWebSettings.WebViewFailed" xml:space="preserve"><value>Системний WebView не завантажив сторінку. Відкрийте її у браузері кнопкою праворуч угорі.</value></data>
+  <data name="ProjectSave.Capturing" xml:space="preserve"><value>Створення знімка проєкту…</value></data>
+  <data name="ProjectSave.Waiting" xml:space="preserve"><value>Очікування поточного збереження…</value></data>
+  <data name="ProjectSave.Preparing" xml:space="preserve"><value>Підготовка даних проєкту…</value></data>
+  <data name="ProjectSave.Serializing" xml:space="preserve"><value>Серіалізація проєкту…</value></data>
+  <data name="ProjectSave.Writing" xml:space="preserve"><value>Запис файлу проєкту…</value></data>
+  <data name="ProjectSave.Replacing" xml:space="preserve"><value>Заміна файлу проєкту…</value></data>
+  <data name="ProjectSave.Synchronizing" xml:space="preserve"><value>Синхронізація сховища…</value></data>
+  <data name="ProjectSave.Confirming" xml:space="preserve"><value>Підтвердження збереженої версії…</value></data>
+    <data name="TrackPreparation.Singer" xml:space="preserve"><value>Завантаження ресурсів співака…</value></data>
+    <data name="TrackPreparation.Phonemizer" xml:space="preserve"><value>Підготовка фонемайзера…</value></data>
+    <data name="TrackPreparation.Applying" xml:space="preserve"><value>Застосування налаштувань доріжки…</value></data>
+    <data name="TrackPreparation.Mapping" xml:space="preserve"><value>Підготовка зіставлення тембрів…</value></data>
+    <data name="Editor.Phonemizing" xml:space="preserve"><value>Фонемізація: залишилося {0} з {1} партій · {2} с</value></data>
+  <data name="Settings.Edit.ShowGhostNotes" xml:space="preserve">
+    <value>Показувати ноти інших доріжок</value>
+  </data>
+  <data name="Settings.Edit.ShowGhostNotes.Desc" xml:space="preserve">
+    <value>Показувати на тлі фортепіанного редактора ноти інших доріжок, що перетинаються з поточним фрагментом.</value>
+  </data>
+  <data name="Settings.Edit.NoteCreationPreview" xml:space="preserve">
+    <value>Показувати заготовку перед створенням ноти</value>
+  </data>
+  <data name="Settings.Edit.NoteCreationPreview.Desc" xml:space="preserve">
+    <value>Клацання по порожньому місцю показує заготовку «+», натисніть її, щоб створити ноту. Якщо вимкнено, нота створюється одразу (на комп’ютері — подвійним клацанням).</value>
+  </data>
+  <data name="Settings.Edit.NoteVerticalInset" xml:space="preserve">
+    <value>Вертикальний відступ нот</value>
+  </data>
+  <data name="Settings.Edit.NoteVerticalInset.Desc" xml:space="preserve">
+    <value>Порожнє місце над і під кожною нотою в піано-ролі, у пікселях.</value>
+  </data>
+  <data name="Settings.Edit.NoteCornerRadius" xml:space="preserve">
+    <value>Заокруглення кутів нот</value>
+  </data>
+  <data name="Settings.Edit.NoteCornerRadius.Desc" xml:space="preserve">
+    <value>Радіус заокруглення кутів нот у піано-ролі, у пікселях.</value>
+  </data>
+  <data name="Common.More" xml:space="preserve">
+    <value>Інші дії</value>
+  </data>
+  <data name="PluginDetails.Title" xml:space="preserve"><value>Відомості про плагін</value></data>
+  <data name="PluginDetails.BasicInfo" xml:space="preserve"><value>Основна інформація</value></data>
+  <data name="PluginDetails.EnablePlugin" xml:space="preserve"><value>Увімкнути плагін</value></data>
+  <data name="PluginDetails.Enabled" xml:space="preserve"><value>Увімкнено</value></data>
+  <data name="PluginDetails.Disabled" xml:space="preserve"><value>Вимкнено</value></data>
+  <data name="PluginDetails.RestartDescription" xml:space="preserve"><value>Зміни набудуть чинності після перезапуску застосунку.</value></data>
+  <data name="PluginDetails.RestartRequired" xml:space="preserve"><value>Перезапустіть застосунок, щоб застосувати стан.</value></data>
+  <data name="PluginDetails.Loaded" xml:space="preserve"><value>Завантажено</value></data>
+  <data name="PluginDetails.NotLoaded" xml:space="preserve"><value>Не завантажено. Перезапустіть застосунок; якщо це не допомогло, перевірте помилку завантаження.</value></data>
+  <data name="PluginDetails.Capabilities" xml:space="preserve"><value>Можливості</value></data>
+  <data name="PluginDetails.CapabilitiesDescription" xml:space="preserve"><value>Показано останню успішну реєстрацію. Динамічні налаштування перевіряються під час відкриття сторінки.</value></data>
+  <data name="PluginDetails.ConfigurationData" xml:space="preserve"><value>Налаштування й дані</value></data>
+  <data name="PluginDetails.SettingsUnavailable" xml:space="preserve"><value>Налаштування доступні для завантаженого й увімкненого плагіна, який їх підтримує.</value></data>
+  <data name="PluginDetails.DataDirectory" xml:space="preserve"><value>Каталог даних · копіювати шлях</value></data>
+  <data name="PluginDetails.DataUnavailable" xml:space="preserve"><value>Доступний після успішної реєстрації ID плагіна.</value></data>
+  <data name="PluginDetails.ClearData" xml:space="preserve"><value>Очистити дані плагіна</value></data>
+  <data name="PluginDetails.CancelDataClear" xml:space="preserve"><value>Скасувати очищення даних</value></data>
+  <data name="PluginDetails.ClearDataDescription" xml:space="preserve"><value>Після перезапуску видалить налаштування та інші файли в цьому каталозі.</value></data>
+  <data name="PluginDetails.DataClearPending" xml:space="preserve"><value>Дані буде очищено перед завантаженням плагінів під час наступного запуску. Натисніть для скасування.</value></data>
+  <data name="PluginDetails.ClearDataQuestion" xml:space="preserve"><value>Очистити всі дані «{0}» під час наступного запуску? Налаштування також буде видалено. Після очищення скасування неможливе.</value></data>
+  <data name="PluginDetails.UninstallQuestion" xml:space="preserve"><value>Видалити «{0}» під час наступного запуску? Дані збережуться; для їх видалення скористайтеся очищенням даних.</value></data>
+  <data name="PluginDetails.UninstallDescription" xml:space="preserve"><value>Видалить файл плагіна після перезапуску, зберігши дані.</value></data>
+  <data name="PluginDetails.PathCopied" xml:space="preserve"><value>Шлях до каталогу даних скопійовано.</value></data>
+  <data name="PluginDetails.OperationFailed" xml:space="preserve"><value>Помилка операції з плагіном: {0}</value></data>
+  <data name="PluginDetails.DataClearFailed" xml:space="preserve"><value>Не вдалося очистити частину даних плагінів. Перевірте журнал і повторіть дію у відомостях про плагін.</value></data>
+  <data name="PluginDetails.SignatureDescription" xml:space="preserve"><value>Прапорці підпису та відкриті ключі є лише метаданими; особу видавця й чинність підпису не перевірено.</value></data>
+  <data name="PluginDetails.SignaturePresent" xml:space="preserve"><value>Наявний · не перевірено</value></data>
+  <data name="PluginDetails.Unsigned" xml:space="preserve"><value>Немає</value></data>
+  <data name="PluginDetails.Assembly" xml:space="preserve"><value>Збірка</value></data>
+  <data name="PluginDetails.Version" xml:space="preserve"><value>Версія збірки</value></data>
+  <data name="PluginDetails.File" xml:space="preserve"><value>Файл плагіна</value></data>
+  <data name="PluginDetails.Size" xml:space="preserve"><value>Розмір файлу</value></data>
+  <data name="PluginDetails.Architecture" xml:space="preserve"><value>Архітектура</value></data>
+  <data name="PluginDetails.Module" xml:space="preserve"><value>ID модуля</value></data>
+  <data name="PluginDetails.Name" xml:space="preserve"><value>Назва</value></data>
+  <data name="PluginDetails.Description" xml:space="preserve"><value>Опис</value></data>
+  <data name="PluginDetails.Author" xml:space="preserve"><value>Компанія / автор</value></data>
+  <data name="PluginDetails.Product" xml:space="preserve"><value>Продукт</value></data>
+  <data name="PluginDetails.Copyright" xml:space="preserve"><value>Авторські права</value></data>
+  <data name="PluginDetails.ProductVersion" xml:space="preserve"><value>Версія продукту</value></data>
+  <data name="PluginDetails.FileVersion" xml:space="preserve"><value>Версія файлу</value></data>
+  <data name="PluginDetails.Framework" xml:space="preserve"><value>Цільова платформа</value></data>
+  <data name="PluginDetails.PublicKeyToken" xml:space="preserve"><value>Токен відкритого ключа</value></data>
+  <data name="PluginDetails.PublicKey" xml:space="preserve"><value>Відкритий ключ</value></data>
+  <data name="PluginDetails.StrongName" xml:space="preserve"><value>Прапорець підпису суворого імені</value></data>
+  <data name="PluginDetails.Authenticode" xml:space="preserve"><value>Таблиця сертифікатів Authenticode</value></data>
+  <data name="PluginDetails.References" xml:space="preserve"><value>Посилання на збірки</value></data>
+  <data name="PluginDetails.Hash" xml:space="preserve"><value>SHA-256</value></data>
+  <data name="PluginDetails.Id" xml:space="preserve"><value>ID плагіна</value></data>
+  <data name="PluginDetails.SingerType" xml:space="preserve"><value>Тип виконавця</value></data>
+  <data name="PluginDetails.Renderer" xml:space="preserve"><value>Рендерер</value></data>
+  <data name="PluginDetails.Provider" xml:space="preserve"><value>Постачальник виявлення</value></data>
+  <data name="PluginDetails.Installer" xml:space="preserve"><value>Інсталятор</value></data>
+  <data name="PluginDetails.EntryPoint" xml:space="preserve"><value>Точка входу плагіна</value></data>
+  <data name="PluginDetails.ContractVersion" xml:space="preserve"><value>Версія контракту</value></data>
+  <data name="PluginDetails.Phonemizer" xml:space="preserve"><value>Фонемайзер</value></data>
+  <data name="PluginDetails.BatchEdit" xml:space="preserve"><value>Засіб пакетного редагування</value></data>
+  <data name="Settings.Edit.SingerNameLanguage" xml:space="preserve"><value>Мова відображення імен співаків</value></data>
+  <data name="Settings.Edit.SingerNameLanguage.Original" xml:space="preserve"><value>Оригінальне ім’я</value></data>
+  <data name="Settings.Edit.Metronome.Volume" xml:space="preserve"><value>Гучність</value></data>
+  <data name="Settings.Edit.Metronome.HighFrequency" xml:space="preserve"><value>Висока частота</value></data>
+  <data name="Settings.Edit.Metronome.LowFrequency" xml:space="preserve"><value>Низька частота</value></data>
+  <data name="Settings.Render.SkipRenderingMutedTracks" xml:space="preserve"><value>Пропускати заглушені доріжки під час рендерингу</value></data>
+  <data name="Settings.Render.MergePhrases" xml:space="preserve"><value>Інтервал об’єднання фраз</value></data>
+  <data name="Settings.Render.MergePhrases.Auto" xml:space="preserve"><value>Автоматичне об’єднання</value></data>
+  <data name="Settings.Render.DiffSingerDepth" xml:space="preserve"><value>Глибина рендерингу</value></data>
+  <data name="Settings.Render.DiffSingerTensorCache" xml:space="preserve"><value>Кеш тензорів</value></data>
+  <data name="Settings.Render.DiffSingerVarianceLocalPitchPatch" xml:space="preserve"><value>Зберігати деталі співу в невідредагованих ділянках</value></data>
+  <data name="Settings.Render.DiffSingerLangCodeHide" xml:space="preserve"><value>Приховувати мовні префікси в редакторі фонем</value></data>
+  <data name="Settings.File.RememberFileTypes" xml:space="preserve"><value>Запам’ятовувати файли цих форматів у списку нещодавніх</value></data>
+</root>

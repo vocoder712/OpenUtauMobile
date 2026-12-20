@@ -1,0 +1,45 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:controls="clr-namespace:OpenUtauMobile.Controls"
+             xmlns:warnings="clr-namespace:OpenUtauMobile.Controls.Warnings"
+             xmlns:dialogHostAvalonia="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="OpenUtauMobile.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource Sem.Color.Surface}">
+    <!-- Root 根 -->
+    <!-- 弹窗容器，覆盖在导航页之上 -->
+    <!-- 保留背景模糊并叠加共享遮罩，点击外部不关闭，支持多重弹窗。 -->
+    <!-- 页面、弹窗和浮层共享可用区域，外层背景仍铺满窗口。 -->
+    <Panel x:Name="ContentArea">
+        <dialogHostAvalonia:DialogHost x:Name="MainDialogHost" BlurBackground="True"
+                                       CloseOnClickAway="False"
+                                       Identifier="MainDialogHost"
+                                       IsMultipleDialogsEnabled="True"
+                                       OverlayBackground="{DynamicResource Sem.Color.Shadow}">
+            <dialogHostAvalonia:DialogHost.PopupTemplate>
+                <ControlTemplate>
+                    <!-- 这里的 Border 就是弹窗的“背景容器”，透明背景 -->
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </dialogHostAvalonia:DialogHost.PopupTemplate>
+
+            <Panel>
+                <!-- 导航页的容器 -->
+                <ContentControl x:Name="PageHost" Content="{Binding CurrentViewModel}" />
+                <!-- 告警中心属于内容层，打开模态弹窗时保留显示并位于遮罩下方。 -->
+                <warnings:WarningOverlay x:Name="WarningOverlay" />
+            </Panel>
+        </dialogHostAvalonia:DialogHost>
+        <Panel x:Name="PerformanceLayer" IsHitTestVisible="False">
+            <controls:PerformanceMonitorOverlay />
+        </Panel>
+        <!-- 提示始终位于模态弹窗和告警中心上方，仅错误详情按钮参与命中。 -->
+        <controls:ToastOverlay x:Name="ToastOverlay" />
+    </Panel>
+</UserControl>

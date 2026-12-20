@@ -1,0 +1,1342 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:foundation="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+    xmlns:theme="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:OpenUtauMobile.ViewModels"
+             xmlns:local="clr-namespace:OpenUtauMobile"
+             xmlns:c="clr-namespace:OpenUtauMobile.Controls"
+             xmlns:conv="clr-namespace:OpenUtauMobile.Tools"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:semantic="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+             xmlns:sliderTheme="clr-namespace:OpenUtauMobile.Themes.OpenUtauMobile.Controls"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="OpenUtauMobile.Views.SettingsView"
+             x:Name="Root"
+             x:DataType="vm:SettingsViewModel">
+
+    <UserControl.Resources>
+        <x:Double x:Key="SettingsNavItemMinHeight">48</x:Double>
+        <conv:EnumEqualConverter x:Key="EnumEqual" />
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Styles/SettingsView.axaml" />
+    </UserControl.Styles>
+
+    <Panel Background="{DynamicResource Sem.Color.Surface}">
+        <DockPanel>
+
+            <Border DockPanel.Dock="Top" Classes="TopBar">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                    <Button Grid.Column="0"
+                            Classes="TopBarBtn DesktopBack"
+                            Command="{Binding BackCommand}"
+                            ToolTip.Tip="{DynamicResource Common.Back}"
+                            Content="{iconPacks:PhosphorIcons ArrowLeft}">
+                    </Button>
+                    <TextBlock Grid.Column="1" Classes="TopBarTitle" Text="{DynamicResource Settings.Title}" />
+                </Grid>
+            </Border>
+
+            <!-- 音频设备异步刷新时沿用页面顶栏加载指示。 -->
+            <ProgressBar DockPanel.Dock="Top" Classes="TopBarLoading" IsVisible="{Binding IsRefreshingDevices}" />
+
+            <Border DockPanel.Dock="Top" Padding="24,8" IsVisible="{Binding HasInitializationError}">
+                <ScrollViewer MaxHeight="160" HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding InitializationError}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Sem.Color.Error}" />
+                </ScrollViewer>
+            </Border>
+
+            <!-- 宽屏侧栏与正文并排，窄屏展开时覆盖正文，收起后保留分类图标。 -->
+            <SplitView x:Name="Navigation"
+                       CompactPaneLength="{x:Static local:ViewConstants.SettingsNavCollapsedWidth}"
+                       OpenPaneLength="{x:Static local:ViewConstants.SettingsNavExpandedWidth}"
+                       PaneBackground="{DynamicResource Sem.Color.SurfaceContainer}">
+                <SplitView.Pane>
+                    <DockPanel Margin="8">
+                        <Button DockPanel.Dock="Top" Classes="NavToggle" Click="OnToggleNavigation"
+                                ToolTip.Tip="{DynamicResource Common.ToggleRail}"
+                                AutomationProperties.Name="{DynamicResource Common.ToggleRail}">
+                            <iconPacks:PackIconPhosphorIcons Kind="List" />
+                        </Button>
+
+                        <!-- 横屏高度不足时仅滚动分类，保留左上角的开关。 -->
+                        <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="4">
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=EditAndBehaviour}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.EditAndBehaviour}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.EditAndBehaviour}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.EditAndBehaviour}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="NotePencil" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.EditAndBehaviour}" />
+                                    </Grid>
+                                </Button>
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=RenderAndPerformance}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.RenderAndPerformance}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.RenderAndPerformance}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.RenderAndPerformance}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="Cpu" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.RenderAndPerformance}" />
+                                    </Grid>
+                                </Button>
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=FileAndStorage}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.FileAndStorage}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.FileAndStorage}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.FileAndStorage}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="HardDrives" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.FileAndStorage}" />
+                                    </Grid>
+                                </Button>
+                                <Button Classes="NavItem" Click="OnCategoryClick"
+                                        Classes.selected="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=AppearanceAndLanguage}"
+                                        Command="{Binding SelectCategoryCommand}" CommandParameter="{x:Static vm:SettingsCategory.AppearanceAndLanguage}"
+                                        ToolTip.Tip="{DynamicResource Settings.Nav.AppearanceAndLanguage}"
+                                        AutomationProperties.Name="{DynamicResource Settings.Nav.AppearanceAndLanguage}">
+                                    <Grid ColumnDefinitions="48,*" ClipToBounds="True">
+                                        <iconPacks:PackIconPhosphorIcons Kind="Palette" />
+                                        <TextBlock Grid.Column="1" Text="{DynamicResource Settings.Nav.AppearanceAndLanguage}" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </SplitView.Pane>
+
+                <ScrollViewer IsEnabled="{Binding ArePreferencesInitialized}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              BringIntoViewOnFocusChange="False">
+                    <Border Padding="24,20,24,24">
+                        <ContentControl Content="{Binding}" Classes="SettingsCategoryContent"
+                                        Classes.PreferencesReady="{Binding ArePreferencesInitialized}"
+                                        Classes.EditAndBehaviour="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=EditAndBehaviour}"
+                                        Classes.RenderAndPerformance="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=RenderAndPerformance}"
+                                        Classes.FileAndStorage="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=FileAndStorage}"
+                                        Classes.AppearanceAndLanguage="{Binding SelectedCategory, Converter={StaticResource EnumEqual}, ConverterParameter=AppearanceAndLanguage}">
+                            <ContentControl.Resources>
+
+                            <!-- ══════════════════════════════════════════
+                                 编辑与行为
+                                 ══════════════════════════════════════════ -->
+                            <DataTemplate x:Key="EditAndBehaviourContent" x:DataType="vm:SettingsViewModel">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <TextBlock Classes="CategoryTitle" Text="{DynamicResource Settings.Nav.EditAndBehaviour}" />
+
+                                <!-- 桌面模式 -->
+                                <Border x:Name="DesktopModeCard" Classes="SettingCard" IsVisible="{Binding IsDesktopPlatform}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.DesktopMode}" />
+                                            <TextBlock Classes="PlaceholderText" Text="{DynamicResource Settings.Edit.DesktopMode.Desc}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="DesktopModeToggle" Grid.Column="1"
+                                                      IsChecked="{Binding DesktopModeEnabled, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{DynamicResource Settings.Edit.DesktopMode}"
+                                                      OffContent="" OnContent="" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 歌词助手 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.LyricsHelper}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.LyricsHelper.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableLyricsHelpers}"
+                                                  SelectedItem="{Binding SelectedLyricsHelper, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:LyricsHelperOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ToggleSwitch
+                                            IsChecked="{Binding LyricsHelperBrackets, Mode=TwoWay}"
+                                            Content="{DynamicResource Settings.Edit.LyricsHelper.Brackets}"
+                                            OffContent=""
+                                            OnContent="" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 钢琴键标签 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.PianoKeyLabelMode}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.PianoKeyLabelMode.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailablePianoKeyLabelModes}"
+                                                  SelectedItem="{Binding SelectedPianoKeyLabelMode, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PianoKeyLabelModeOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 钢琴键行为 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.PianoKeyBehavior}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.PianoKeyBehavior.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailablePianoKeyBehaviors}"
+                                                  IsEnabled="{Binding !IsSoundFontInitializing}"
+                                                  SelectedItem="{Binding SelectedPianoKeyBehavior, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:PianoKeyBehaviorOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                IsVisible="{Binding SelectedPianoKeyBehavior.Value,
+                                                    Converter={StaticResource EnumEqual},
+                                                    ConverterParameter=SoundFont}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}"
+                                                    IsVisible="{Binding SelectedPianoKeyBehavior.Value,
+                                                        Converter={StaticResource EnumEqual},
+                                                        ConverterParameter=SoundFont}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.SoundFontPath}" />
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                                <Border Grid.Column="0"
+                                                        Background="{DynamicResource Sem.Color.SurfaceContainer}"
+                                                        CornerRadius="{x:Static foundation:ShapeTokens.CornerM}"
+                                                        VerticalAlignment="Center" Padding="12,8">
+                                                    <TextBlock Text="{Binding SoundFontPath}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Opacity="0.65"
+                                                               FontSize="13"
+                                                               VerticalAlignment="Center" />
+                                                </Border>
+                                                <Button Grid.Column="1"
+                                                        Classes="filled"
+                                                        Content="{DynamicResource Settings.Edit.SoundFontPath.Change}"
+                                                        Command="{Binding ChangeSoundFontPathCommand}"
+                                                        IsEnabled="{Binding !IsSoundFontInitializing}"
+                                                        VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock FontSize="12"
+                                                       Opacity="0.65"
+                                                       Foreground="{DynamicResource Sem.Color.Primary}"
+                                                       IsVisible="{Binding IsSoundFontLoaded}"
+                                                       Text="{DynamicResource Settings.Edit.SoundFontPath.Loaded}" />
+                                            <TextBlock FontSize="12"
+                                                       Opacity="0.65"
+                                                       Foreground="{DynamicResource Sem.Color.Error}"
+                                                       IsVisible="{Binding !IsSoundFontLoaded}"
+                                                       Text="{DynamicResource Settings.Edit.SoundFontPath.NotLoaded}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 背景音符显示开关，复用编辑设置卡片布局。 -->
+                                <Border Classes="SettingCard">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.ShowGhostNotes}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.ShowGhostNotes.Desc}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding ShowGhostNotes, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{DynamicResource Settings.Edit.ShowGhostNotes}"
+                                                      OffContent="" OnContent="" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 新建音符占位框开关 -->
+                                <Border Classes="SettingCard">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.NoteCreationPreview}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.NoteCreationPreview.Desc}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding NoteCreationPreview, Mode=TwoWay}"
+                                                      AutomationProperties.Name="{DynamicResource Settings.Edit.NoteCreationPreview}"
+                                                      OffContent="" OnContent="" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 音符纵向间距 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.NoteVerticalInset}" />
+                                            <TextBlock Text="{Binding NoteVerticalInset}" Classes="SettingValue" />
+                                        </StackPanel>
+                                        <Slider Classes="SettingSlider" Minimum="0"
+                                                Maximum="{x:Static vm:SettingsViewModel.NoteVerticalInsetSliderMaximum}"
+                                                Value="{Binding NoteVerticalInset, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding NoteVerticalInset}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Edit.NoteVerticalInset}"
+                                                TickFrequency="1"
+                                                IsSnapToTickEnabled="True" />
+                                        <TextBlock Classes="PlaceholderText"
+                                                   Text="{DynamicResource Settings.Edit.NoteVerticalInset.Desc}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 音符圆角半径 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.NoteCornerRadius}" />
+                                            <TextBlock Text="{Binding NoteCornerRadius}" Classes="SettingValue" />
+                                        </StackPanel>
+                                        <Slider Classes="SettingSlider" Minimum="0"
+                                                Maximum="{x:Static vm:SettingsViewModel.NoteCornerRadiusSliderMaximum}"
+                                                Value="{Binding NoteCornerRadius, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding NoteCornerRadius}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Edit.NoteCornerRadius}"
+                                                TickFrequency="1"
+                                                IsSnapToTickEnabled="True" />
+                                        <TextBlock Classes="PlaceholderText"
+                                                   Text="{DynamicResource Settings.Edit.NoteCornerRadius.Desc}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 走带自动翻页行为 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.AutoScrollBehavior}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.AutoScrollBehavior.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableAutoScrollBehaviors}"
+                                                  SelectedItem="{Binding SelectedAutoScrollBehavior, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:AutoScrollBehaviorOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 回放时自动纵向滚动 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.VerticalScrollBehavior}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.VerticalScrollBehavior.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="{DynamicResource Settings.Edit.VerticalScrollBehavior}"
+                                                  ItemsSource="{Binding AvailableVerticalScrollBehaviors}"
+                                                  SelectedItem="{Binding SelectedVerticalScrollBehavior, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:AutoScrollBehaviorOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Stop Button Behavior -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.StopButtonBehavior}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.StopButtonBehavior.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableStopButtonBehaviors}"
+                                                  SelectedItem="{Binding SelectedStopButtonBehavior, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:StopButtonBehaviorOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 歌手名称显示语言 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.SingerNameLanguage}" />
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="{DynamicResource Settings.Edit.SingerNameLanguage}"
+                                                  ItemsSource="{Binding SingerNameLanguages}"
+                                                  SelectedItem="{Binding SelectedSingerNameLanguage, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:LanguageOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 节拍器声音参数 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Editor.Metronome}" />
+                                        <!-- 节拍器音量 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.Metronome.Volume}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding MetronomeVolume, StringFormat='{}{0:0}%'}" />
+                                            <c:ResettableSlider Classes="SettingSlider" Minimum="0" Maximum="100"
+                                                    Value="{Binding MetronomeVolume, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding MetronomeVolume, StringFormat='{}{0:0}%'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.Metronome.Volume}"
+                                                    DefaultValue="{x:Static vm:SettingsViewModel.DefaultMetronomeVolume}" />
+                                        </StackPanel>
+                                        <!-- 强拍频率 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.Metronome.HighFrequency}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding MetronomeHighFrequency, StringFormat='{}{0:0} Hz'}" />
+                                            <c:ResettableSlider Classes="SettingSlider" Minimum="20" Maximum="5000"
+                                                    Value="{Binding MetronomeHighFrequency, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding MetronomeHighFrequency, StringFormat='{}{0:0} Hz'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.Metronome.HighFrequency}"
+                                                    DefaultValue="{x:Static vm:SettingsViewModel.DefaultMetronomeHighFrequency}" />
+                                        </StackPanel>
+                                        <!-- 弱拍频率 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Edit.Metronome.LowFrequency}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding MetronomeLowFrequency, StringFormat='{}{0:0} Hz'}" />
+                                            <c:ResettableSlider Classes="SettingSlider" Minimum="20" Maximum="3000"
+                                                    Value="{Binding MetronomeLowFrequency, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding MetronomeLowFrequency, StringFormat='{}{0:0} Hz'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.Metronome.LowFrequency}"
+                                                    DefaultValue="{x:Static vm:SettingsViewModel.DefaultMetronomeLowFrequency}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Android 显示行为 -->
+                                <Border Classes="SettingCard"
+                                        IsVisible="{Binding IsAndroidPlatform}">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.AndroidFullscreenMode}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.AndroidFullscreenMode.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableAndroidFullscreenModes}"
+                                                  SelectedItem="{Binding SelectedAndroidFullscreenMode, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:AndroidFullscreenModeOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="SettingCard"
+                                        IsVisible="{Binding IsAndroidPlatform}">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Grid.Column="0"
+                                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.AndroidKeepScreenAwake}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.AndroidKeepScreenAwake.Desc}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding AndroidKeepScreenAwakeWhileEditing, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent="" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 音高线编辑模式画布拖拽 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                            <StackPanel Grid.Column="0" Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Classes="SettingItemTitle"
+                                                           Text="{DynamicResource Settings.Edit.PitchPenCanvasDrag}" />
+                                                <TextBlock Classes="PlaceholderText"
+                                                           Text="{DynamicResource Settings.Edit.PitchPenCanvasDrag.Desc}"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1"
+                                                          IsChecked="{Binding PitchPenCanvasDragEnabled, Mode=TwoWay}"
+                                                          OffContent=""
+                                                          OnContent=""
+                                                          VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                IsVisible="{Binding PitchPenCanvasDragEnabled}" />
+
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}"
+                                              IsVisible="{Binding PitchPenCanvasDragEnabled}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       TextWrapping="Wrap"
+                                                       Text="{DynamicResource Settings.Edit.ShowPitchPenHitArea}" />
+                                            <ToggleSwitch x:Name="ShowPitchPenHitAreaToggle" Grid.Column="1"
+                                                          IsChecked="{Binding ShowPitchPenHitArea, Mode=TwoWay}"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Edit.ShowPitchPenHitArea}"
+                                                          OffContent="" OnContent="" VerticalAlignment="Center" />
+                                        </Grid>
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}" IsVisible="{Binding PitchPenCanvasDragEnabled}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Classes="SettingItemTitle"
+                                                           Text="{DynamicResource Settings.Edit.PitchPenHitTickExtension}" />
+                                                <TextBlock Text="{Binding PitchPenNoteHitTickExtension}" Classes="SettingValue" />
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="{x:Static vm:SettingsViewModel.PitchPenNoteHitTickExtensionSliderMinimum}"
+                                                    Maximum="{x:Static vm:SettingsViewModel.PitchPenNoteHitTickExtensionSliderMaximum}"
+                                                    Value="{Binding PitchPenNoteHitTickExtension, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding PitchPenNoteHitTickExtension}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.PitchPenHitTickExtension}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.PitchPenHitTickExtension.Desc}" />
+
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}" Margin="0,8,0,0">
+                                                <TextBlock Classes="SettingItemTitle"
+                                                           Text="{DynamicResource Settings.Edit.PitchPenHitToneExtension}" />
+                                                <TextBlock Text="{Binding PitchPenNoteHitToneExtension}" Classes="SettingValue" />
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="{x:Static vm:SettingsViewModel.PitchPenNoteHitToneExtensionSliderMinimum}"
+                                                    Maximum="{x:Static vm:SettingsViewModel.PitchPenNoteHitToneExtensionSliderMaximum}"
+                                                    Value="{Binding PitchPenNoteHitToneExtension, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding PitchPenNoteHitToneExtension}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Edit.PitchPenHitToneExtension}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.PitchPenHitToneExtension.Desc}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 放大镜设置独立于音高笔画布拖拽开关 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <TextBlock Classes="SettingItemTitle"
+                                                   Text="{DynamicResource Settings.Edit.Magnifier}" />
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Text="{DynamicResource Settings.Edit.MagnifierFactor}"
+                                                       TextWrapping="Wrap" VerticalAlignment="Center" />
+                                            <TextBlock Classes="SettingValue">
+                                                <Run Text="{Binding MagnifierMagnificationFactor, StringFormat='{}{0:0.00#}'}" />
+                                                <Run Text="×" FontWeight="Normal"
+                                                     FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Slider Classes="SettingSlider" Minimum="0.75" Maximum="2.0"
+                                                Value="{Binding MagnifierSliderValue, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding MagnifierMagnificationFactor, StringFormat='{}{0:0.00#}×'}"
+                                                TickFrequency="0.25" SmallChange="0.25" LargeChange="0.25"
+                                                IsSnapToTickEnabled="True"
+                                                AutomationProperties.Name="{DynamicResource Settings.Edit.MagnifierFactor}" />
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="0.75×" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                            <TextBlock Grid.Column="1" Text="2.00×" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                        </Grid>
+                                        <TextBlock Text="{DynamicResource Settings.Edit.MagnifierFactor.Desc}"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                   FontSize="{x:Static semantic:TypographyTokens.BodySSize}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 回放刷新率 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Text="{DynamicResource Settings.Edit.PlaybackRefreshRate}"
+                                                       Classes="SettingItemTitle" />
+                                            <TextBlock Classes="SettingValue">
+                                                <Run Text="{Binding PlaybackRefreshRate}" />
+                                                <Run Text=" FPS" FontWeight="Normal"
+                                                     FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Slider Classes="SettingSlider" Minimum="0" Maximum="{Binding PlaybackRefreshRateMaximumStep}"
+                                                Value="{Binding PlaybackRefreshRateStep, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding PlaybackRefreshRate, StringFormat='{}{0} FPS'}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Edit.PlaybackRefreshRate}"
+                                                TickFrequency="1"
+                                                SmallChange="1" LargeChange="1"
+                                                IsSnapToTickEnabled="True" />
+                                        <TextBlock Classes="PlaceholderText"
+                                                   Text="{DynamicResource Settings.Edit.PlaybackRefreshRate.Desc}"
+                                                   FontSize="12" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 立绘显示 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Edit.ShowPortrait}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Edit.ShowPortrait.Desc}" />
+                                        </StackPanel>
+                                        <ToggleSwitch IsChecked="{Binding ShowPortraitEnabled, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent="" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 撤销步数上限 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Text="{DynamicResource Settings.Edit.UndoLimit}"
+                                                       Classes="SettingItemTitle" />
+                                            <TextBlock Classes="SettingValue">
+                                                <Run Text="{Binding UndoLimit}" />
+                                                <Run Text=" steps" FontWeight="Normal"
+                                                     FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Slider Classes="SettingSlider" Minimum="10" Maximum="100"
+                                                Value="{Binding UndoLimit, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding UndoLimit, StringFormat='{}{0} steps'}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Edit.UndoLimit}"
+                                                TickFrequency="1"
+                                                IsSnapToTickEnabled="True" />
+                                        <TextBlock Classes="PlaceholderText"
+                                                   Text="{DynamicResource Settings.Edit.UndoLimit.Desc}"
+                                                   FontSize="12" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 自动保存 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <TextBlock Text="{DynamicResource Settings.Edit.AutoSave}"
+                                                   Classes="SettingItemTitle" />
+                                        <StackPanel Orientation="Horizontal" Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Text="{DynamicResource Settings.Edit.AutoSave.Enabled}"
+                                                       Classes="PlaceholderText" />
+                                            <ToggleSwitch IsChecked="{Binding AutoSaveEnabled}"
+                                                          OffContent=""
+                                                          OnContent="" />
+                                        </StackPanel>
+                                        <TextBlock Classes="SettingValue" IsVisible="{Binding AutoSaveEnabled}">
+                                            <Run Text="{Binding AutoSaveInterval}" />
+                                            <Run Text=" s" FontWeight="Normal"
+                                                 FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                        </TextBlock>
+                                        <Slider Classes="SettingSlider" Minimum="30" Maximum="600"
+                                                Value="{Binding AutoSaveInterval, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding AutoSaveInterval, StringFormat='{}{0} s'}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Edit.AutoSave}"
+                                                TickFrequency="10"
+                                                IsSnapToTickEnabled="True"
+                                                IsVisible="{Binding AutoSaveEnabled}"
+                                                IsEnabled="{Binding AutoSaveEnabled}" />
+                                        <TextBlock Classes="PlaceholderText"
+                                                   Text="{DynamicResource Settings.Edit.AutoSave.Desc}"
+                                                   FontSize="12" />
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                            </DataTemplate>
+
+                            <!-- ══════════════════════════════════════════
+                                 渲染与性能
+                                 ══════════════════════════════════════════ -->
+                            <DataTemplate x:Key="RenderAndPerformanceContent" x:DataType="vm:SettingsViewModel">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <TextBlock Classes="CategoryTitle" Text="{DynamicResource Settings.Nav.RenderAndPerformance}" />
+
+                                <!-- 全局性能监视器 -->
+                                <Border Classes="SettingCard">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Render.PerformanceMonitor}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.PerformanceMonitor.Desc}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1"
+                                                      IsChecked="{Binding PerformanceMonitorEnabled, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent=""
+                                                      VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- 界面图形后端 -->
+                                <Border x:Name="GraphicsBackendCard" Classes="SettingCard"
+                                        IsVisible="{Binding GraphicsBackendSettings.IsAvailable}">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <TextBlock Classes="SettingItemTitle"
+                                                   Text="{DynamicResource Settings.Graphics.Title}" />
+                                        <TextBlock Classes="PlaceholderText" TextWrapping="Wrap"
+                                                   Text="{Binding GraphicsBackendSettings.RestartDescription}" />
+                                        <ComboBox x:Name="GraphicsBackendSelector" HorizontalAlignment="Stretch"
+                                                  IsEnabled="{Binding GraphicsBackendSettings.CanSelect}"
+                                                  ItemsSource="{Binding GraphicsBackendSettings.Options}"
+                                                  SelectedItem="{Binding GraphicsBackendSettings.SelectedOption, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:GraphicsBackendOption">
+                                                    <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Classes="PlaceholderText" TextWrapping="Wrap"
+                                                   Text="{Binding GraphicsBackendSettings.FallbackDescription}" />
+                                        <TextBlock Classes="PlaceholderText" TextWrapping="Wrap"
+                                                   IsVisible="{Binding GraphicsBackendSettings.HasStatusMessage}"
+                                                   Text="{Binding GraphicsBackendSettings.StatusMessage}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- DiffSinger 推理参数 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <TextBlock Classes="SettingItemTitle"
+                                                   Text="{DynamicResource Settings.Render.DiffSingerParams}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.AcousticSteps}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="SettingValue">
+                                                    <Run Text="{Binding DiffSingerSteps}" />
+                                                    <Run Text=" steps" FontWeight="Normal"
+                                                         FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="1" Maximum="100"
+                                                    Value="{Binding DiffSingerSteps, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding DiffSingerSteps, StringFormat='{}{0} steps'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.AcousticSteps}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.AcousticSteps.Desc}"
+                                                       FontSize="12" />
+                                        </StackPanel>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.VarianceSteps}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="SettingValue">
+                                                    <Run Text="{Binding DiffSingerStepsVariance}" />
+                                                    <Run Text=" steps" FontWeight="Normal"
+                                                         FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="1" Maximum="100"
+                                                    Value="{Binding DiffSingerStepsVariance, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding DiffSingerStepsVariance, StringFormat='{}{0} steps'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.VarianceSteps}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.VarianceSteps.Desc}"
+                                                       FontSize="12" />
+                                        </StackPanel>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.PitchSteps}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="SettingValue">
+                                                    <Run Text="{Binding DiffSingerStepsPitch}" />
+                                                    <Run Text=" steps" FontWeight="Normal"
+                                                         FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="1" Maximum="100"
+                                                    Value="{Binding DiffSingerStepsPitch, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding DiffSingerStepsPitch, StringFormat='{}{0} steps'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.PitchSteps}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.PitchSteps.Desc}"
+                                                       FontSize="12" />
+                                        </StackPanel>
+
+                                        <!-- 渲染深度 -->
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Render.DiffSingerDepth}" />
+                                            <TextBlock Classes="SettingValue" Text="{Binding DiffSingerDepthPercent, StringFormat='{}{0:0.#}%'}" />
+                                            <Slider Classes="SettingSlider" Minimum="0" Maximum="100"
+                                                    Value="{Binding DiffSingerDepthPercent, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding DiffSingerDepthPercent, StringFormat='{}{0:0.#}%'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerDepth}" />
+                                        </StackPanel>
+
+                                        <!-- 缓存与音素标签选项 -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.DiffSingerTensorCache}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerTensorCache}"
+                                                          IsChecked="{Binding DiffSingerTensorCache, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.DiffSingerVarianceLocalPitchPatch}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerVarianceLocalPitchPatch}"
+                                                          IsChecked="{Binding DiffSingerVarianceLocalPitchPatch, Mode=TwoWay}"
+                                                          IsEnabled="{Binding DiffSingerTensorCache}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.DiffSingerLangCodeHide}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.DiffSingerLangCodeHide}"
+                                                          IsChecked="{Binding DiffSingerLangCodeHide, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 机器学习运行器后端 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Render.OnnxRunner}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.OnnxRunner.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableOnnxRunners}"
+                                                  IsEnabled="{Binding IsOnnxAvailable}"
+                                                  SelectedItem="{Binding SelectedOnnxRunner, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:OnnxRunnerOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <StackPanel IsVisible="{Binding ShowOnnxDeviceSelector}"
+                                                    Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Render.OnnxDevice}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.OnnxDevice.Desc}" />
+                                            <ComboBox HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding AvailableOnnxDevices}"
+                                                      SelectedItem="{Binding SelectedOnnxDevice, Mode=TwoWay}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OnnxDeviceOption">
+                                                        <TextBlock Text="{Binding DisplayName}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource Sem.Color.Error}"
+                                                   IsVisible="{Binding SelectedOnnxRunner.Value,
+                                                       Converter={StaticResource EnumEqual},
+                                                       ConverterParameter=NNAPI}"
+                                                   Text="{DynamicResource Settings.Render.OnnxRunner.NnapiWarning}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 预渲染设置 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Render.PreRender}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.PreRender.Desc}" />
+                                        </StackPanel>
+                                        <ToggleSwitch IsChecked="{Binding PreRenderEnabled, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent="" />
+
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.SkipRenderingMutedTracks}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.SkipRenderingMutedTracks}"
+                                                          IsChecked="{Binding SkipRenderingMutedTracks, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                IsVisible="{Binding PreRenderEnabled}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}"
+                                                    IsVisible="{Binding PreRenderEnabled}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.ThreadCount}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="SettingValue">
+                                                    <Run Text="{Binding NumRenderThreads}" />
+                                                    <Run Text=" threads" FontWeight="Normal"
+                                                         FontSize="{x:Static semantic:TypographyTokens.BodyLSize}" Foreground="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Slider Classes="SettingSlider" Minimum="1" Maximum="16"
+                                                    Value="{Binding NumRenderThreads, Mode=TwoWay}"
+                                                    sliderTheme:SliderValueIndicator.ValueText="{Binding NumRenderThreads, StringFormat='{}{0} threads'}"
+                                                    AutomationProperties.Name="{DynamicResource Settings.Render.ThreadCount}"
+                                                    TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Render.ThreadCount.Desc}"
+                                                       FontSize="12" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 乐句合并间隔 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.Render.MergePhrases}" />
+                                        <TextBlock Classes="SettingValue" Text="{Binding MergePhrasesIntervalText}" />
+                                        <Slider Classes="SettingSlider" Minimum="0" Maximum="10"
+                                                TickFrequency="2.5" IsSnapToTickEnabled="True"
+                                                SmallChange="2.5" LargeChange="2.5"
+                                                Value="{Binding MergePhrasesSec, Mode=TwoWay}"
+                                                sliderTheme:SliderValueIndicator.ValueText="{Binding MergePhrasesIntervalText}"
+                                                AutomationProperties.Name="{DynamicResource Settings.Render.MergePhrases}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 乐句进度显示与无歌手时的旋律试听设置 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.TrackProgress}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.TrackProgress}"
+                                                          IsChecked="{Binding RenderStatusInTrackBar, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="SettingItemTitle" TextWrapping="Wrap" VerticalAlignment="Center"
+                                                       Text="{DynamicResource Settings.Render.SineWhenNoSinger}" />
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.SineWhenNoSinger}"
+                                                          IsChecked="{Binding PlaySineWhenNoSinger, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 音频输出设置 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                        <TextBlock Classes="SettingItemTitle"
+                                                   Text="{DynamicResource Settings.Render.AudioOutput}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.AudioBackend}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="PlaceholderText"
+                                                           Text="{DynamicResource Settings.Render.AudioBackend.Desc}"/>
+                                            </StackPanel>
+                                            <ComboBox HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding AvailableAudioBackends}"
+                                                      SelectedItem="{Binding SelectedAudioBackend, Mode=TwoWay}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:AudioBackendOption">
+                                                        <TextBlock Text="{Binding DisplayName}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+
+                                        <!-- 自动选择或使用 AudioTrack 时，允许用户在延迟与功耗之间取舍。 -->
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}"
+                                              IsVisible="{Binding ShowAudioTrackLowLatency}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Classes="SettingItemTitle" TextWrapping="Wrap"
+                                                           Text="{DynamicResource Settings.Render.AudioTrackLowLatency}" />
+                                                <TextBlock Classes="PlaceholderText" TextWrapping="Wrap"
+                                                           Text="{DynamicResource Settings.Render.AudioTrackLowLatency.Desc}" />
+                                            </StackPanel>
+                                            <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{DynamicResource Settings.Render.AudioTrackLowLatency}"
+                                                          IsChecked="{Binding AudioTrackLowLatency, Mode=TwoWay}"
+                                                          OffContent="" OnContent="" />
+                                        </Grid>
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                                <TextBlock Text="{DynamicResource Settings.Render.OutputDevice}"
+                                                           Classes="SettingItemTitle" />
+                                                <TextBlock Classes="PlaceholderText"
+                                                           Text="{DynamicResource Settings.Render.OutputDevice.Desc}"
+                                                           FontSize="12" />
+                                            </StackPanel>
+                                            <Button Classes="filled"
+                                                    Content="{DynamicResource Common.Refresh}"
+                                                    Command="{Binding RefreshAudioDevicesCommand}"
+                                                    IsEnabled="{Binding !IsRefreshingDevices}"
+                                                    HorizontalAlignment="Left" />
+                                            <ComboBox HorizontalAlignment="Stretch"
+                                                      ItemsSource="{Binding AvailableAudioDevices}"
+                                                      IsVisible="{Binding !UsesSystemAudioRoutePicker}"
+                                                      IsEnabled="{Binding !IsRefreshingDevices}"
+                                                      SelectedItem="{Binding SelectedAudioDevice, Mode=TwoWay}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:AudioDeviceOption">
+                                                        <TextBlock Text="{Binding DisplayName}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <!-- 系统路由控件负责实际设备切换，旁边显示当前输出。 -->
+                                            <Grid ColumnDefinitions="Auto,*"
+                                                  ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}"
+                                                  IsVisible="{Binding UsesSystemAudioRoutePicker}">
+                                                <ContentControl x:Name="AudioDevicePickerHost"
+                                                                Loaded="OnAudioDevicePickerLoaded"
+                                                                VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding SelectedAudioDevice.DisplayName}"
+                                                           VerticalAlignment="Center"
+                                                           TextWrapping="Wrap" />
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <TextBlock Classes="PlaceholderText"
+                                                   Text="{DynamicResource Settings.Render.AudioBackend.RestartRequired}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Sem.Color.Error}" />
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                            </DataTemplate>
+
+                            <!-- ══════════════════════════════════════════
+                                 文件与存储
+                                 ══════════════════════════════════════════ -->
+                            <DataTemplate x:Key="FileAndStorageContent" x:DataType="vm:SettingsViewModel">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <TextBlock Classes="CategoryTitle" Text="{DynamicResource Settings.Nav.FileAndStorage}" />
+
+                                <!-- 最近打开记录收录的文件格式 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <TextBlock Classes="SettingItemTitle" Text="{DynamicResource Settings.File.RememberFileTypes}" />
+                                        <WrapPanel Orientation="Horizontal" ItemSpacing="{x:Static foundation:LayoutTokens.SpaceM}">
+                                            <CheckBox Content="*.mid" IsChecked="{Binding RememberMid, Mode=TwoWay}" />
+                                            <CheckBox Content="*.ust" IsChecked="{Binding RememberUst, Mode=TwoWay}" />
+                                            <CheckBox Content="*.vsqx" IsChecked="{Binding RememberVsqx, Mode=TwoWay}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 额外歌手路径 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.File.AdditionalSingerPath}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.File.AdditionalSingerPath.Desc}" />
+                                        </StackPanel>
+                                        <ToggleSwitch IsChecked="{Binding AdditionalSingerPathEnabled, Mode=TwoWay}"
+                                                      OffContent=""
+                                                      OnContent="" />
+
+                                        <Border Height="1"
+                                                Margin="-20,0,-20,0"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                IsVisible="{Binding AdditionalSingerPathEnabled}" />
+
+                                        <Grid ColumnDefinitions="*,Auto"
+                                              IsVisible="{Binding AdditionalSingerPathEnabled}" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <Border Grid.Column="0"
+                                                    Background="{DynamicResource Sem.Color.SurfaceContainer}"
+                                                    CornerRadius="{x:Static foundation:ShapeTokens.CornerM}"
+                                                    VerticalAlignment="Center" Padding="12,8">
+                                                <TextBlock Text="{Binding AdditionalSingerPath}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Opacity="0.65"
+                                                           FontSize="13"
+                                                           VerticalAlignment="Center" />
+                                            </Border>
+                                            <Button Grid.Column="1"
+                                                    Classes="filled"
+                                                    Content="{DynamicResource Settings.File.AdditionalSingerPath.Change}"
+                                                    Command="{Binding ChangeAdditionalSingerPathCommand}"
+                                                    VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 应用缓存 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.File.Cache}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.File.Cache.Desc}" />
+                                        </StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto"
+                                              ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.File.Cache.Size}" />
+                                            <TextBlock Grid.Column="1" Classes="SettingItemTitle"
+                                                       Text="{Binding CacheSize}" />
+                                        </Grid>
+                                        <Button Classes="filled"
+                                                Content="{DynamicResource Settings.File.Cache.Clear}"
+                                                Command="{Binding ClearCacheCommand}"
+                                                HorizontalAlignment="Left" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            </DataTemplate>
+
+                            <!-- ══════════════════════════════════════════
+                                 外观与语言
+                                 ══════════════════════════════════════════ -->
+                            <DataTemplate x:Key="AppearanceAndLanguageContent" x:DataType="vm:SettingsViewModel">
+                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                <TextBlock Classes="CategoryTitle"
+                                           Text="{DynamicResource Settings.Nav.AppearanceAndLanguage}" />
+
+                                <!-- 主题选择 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Appearance.Theme}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Appearance.Theme.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableThemes}"
+                                                  SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ThemeOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 主题色选择 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Appearance.ThemeColor}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Appearance.ThemeColor.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableThemeColorModes}"
+                                                  SelectedItem="{Binding SelectedThemeColorMode, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ThemeColorModeOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <Border Height="1"
+                                                Opacity="0.08"
+                                                Background="{DynamicResource Sem.Color.OnSurfaceVariant}"
+                                                IsVisible="{Binding IsCustomThemeColorMode}" />
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}" IsVisible="{Binding IsCustomThemeColorMode}">
+                                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                                <Border Grid.Column="0"
+                                                        Width="48"
+                                                        Height="28"
+                                                        CornerRadius="{x:Static foundation:ShapeTokens.CornerM}"
+                                                        Background="{Binding ThemeSeedPreviewBrush}"
+                                                        BorderBrush="{DynamicResource Sem.Color.Outline}"
+                                                        BorderThickness="1" />
+                                                <TextBox Grid.Column="1"
+                                                         Text="{Binding ThemeSeedHexInput, Mode=TwoWay}"
+                                                         PlaceholderText="#RRGGBB"
+                                                         VerticalAlignment="Center" />
+                                                <Button Grid.Column="2"
+                                                        Content="{DynamicResource Common.Apply}"
+                                                        Command="{Binding ApplyThemeSeedHexCommand}"
+                                                        Classes="filled" />
+                                                <Button Grid.Column="3"
+                                                        Content="{DynamicResource Settings.Appearance.ThemeColor.OpenPicker}"
+                                                        Command="{Binding OpenThemeColorPickerCommand}" Classes="tonal" />
+                                            </Grid>
+
+                                            <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceS}">
+                                                <TextBlock Classes="SettingItemTitle"
+                                                           Text="{DynamicResource Settings.Appearance.ThemeColor.Presets}" />
+                                                <ItemsControl ItemsSource="{Binding PresetSeedColors}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel Orientation="Horizontal" ItemWidth="42"
+                                                                       ItemHeight="42"  ItemSpacing="{x:Static foundation:LayoutTokens.SpaceS}"  LineSpacing="{x:Static foundation:LayoutTokens.SpaceS}" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:ThemeSeedPresetOption">
+                                                            <Button Width="36"
+                                                                    Height="36"
+
+                                                                    BorderThickness="1"
+                                                                    BorderBrush="{DynamicResource Sem.Color.OutlineVariant}"
+                                                                    Background="{Binding Hex}"
+                                                                    ToolTip.Tip="{Binding DisplayName}"
+                                                                    Command="{Binding ApplyCommand}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{Binding ThemeColorHint}"
+                                                       IsVisible="{Binding HasThemeColorHint}" />
+                                            <StackPanel Orientation="Horizontal"
+                                                        Spacing="{x:Static foundation:LayoutTokens.SpaceS}"
+                                                        IsVisible="{Binding HasThemeColorSystemSource}">
+                                                <TextBlock Classes="PlaceholderText"
+                                                           Text="{DynamicResource Settings.Appearance.ThemeColor.Source}" />
+                                                <TextBlock Classes="PlaceholderText"
+                                                           Text="{Binding ThemeColorSystemSource}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- 语言选择 -->
+                                <Border Classes="SettingCard">
+                                    <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceSM}">
+                                        <StackPanel Spacing="{x:Static foundation:LayoutTokens.SpaceXS}">
+                                            <TextBlock Classes="SettingItemTitle"
+                                                       Text="{DynamicResource Settings.Appearance.Language}" />
+                                            <TextBlock Classes="PlaceholderText"
+                                                       Text="{DynamicResource Settings.Appearance.Language.Desc}" />
+                                        </StackPanel>
+                                        <ComboBox HorizontalAlignment="Stretch"
+                                                  ItemsSource="{Binding AvailableLanguages}"
+                                                  SelectedItem="{Binding SelectedLanguageOption, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:LanguageOption">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                            </DataTemplate>
+
+                            </ContentControl.Resources>
+                            <ContentControl.Styles>
+                                <!-- 初始空模板避免导航时构建所有分类，也避免触发全局页面定位器。 -->
+                                <Style Selector="ContentControl.SettingsCategoryContent">
+                                    <Setter Property="ContentTemplate"><DataTemplate /></Setter>
+                                </Style>
+                                <Style Selector="ContentControl.SettingsCategoryContent.PreferencesReady.EditAndBehaviour">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource EditAndBehaviourContent}" />
+                                </Style>
+                                <Style Selector="ContentControl.SettingsCategoryContent.PreferencesReady.RenderAndPerformance">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource RenderAndPerformanceContent}" />
+                                </Style>
+                                <Style Selector="ContentControl.SettingsCategoryContent.PreferencesReady.FileAndStorage">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource FileAndStorageContent}" />
+                                </Style>
+                                <Style Selector="ContentControl.SettingsCategoryContent.PreferencesReady.AppearanceAndLanguage">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource AppearanceAndLanguageContent}" />
+                                </Style>
+                            </ContentControl.Styles>
+                        </ContentControl>
+                    </Border>
+                </ScrollViewer>
+            </SplitView>
+        </DockPanel>
+    </Panel>
+</UserControl>

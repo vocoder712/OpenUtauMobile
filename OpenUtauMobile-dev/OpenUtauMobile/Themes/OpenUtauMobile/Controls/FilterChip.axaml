@@ -1,0 +1,94 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:foundation="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Foundation"
+                    xmlns:semantic="using:OpenUtauMobile.Themes.OpenUtauMobile.Tokens.Semantic"
+                    xmlns:icons="https://github.com/MahApps/IconPacks.Avalonia"
+                    x:CompileBindings="False">
+    <!-- 扁平 Filter Chip。ToggleButton 和 RadioButton 可分别提供多选与单选行为。 -->
+    <ControlTheme x:Key="FilterChip" TargetType="ToggleButton">
+        <Setter Property="MinWidth" Value="{x:Static semantic:InteractionTokens.TouchTarget}" />
+        <Setter Property="MinHeight" Value="{x:Static semantic:InteractionTokens.TouchTarget}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Sem.Color.OutlineVariant}" />
+        <Setter Property="CornerRadius" Value="{x:Static foundation:ShapeTokens.CornerM}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontSize" Value="{x:Static semantic:TypographyTokens.LabelLSize}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- 透明外层保持 48 dp 触控区域，视觉容器在其中垂直居中。 -->
+                <Border Background="Transparent">
+                    <Panel Height="32" VerticalAlignment="Center">
+                        <Border Name="Container" Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Border Name="StateLayer" Background="{TemplateBinding Foreground}"
+                                CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False" />
+                        <Border Name="Outline" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False" />
+                        <StackPanel Name="LabelRow" Orientation="Horizontal" Spacing="6"
+                                    Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <icons:PackIconPhosphorIcons Name="CheckIcon" Kind="Check"
+                                Width="18" Height="18" VerticalAlignment="Center"
+                                Foreground="{TemplateBinding Foreground}" />
+                            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}"
+                                LineHeight="20" LetterSpacing="0.1" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Border Name="FocusRing" Margin="-5" BorderThickness="3" CornerRadius="13"
+                                BorderBrush="{DynamicResource Sem.Color.Secondary}" IsHitTestVisible="False" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:checked">
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.SecondaryContainer}" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSecondaryContainer}" />
+            <Setter Property="Padding" Value="8,0,16,0" />
+        </Style>
+        <Style Selector="^:checked /template/ Border#Outline">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:not(:checked) /template/ icons|PackIconPhosphorIcons#CheckIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:pointerover:not(:disabled) /template/ Border#StateLayer">
+            <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Hover}" />
+        </Style>
+        <Style Selector="^:checked:pointerover:not(:pressed):not(:focus-visible):not(:disabled) /template/ Border#Container">
+            <Setter Property="BoxShadow" Value="0 1 2 0 #4D000000, 0 1 3 1 #26000000" />
+        </Style>
+        <Style Selector="^:not(:focus-visible) /template/ Border#FocusRing, ^:disabled /template/ Border#FocusRing">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:focus-visible:not(:checked):not(:disabled)">
+            <Setter Property="BorderBrush" Value="{DynamicResource Sem.Color.OnSurfaceVariant}" />
+        </Style>
+        <Style Selector="^:focus-visible:not(:disabled) /template/ Border#StateLayer">
+            <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Focus}" />
+        </Style>
+        <Style Selector="^:pressed:not(:disabled) /template/ Border#StateLayer">
+            <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Pressed}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Foreground" Value="{DynamicResource Sem.Color.OnSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Sem.Color.OnSurface}" />
+        </Style>
+        <Style Selector="^:disabled /template/ StackPanel#LabelRow">
+            <Setter Property="Opacity" Value="{x:Static semantic:StateOpacityTokens.Disabled}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#Outline">
+            <Setter Property="Opacity" Value="0.12" />
+        </Style>
+        <Style Selector="^:checked:disabled">
+            <Setter Property="Background" Value="{DynamicResource Sem.Color.OnSurface}" />
+        </Style>
+        <Style Selector="^:checked:disabled /template/ Border#Container">
+            <Setter Property="Opacity" Value="0.12" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

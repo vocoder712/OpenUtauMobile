@@ -1,0 +1,19 @@
+name: 配置 Bazel 原生构建工具
+description: 安装源码构建所需的 Python 和指定版本的 Bazelisk
+inputs:
+  architecture:
+    description: 原生构建工具使用的 Python 架构
+    default: x64
+runs:
+  using: composite
+  steps:
+    - name: 配置 Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
+        architecture: ${{ inputs.architecture }}
+    - name: 配置 Bazelisk
+      uses: bazel-contrib/setup-bazel@0.19.0
+      with:
+        bazelisk-version: '1.29.0'
+        module-root: native

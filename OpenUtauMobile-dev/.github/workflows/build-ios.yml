@@ -1,0 +1,156 @@
+name: iOS ARM64 构建
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 用户可见的产品版本
+        required: true
+        type: string
+      build_number:
+        description: 调用方传入的构建号
+        required: true
+        type: number
+      source_sha:
+        description: 本次构建的提交 SHA
+        required: true
+        type: string
+      action_run_id:
+        description: 调用方工作流的运行 ID
+        required: true
+        type: string
+      version_lyrics:
+        description: 版本歌词
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: 构建 iOS ARM64 未签名 IPA
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      Configuration: Release
+      Version: ${{ inputs.version }}
+      BuildNumber: ${{ inputs.build_number }}
+      PACKAGE_PREFIX: OpenUtauMobile-${{ github.event_name == 'push' && inputs.build_number || inputs.version }}-ios-arm64
+      SourceCommit: ${{ inputs.source_sha }}
+      ActionRunId: ${{ inputs.action_run_id }}
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      VersionLyrics: ${{ inputs.version_lyrics }}
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 配置 .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: 收集构建元数据
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "BuildTimestamp=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+          echo "BuildMachine=${RUNNER_OS} / $(uname -srm)" >> "$GITHUB_ENV"
+          mkdir -p "${GITHUB_WORKSPACE}/artifacts/ios-arm64-logs"
+
+      - name: 还原 iOS 工作负荷
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # 固定支持 Xcode 27.2 的工作负荷集。
+          dotnet workload restore \
+            OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj \
+            --version 11.0.100.1 \
+            --verbosity minimal
+
+          dotnet workload --info
+
+      - name: 配置 Bazel 原生构建工具
+        uses: ./.github/actions/setup-worldline
+        with:
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+
+      - name: 生成 iOS ARM64 未签名 IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IPA_DIR="${GITHUB_WORKSPACE}/artifacts/ios-arm64"
+          IPA_PATH="$IPA_DIR/${PACKAGE_PREFIX}-unsigned.ipa"
+          mkdir -p "$IPA_DIR"
+
+          dotnet publish \
+            OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj \
+            --runtime ios-arm64 \
+            -p:EnableCodeSigning=false \
+            -p:BuildIpa=true \
+            -p:IpaPackagePath="$IPA_PATH" \
+            -bl:"${GITHUB_WORKSPACE}/artifacts/ios-arm64-logs/build.binlog" \
+            --verbosity minimal
+
+          ls -lh "$IPA_PATH"
+
+          python - "$IPA_PATH" <<'PY'
+          import plistlib
+          import sys
+          from pathlib import PurePosixPath
+          from zipfile import ZipFile
+
+          with ZipFile(sys.argv[1]) as ipa:
+              plist_path = next(name for name in ipa.namelist()
+                                if PurePosixPath(name).match("Payload/*.app/Info.plist"))
+              info = plistlib.loads(ipa.read(plist_path))
+
+          minimum = tuple(int(part) for part in info.get("MinimumOSVersion", "0").split("."))
+          if minimum[:2] < (15, 1):
+              raise SystemExit(f"MinimumOSVersion is {info.get('MinimumOSVersion')}, expected at least 15.1")
+
+          project_uti = "pers.vocoder712.openutaumobile.ustx"
+          document_types = info.get("CFBundleDocumentTypes", [])
+          if not any(project_uti in item.get("LSItemContentTypes", []) for item in document_types):
+              raise SystemExit(f"IPA does not register the USTX document type {project_uti}")
+
+          if "audio" not in info.get("UIBackgroundModes", []):
+              raise SystemExit("IPA does not declare the audio background mode")
+
+          print(f"Minimum OS: {info['MinimumOSVersion']}")
+          print("USTX document type: registered")
+          print("Background audio: enabled")
+          PY
+
+      - name: 上传 iOS 构建失败诊断信息
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.PACKAGE_PREFIX }}-diagnostics
+          path: |
+            artifacts/ios-arm64-logs
+            OpenUtauMobile.iOS/obj/project.assets.json
+            OpenUtauMobile.iOS/obj/**/mobile/**
+          if-no-files-found: warn
+          retention-days: 7
+          archive: true
+          compression-level: 1
+
+      - name: 上传 iOS ARM64 未签名 IPA
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.PACKAGE_PREFIX }}-unsigned
+          path: artifacts/ios-arm64/${{ env.PACKAGE_PREFIX }}-unsigned.ipa
+          if-no-files-found: error
+          archive: true
+          compression-level: 1

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>net10.0;net11.0;net11.0-windows</TargetFrameworks>
+        <Nullable>enable</Nullable>
+        <LangVersion>preview</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <VersionLyrics Condition="'$(VersionLyrics)' == ''">8(:D</VersionLyrics>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <AssemblyMetadata Include="VersionLyrics" Value="$(VersionLyrics)"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- .axaml 会被 Avalonia SDK 默认收集；这里仅补充非 axaml 资产，避免重复键冲突 -->
+        <!-- RESX language files are handled separately below to prevent MSBuild from compiling them. -->
+        <AvaloniaResource Include="Assets\**" Exclude="Assets\**\*.axaml;Assets\Lang\*.resx"/>
+        <!-- Language RESX files: embedded as raw AvaloniaResource assets, parsed at runtime via XmlReader. -->
+        <!-- Removing from EmbeddedResource prevents the default MSBuild RESX compilation pass. -->
+        <EmbeddedResource Remove="Assets\Lang\*.resx"/>
+        <AvaloniaResource Include="Assets\Lang\Strings.en.resx"/>
+        <AvaloniaResource Include="Assets\Lang\Strings.zh-Hans.resx"/>
+        <AvaloniaResource Include="Assets\Lang\Strings.ja.resx"/>
+        <AvaloniaResource Include="Assets\Lang\Strings.ru.resx"/>
+        <AvaloniaResource Include="Assets\Lang\Strings.uk.resx"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)"/>
+        <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2"/>
+        <PackageReference Include="ReactiveUI.Avalonia" Version="12.0.3"/>
+        <PackageReference Include="DialogHost.Avalonia" Version="0.12.3"/>
+        <PackageReference Include="IconPacks.Avalonia.Fontaudio" Version="2.0.0"/>
+        <PackageReference Include="IconPacks.Avalonia.PhosphorIcons" Version="2.0.0"/>
+        <PackageReference Include="MaterialColorUtilities" Version="0.3.0"/>
+        <PackageReference Include="ReactiveUI" Version="23.2.28"/>
+        <PackageReference Include="ReactiveUI.Fody" Version="19.5.41"/>
+        <PackageReference Include="MeltySynth" Version="2.4.1"/>
+        <PackageReference Include="NuGet.Versioning" Version="7.9.0"/>
+        <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.0"/>
+        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0-dev-02318"/>
+        <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.0.0"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\OpenUtau.Core\OpenUtau.Core.csproj"/>
+        <ProjectReference Include="..\OpenUtau.Plugin.Builtin\OpenUtau.Plugin.Builtin.csproj"/>
+        <ProjectReference Include="..\OpenUtauMobile.Plugin.Renderers\OpenUtauMobile.Plugin.Renderers.csproj" />
+        <ProjectReference Include="..\OpenUtauMobile.Plugin.Abstractions\OpenUtauMobile.Plugin.Abstractions.csproj" />
+    </ItemGroup>
+</Project>

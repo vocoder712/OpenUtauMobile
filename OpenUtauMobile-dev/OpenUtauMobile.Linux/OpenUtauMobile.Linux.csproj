@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <DefineConstants>LINUX</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)"/>
+        <PackageReference Include="SDL3-CS.Linux" Version="3.4.14"/>
+        <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu.Linux" Version="1.29.0"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\OpenUtauMobile\OpenUtauMobile.csproj"/>
+        <ProjectReference Include="..\OpenUtauMobile.DesktopUI\OpenUtauMobile.DesktopUI.csproj"/>
+    </ItemGroup>
+    <Import Project="../native/NativeBuild.targets" />
+</Project>
+

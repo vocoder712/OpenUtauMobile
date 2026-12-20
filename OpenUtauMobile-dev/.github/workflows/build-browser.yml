@@ -1,0 +1,63 @@
+name: 浏览器版构建
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+      build_number:
+        type: number
+        default: 0
+      source_sha:
+        type: string
+        default: ''
+      action_run_id:
+        type: string
+        default: ''
+      version_lyrics:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: 构建浏览器版 WASM
+    runs-on: ubuntu-24.04
+    env:
+      AVALONIA_TELEMETRY_OPTOUT: "1"
+      VersionLyrics: ${{ inputs.version_lyrics }}
+      Configuration: Release
+      Version: ${{ inputs.version }}
+      BuildNumber: ${{ inputs.build_number }}
+      SourceCommit: ${{ inputs.source_sha || github.sha }}
+      ActionRunId: ${{ inputs.action_run_id || github.run_id }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 配置 .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: 配置 Bazel 原生构建工具
+        uses: ./.github/actions/setup-worldline
+      - name: 安装 WebAssembly 工作负荷
+        run: dotnet workload install wasm-tools-net10
+      - name: 生成含 Worldline 的浏览器版发布文件
+        run: |
+          dotnet publish OpenUtauMobile.Browser/OpenUtauMobile.Browser.csproj \
+            -o artifacts/publish/browser-wasm
+      - name: 打包浏览器版静态文件
+        run: tar -C artifacts/publish/browser-wasm/wwwroot -czf artifacts/OpenUtauMobile-${{ inputs.version }}-browser-wasm.tar.gz .
+      - name: 上传浏览器版压缩包
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: OpenUtauMobile-${{ inputs.version }}-browser-wasm
+          path: artifacts/OpenUtauMobile-${{ inputs.version }}-browser-wasm.tar.gz
+          if-no-files-found: error
+          archive: true
+          compression-level: 1

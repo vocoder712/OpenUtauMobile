@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0-ios</TargetFramework>
+        <SupportedOSPlatformVersion>15.1</SupportedOSPlatformVersion>
+        <Nullable>enable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <!-- iOS 配置 -->
+    <PropertyGroup>
+        <!-- 使用 CoreCLR 的 ReadyToRun 和解释器，保留运行时加载程序集的能力。 -->
+        <PublishAot>false</PublishAot>
+        <TrimMode>partial</TrimMode>
+        <AppIcon>AppIcon</AppIcon>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia.iOS" Version="$(AvaloniaVersion)"/>
+        <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.29.0"/>
+        <PackageReference Include="Microsoft.ML.OnnxRuntime.Extensions" Version="0.14.0"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\OpenUtauMobile\OpenUtauMobile.csproj"/>
+    </ItemGroup>
+    <Import Project="../native/NativeBuild.targets" />
+</Project>
