@@ -18,7 +18,7 @@ namespace OpenUtau.Classic {
                 case USingerType.Vocaloid:
                     return new Core.Vocaloid.VocaloidSinger(v) as USinger;
                 case USingerType.Vocaloid4:
-                    return new Core.Vocaloid4.Vocaloid4Singer(v) as USinger;
+                    return new Core.Vocaloid4.Vocaloid4BridgeSinger(v) as USinger;
                 default:
                     return new ClassicSinger(v) as USinger;
             }
