@@ -2,7 +2,7 @@ name: Build OpenUtau Mobile V2 Android APK
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, dev ]
   pull_request:
     branches: [ main ]
 
