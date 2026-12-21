@@ -1,0 +1,72 @@
+name: Build OpenUtau Mobile V2 Android APK
+
+on:
+  push:
+    branches: [ main, develop, dev ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      ANDROID_API_LEVEL: 35
+      ANDROID_BUILD_TOOLS: "35.0.2"
+      DOTNET_VERSION: "10.0"
+      APP_NAME: OpenUtauMobile
+      ANDROID_ARCH: arm64-v8a
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            ${{ env.DOTNET_VERSION }}.0.x
+            8.0.x
+            9.0.x
+
+      - name: Install Android SDK
+        uses: reactivecircus/android-sdk-action@v3
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
+
+      - name: Install additional tools
+        run: |
+          sdkmanager "platforms;android-${{ env.ANDROID_API_LEVEL }}" > /dev/null
+          # D8 comes with platform-tools
+
+      - name: Restore .NET dependencies
+        run: |
+          dotnet restore OpenUtauMobile-dev/OpenUtauMobile.sln
+
+      - name: Build Android APK
+        run: |
+          cd OpenUtauMobile-dev
+          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            -c Release \
+            -r android-aot-arm64 \
+            --self-contained false \
+            /p:AndroidAdditionalArguments="--android-platform android-${{ env.ANDROID_API_LEVEL }}"
+
+          dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            -c Release \
+            -r android-aot-arm64 \
+            --self-contained false \
+            -o ./publish
+
+          ls ./publish/*.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openutau-v2-apk
+          path: OpenUtauMobile-dev/publish/*.apk
+EOF
