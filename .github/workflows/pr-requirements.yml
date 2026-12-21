@@ -1,0 +1,38 @@
+name: PR 构建验证
+
+on:
+  pull_request:
+    branches: [ dev ]
+
+jobs:
+  build:
+    name: PR 验证构建
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 配置 .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 恢复 .NET 依赖
+        run: |
+          dotnet restore OpenUtauMobile-dev/OpenUtauMobile.sln
+
+      - name: 构建 Android APK (调试)
+        run: |
+          cd OpenUtauMobile-dev
+          dotnet build OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            -c Debug \
+            -r android-aot-arm64
+
+      - name: 验证项目可编译
+        run: |
+          dotnet build OpenUtauMobile-dev/OpenUtauMobile.sln -c Release --nologo
+
+      - name: 检查代码格式
+        run: |
+          dotnet format --check

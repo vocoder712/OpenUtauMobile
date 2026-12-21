@@ -1,0 +1,169 @@
+name: Vocaloid4 Android test build
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 用户可见的产品版本
+        required: true
+        type: string
+      build_number:
+        description: 调用方传入的构建号
+        required: true
+        type: number
+      source_sha:
+        description: 本次构建的提交 SHA
+        required: true
+        type: string
+      action_run_id:
+        description: 调用方工作流的运行 ID
+        required: true
+        type: string
+      arch:
+        description: 构建产物的目标架构
+        required: true
+        type: string
+      rid:
+        description: .NET Android 运行时标识符
+        required: true
+        type: string
+      version_lyrics:
+        description: 版本歌词
+        required: false
+        default: ''
+        type: string
+      release_signing:
+        description: 使用 Android 发布签名密钥库，PR 验证使用调试签名
+        type: boolean
+        default: true
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  VersionLyrics: ${{ inputs.version_lyrics }}
+  Configuration: Release
+  Version: ${{ inputs.version }}
+  BuildNumber: ${{ inputs.build_number }}
+  PACKAGE_NAME: OpenUtauMobile-${{ github.event_name == 'push' && inputs.build_number || inputs.version }}-android-${{ inputs.arch }}
+  SourceCommit: ${{ inputs.source_sha }}
+  ActionRunId: ${{ inputs.action_run_id }}
+
+jobs:
+  build:
+    name: 构建 Android ${{ inputs.arch }} (V4)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: Free disk space (V4 fork)
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet/sdk/NuGetFallbackFolder /usr/local/lib/android/sdk 2>/dev/null || true
+          sudo mkdir -p /usr/local/lib/android/sdk && sudo chown -R "$(id -un):$(id -gn)" /usr/local/lib/android
+          sudo rm -rf /opt/hostedtoolcache 2>/dev/null || true
+          df -h /
+
+      - name: 配置 .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 配置 Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 配置 Android SDK 命令行工具
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+          log-accepted-android-sdk-licenses: false
+
+      - name: 安装 Android 工作负荷
+        run: dotnet workload install android
+
+      - name: 配置 Bazel 原生构建工具
+        uses: ./.github/actions/setup-worldline
+
+      - name: 安装 Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "ndk;$(tr -d '\r\n' < native/android-ndk-version.txt)"
+
+      - name: 创建交换空间
+        shell: bash
+        run: |
+          SWAP_FILE=/runner-swapfile
+          sudo fallocate -l 6G "$SWAP_FILE"
+          sudo chmod 600 "$SWAP_FILE"
+          sudo mkswap "$SWAP_FILE"
+          sudo swapon "$SWAP_FILE"
+
+      - name: 收集构建元数据
+        shell: bash
+        run: |
+          echo "BuildTimestamp=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+          echo "BuildMachine=${RUNNER_OS} / $(uname -srm)" >> "$GITHUB_ENV"
+
+      - name: 解码 Android 签名密钥库
+        if: inputs.release_signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > signing.keystore
+
+      - name: 生成 Android ${{ inputs.arch }} APK
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RELEASE_SIGNING: ${{ inputs.release_signing }}
+        run: |
+          set -euo pipefail
+          signing_args=(-p:AndroidKeyStore=false)
+          if [ "$RELEASE_SIGNING" = "true" ]; then
+            signing_args=(-p:AndroidKeyStore=true
+              "-p:AndroidSigningKeyStore=$GITHUB_WORKSPACE/signing.keystore"
+              "-p:AndroidSigningStorePass=$KEYSTORE_PASSWORD"
+              "-p:AndroidSigningKeyAlias=$KEY_ALIAS"
+              "-p:AndroidSigningKeyPass=$KEY_PASSWORD")
+          fi
+          dotnet publish OpenUtauMobile.Android/OpenUtauMobile.Android.csproj \
+            --runtime "${{ inputs.rid }}" \
+            "${signing_args[@]}"
+
+      - name: 整理 Android 产物
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PUBLISH_DIR="OpenUtauMobile.Android/bin/Release/net11.0-android37.0/${{ inputs.rid }}/publish"
+          ARTIFACT_DIR="artifacts/android-${{ inputs.arch }}-v4"
+          mkdir -p "$ARTIFACT_DIR"
+          SIGNED_APK="$(find "$PUBLISH_DIR" -maxdepth 1 -type f -iname '*-signed.apk' -print -quit)"
+          cp "$SIGNED_APK" "$ARTIFACT_DIR/$PACKAGE_NAME.apk"
+
+      - name: 上传 Android ${{ inputs.arch }} APK
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.PACKAGE_NAME }}-v4
+          path: artifacts/android-${{ inputs.arch }}-v4/${{ env.PACKAGE_NAME }}.apk
+          if-no-files-found: error
+          archive: true
+          compression-level: 1

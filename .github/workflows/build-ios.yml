@@ -1,0 +1,83 @@
+name: iOS ARM64 构建
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: 用户可见的产品版本
+        required: true
+        type: string
+      build_number:
+        description: 调用方传入的构建号
+        required: true
+        type: number
+      source_sha:
+        description: 本次构建的提交 SHA
+        required: true
+        type: string
+      action_run_id:
+        description: 调用方工作流的运行 ID
+        required: true
+        type: string
+      version_lyrics:
+        description: 版本歌词
+        required: false
+        default: ''
+        type: string
+    secrets:
+      IOS_PROVISIONING_PROFILE_BASE64:
+        required: false
+      IOS_CERTIFICATE_BASE64:
+        required: false
+      IOS_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+  VersionLyrics: ${{ inputs.version_lyrics }}
+  Configuration: Release
+  Version: ${{ inputs.version }}
+  BuildNumber: ${{ inputs.build_number }}
+  PACKAGE_NAME: OpenUtauMobile-${{ github.event_name == 'push' && inputs.build_number || inputs.version }}-ios-arm64
+  SourceCommit: ${{ inputs.source_sha }}
+  ActionRunId: ${{ inputs.action_run_id }}
+
+jobs:
+  build:
+    name: iOS ARM64 构建
+    runs-on: macos-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 安装 .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: 配置 Xcode
+        uses: actions/setup-mac@1
+        with:
+          xcode-version: latest
+
+      - name: 生成 iOS 产物
+        run: |
+          cd OpenUtauMobile.iOS
+          dotnet publish OpenUtauMobile.iOS/OpenUtauMobile.iOS.csproj \
+            -c Release \
+            -r ios-arm64 \
+            --self-contained false \
+            -o ./publish
+
+      - name: 上传 iOS 产物
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ env.PACKAGE_NAME }}
+          path: OpenUtauMobile.iOS/publish
+          if-no-files-found: error
+          archive: true
+          compression-level: 1
