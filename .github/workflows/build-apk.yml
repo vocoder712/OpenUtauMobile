@@ -28,7 +28,7 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            ${{ env.DOTNET_VERSION }}.0.x
+            ${{ env.DOTNET_VERSION }}
             8.0.x
             9.0.x
 
