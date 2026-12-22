@@ -40,8 +40,8 @@ jobs:
 
       - name: Install additional tools
         run: |
-          sdkmanager "platforms;android-${{ env.ANDROID_API_LEVEL }}" > /dev/null
-          # D8 comes with platform-tools
+          # Platform-tools come with the Android SDK
+          echo "Android SDK tools installed via actions/setup-android"
 
       - name: Restore .NET dependencies
         run: |
