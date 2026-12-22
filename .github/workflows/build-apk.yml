@@ -33,10 +33,9 @@ jobs:
             9.0.x
 
       - name: Install Android SDK
-        uses: reactivecircus/android-sdk-action@v3
-        with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
+        run: |
+          sdkmanager "platforms;android-${{ env.ANDROID_API_LEVEL }}" > /dev/null
+          sdkmanager "build-tools;${{ env.ANDROID_BUILD_TOOLS }}" > /dev/null
 
       - name: Install additional tools
         run: |
