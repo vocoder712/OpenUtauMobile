@@ -33,7 +33,7 @@ jobs:
             9.0.x
 
       - name: Install Android SDK
-        uses: actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
           build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
