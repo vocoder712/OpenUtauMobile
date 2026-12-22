@@ -14,7 +14,7 @@ jobs:
     env:
       ANDROID_API_LEVEL: 35
       ANDROID_BUILD_TOOLS: "35.0.2"
-      DOTNET_VERSION: "9.0"
+      DOTNET_VERSION: "11.0"
       APP_NAME: OpenUtauMobile
       ANDROID_ARCH: arm64-v8a
 
@@ -31,6 +31,8 @@ jobs:
             ${{ env.DOTNET_VERSION }}.0
             8.0.x
             9.0.x
+            10.0.x
+            11.0.x
 
       - name: Install Android Workload
         run: dotnet workload install android
@@ -40,7 +42,6 @@ jobs:
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
           build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
-          workloads: android
 
       - name: Build Android APK
         run: |
@@ -48,6 +49,7 @@ jobs:
             -c Release \
             -r android-aot-arm64 \
             --self-contained false \
+            /p:TargetFrameworks=net11.0-android \
             /p:AndroidAdditionalArguments="--android-platform android-${{ env.ANDROID_API_LEVEL }}"
 
       - name: Publish APK
