@@ -69,4 +69,3 @@ jobs:
         with:
           name: openutau-v2-apk
           path: OpenUtauMobile-dev/publish/*.apk
-EOF
