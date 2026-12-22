@@ -37,6 +37,7 @@ jobs:
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
           build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
+          workloads: android
 
       - name: Install additional tools
         run: |
