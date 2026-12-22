@@ -47,6 +47,7 @@ namespace OpenUtauMobile.Services.SingerPlugins
                 USingerType.Neutrino => "Neutrino",
                 USingerType.Vocaloid => "Vocaloid",
                 USingerType.Vocaloid4 => "Vocaloid 4",
+                USingerType.Vocaloid4FE => "Vocaloid 4 FE",
                 _ => null,
             };
             if (builtinRole != null) return ThemeResources.GetBrush($"Sem.Color.Singer.{builtinRole}");

@@ -8,7 +8,8 @@
     <SolidColorBrush x:Key="Sem.Color.Singer.Neutrino" Color="#00858C" />
     <SolidColorBrush x:Key="Sem.Color.Singer.Vocaloid" Color="#D0C0C0" />
     <SolidColorBrush x:Key="Sem.Color.Singer.Vocaloid4" Color="#F5E9D4" />
-    <SolidColorBrush x:Key="Sem.Color.Singer.Unknown" Color="#7A7F88" />
+<SolidColorBrush x:Key="Sem.Color.Singer.Vocaloid4FE" Color="#FFF8E7" />
+<SolidColorBrush x:Key="Sem.Color.Singer.Unknown" Color="#7A7F88" />
 
     <!-- 小节线 -->
     <Pen x:Key="Sem.Pen.Grid.Bar" Brush="{DynamicResource Sem.Color.Secondary}" Thickness="1.5" />

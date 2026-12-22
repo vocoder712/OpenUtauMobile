@@ -193,7 +193,7 @@ namespace OpenUtau.Core.Ustx {
         }
     }
 
-    [Flags] public enum USingerType { Classic = 0x1, Enunu = 0x2, Vogen = 0x4, DiffSinger = 0x5, Voicevox = 0x6, Neutrino = 0x7, Vocaloid = 0x8, Vocaloid4 = 0x9 }
+    [Flags] public enum USingerType { Classic = 0x1, Enunu = 0x2, Vogen = 0x4, DiffSinger = 0x5, Voicevox = 0x6, Neutrino = 0x7, Vocaloid = 0x8, Vocaloid4 = 0x9, Vocaloid4FE = 0xA }
 
     public static class SingerTypeUtils {
         public static Dictionary<USingerType?, string> SingerTypeNames = new Dictionary<USingerType?, string>(){
@@ -204,6 +204,7 @@ namespace OpenUtau.Core.Ustx {
             {USingerType.Neutrino, "neutrino"},
             {USingerType.Vocaloid, "vocaloid"},
             {USingerType.Vocaloid4, "vocaloid4"},
+            {USingerType.Vocaloid4FE, "vocaloid4fe"},
         };
 
         public static Dictionary<string, USingerType> SingerTypeFromName = new Dictionary<string, USingerType>(){
@@ -214,6 +215,7 @@ namespace OpenUtau.Core.Ustx {
             {"neutrino", USingerType.Neutrino},
             {"vocaloid", USingerType.Vocaloid},
             {"vocaloid4", USingerType.Vocaloid4},
+            {"vocaloid4fe", USingerType.Vocaloid4FE},
         };
 
     }
