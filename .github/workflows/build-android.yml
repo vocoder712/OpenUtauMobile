@@ -24,33 +24,34 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET
+      - name: Setup .NET (8, 9, and 10)
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            ${{ env.DOTNET_VERSION }}.0
             8.0.x
             9.0.x
             10.0.x
-            11.0.x
+
+      - name: Detect Android Project & Framework
+        id: detect
+        run: |
+          CSPROJ=$(grep -rl "android" --include="*.csproj" . | head -n 1)
+          TFM=$(grep -oE 'net[0-9]+\.0-android' "$CSPROJ" | head -n 1)
+          echo "csproj=$CSPROJ" >> $GITHUB_OUTPUT
+          echo "tfm=$TFM" >> $GITHUB_OUTPUT
+          echo "Detected project: $CSPROJ ($TFM)"
 
       - name: Install Android Workload
-        run: dotnet workload install android
-
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
+        run: dotnet workload install maui-android --skip-manifest-update || dotnet workload install android
 
       - name: Build Android APK
         run: |
-          dotnet publish OpenUtauMobile-dev/OpenUtauMobile.Android.csproj \
-            -c Release \
-            -r android-aot-arm64 \
-            --self-contained false \
-            /p:TargetFrameworks=net11.0-android \
-            /p:AndroidAdditionalArguments="--android-platform android-${{ env.ANDROID_API_LEVEL }}"
+          dotnet publish "${{ steps.detect.outputs.csproj }}" \
+            -f "${{ steps.detect.outputs.tfm }}" \
+            -p:TargetFrameworks="${{ steps.detect.outputs.tfm }}" \
+            -p:AndroidPackageFormat=apk \
+            -p:AcceptAndroidSDKLicenses=True \
+            -c Release
 
       - name: Publish APK
         run: |
