@@ -1,26 +1,43 @@
-name: Build Android APK
+name: Build OpenUtau Mobile V2 Android APK
 
 on:
   push:
+    branches: [ main, develop, dev ]
+  pull_request:
     branches: [ main ]
-  workflow_dispatch:
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      ANDROID_API_LEVEL: 35
+      ANDROID_BUILD_TOOLS: "35.0.2"
+      DOTNET_VERSION: "11.0"
+      APP_NAME: OpenUtauMobile
+      ANDROID_ARCH: arm64-v8a
+
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
+          fetch-depth: 0
 
-      - name: Find Android Project & SDK Version
-        id: info
+      - name: Setup .NET (8, 9, and 11)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            11.0.x
+
+      - name: Detect Android Project & Framework
+        id: detect
         run: |
-          CSPROJ=$(grep -rl "\-android" --include="*.csproj" . | head -n 1)
+          # Find the Android .csproj (not iOS, not other projects)
+          CSPROJ=$(find . -maxdepth 3 -name "*.csproj" -path "*/OpenUtauMobile.Android/*" 2>/dev/null | head -n 1)
+          # Extract target framework moniker
           TFM=$(grep -oE 'net[0-9]+\.0-android' "$CSPROJ" | head -n 1)
           VER=$(echo "$TFM" | grep -oE '[0-9]+\.0')
           echo "csproj=$CSPROJ" >> $GITHUB_OUTPUT
@@ -28,27 +45,40 @@ jobs:
           echo "sdk=${VER}.x" >> $GITHUB_OUTPUT
           echo "Found: $CSPROJ | TFM: $TFM | SDK: ${VER}.x"
 
-      - name: Setup Exact .NET SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ steps.info.outputs.sdk }}
-
       - name: Install Android Workload for Project
+        # This restores ONLY the android workload for the specific .csproj, 
+        # not the entire solution (which would include macos)
         run: |
-          dotnet workload restore "${{ steps.info.outputs.csproj }}" \
-            -p:TargetFrameworks="${{ steps.info.outputs.tfm }}"
+          dotnet workload restore "${{ steps.detect.outputs.csproj }}" \
+            -p:TargetFrameworks="${{ steps.detect.outputs.tfm }}" \
+            --force
 
       - name: Build Android APK
+        # Publish ONLY the Android .csproj, forcing -f to ignore other frameworks
         run: |
-          dotnet publish "${{ steps.info.outputs.csproj }}" \
-            -f "${{ steps.info.outputs.tfm }}" \
-            -p:TargetFrameworks="${{ steps.info.outputs.tfm }}" \
+          dotnet publish "${{ steps.detect.outputs.csproj }}" \
+            -f "${{ steps.detect.outputs.tfm }}" \
+            -p:TargetFrameworks="${{ steps.detect.outputs.tfm }}" \
             -p:AndroidPackageFormat=apk \
             -p:AcceptAndroidSDKLicenses=True \
-            -c Release
+            -c Release \
+            /p:RuntimeIdentifier=android-aot-arm64
 
-      - name: Upload APK
+      - name: Publish APK
+        run: |
+          # Copy the published output to the artifacts folder
+          mkdir -p ./publish
+          # Find the published APK (might be signed or unsigned)
+          find . -name "*.apk" -maxdepth 3 2>/dev/null | head -5 >> publish_list.txt
+          # Try to copy the most relevant APK
+          if [ -f "OpenUtauMobile.Android/bin/Release/android-aot-arm64/publish/*.apk" ]; then
+            cp OpenUtauMobile.Android/bin/Release/android-aot-arm64/publish/*.apk ./publish/
+          elif [ -f "bin/Release/*-Signed.apk" ]; then
+            cp bin/Release/*-Signed.apk ./publish/
+          fi
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-apk
-          path: '**/bin/Release/**/*-Signed.apk'
+          name: openutau-v2-apk
+          path: ./publish/*.apk
