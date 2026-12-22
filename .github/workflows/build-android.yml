@@ -1,68 +1,54 @@
-name: Build OpenUtau Mobile V2 Android APK
+name: Build Android APK
 
 on:
   push:
-    branches: [ main, develop, dev ]
-  pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
-    env:
-      ANDROID_API_LEVEL: 35
-      ANDROID_BUILD_TOOLS: "35.0.2"
-      DOTNET_VERSION: "11.0"
-      APP_NAME: OpenUtauMobile
-      ANDROID_ARCH: arm64-v8a
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v4
 
-      - name: Setup .NET (8, 9, and 10)
-        uses: actions/setup-dotnet@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          dotnet-version: |
-            8.0.x
-            9.0.x
-            10.0.x
+          java-version: '17'
+          distribution: 'temurin'
 
-      - name: Detect Android Project & Framework
-        id: detect
+      - name: Find Android Project & SDK Version
+        id: info
         run: |
-          CSPROJ=$(grep -rl "android" --include="*.csproj" . | head -n 1)
+          CSPROJ=$(grep -rl "\-android" --include="*.csproj" . | head -n 1)
           TFM=$(grep -oE 'net[0-9]+\.0-android' "$CSPROJ" | head -n 1)
+          VER=$(echo "$TFM" | grep -oE '[0-9]+\.0')
           echo "csproj=$CSPROJ" >> $GITHUB_OUTPUT
           echo "tfm=$TFM" >> $GITHUB_OUTPUT
-          echo "Detected project: $CSPROJ ($TFM)"
+          echo "sdk=${VER}.x" >> $GITHUB_OUTPUT
+          echo "Found: $CSPROJ | TFM: $TFM | SDK: ${VER}.x"
 
-      - name: Install Android Workload
-        run: dotnet workload install maui-android --skip-manifest-update || dotnet workload install android
+      - name: Setup Exact .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ steps.info.outputs.sdk }}
+
+      - name: Install Android Workload for Project
+        run: |
+          dotnet workload restore "${{ steps.info.outputs.csproj }}" \
+            -p:TargetFrameworks="${{ steps.info.outputs.tfm }}"
 
       - name: Build Android APK
         run: |
-          dotnet publish "${{ steps.detect.outputs.csproj }}" \
-            -f "${{ steps.detect.outputs.tfm }}" \
-            -p:TargetFrameworks="${{ steps.detect.outputs.tfm }}" \
+          dotnet publish "${{ steps.info.outputs.csproj }}" \
+            -f "${{ steps.info.outputs.tfm }}" \
+            -p:TargetFrameworks="${{ steps.info.outputs.tfm }}" \
             -p:AndroidPackageFormat=apk \
             -p:AcceptAndroidSDKLicenses=True \
             -c Release
 
-      - name: Publish APK
-        run: |
-          dotnet publish OpenUtauMobile.Android.OpenUtauMobile.Android.csproj \
-            -c Release \
-            -r android-aot-arm64 \
-            --self-contained false \
-            -o ./publish
-
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: openutau-v2-apk
-          path: ./publish/*.apk
+          name: android-apk
+          path: '**/bin/Release/**/*-Signed.apk'
