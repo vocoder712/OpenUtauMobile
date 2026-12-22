@@ -1,0 +1,90 @@
+name: Build OpenUtau Mobile V2 APK with Vocaloid4FE & Vocaloid6
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      # Android SDK settings
+      ANDROID_API_LEVEL: 35
+      ANDROID_BUILD_TOOLS: "35.0.2"
+      
+      # .NET settings
+      DOTNET_VERSION: "9.0"
+      
+      # App settings
+      APP_NAME: OpenUtauMobile
+      ANDROID_ARCH: arm64-v8a
+
+    steps:
+      # ===== Checkout code =====
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ===== Setup .NET =====
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            ${{ env.DOTNET_VERSION }}.0
+            8.0.x
+            9.0.x
+
+      # ===== Install Android SDK =====
+      - name: Install Android SDK
+        uses: reactivecircus/android-sdk-action@v3
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          build-tools: ${{ env.ANDROID_BUILD_TOOLS }}
+
+      # ===== Install D8 dex compiler =====
+      - name: Install D8 dex compiler
+        run: |
+          sdkmanager "platforms;android-${{ env.ANDROID_API_LEVEL }}" > /dev/null
+
+      # ===== Copy Vocaloid6 native library =====
+      - name: Copy libopenv6.so for Vocaloid6
+        run: |
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          cp openv6mobile-q25-decompiled/resources/lib/arm64-v8a/libopenv6.so android/app/src/main/jniLibs/arm64-v8a/
+          ls -la android/app/src/main/jniLibs/arm64-v8a/
+
+      # ===== Restore .NET dependencies =====
+      - name: Restore .NET dependencies
+        run: |
+          dotnet restore OpenUtauMobile-dev/OpenUtauMobile.sln
+
+      # ===== Build for Android =====
+      - name: Build Android APK
+        run: |
+          cd openutau-dev
+          
+          # Build the Android project
+          dotnet build OpenUtauMobile-dev/OpenUtauMobile.Android.csproj \
+            -c Release \
+            -r android-aot-arm64 \
+            --self-contained false \
+            /p:AndroidAdditionalArguments="--android-platform android-${{ env.ANDROID_API_LEVEL }}"
+
+          # Publish APK
+          dotnet publish OpenUtauMobile.Android.OpenUtauMobile.Android.csproj \
+            -c Release \
+            -r android-aot-arm64 \
+            --self-contained false \
+            -o ./publish
+
+      # ===== Upload APK artifact =====
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openutau-v2-apk
+          path: openutau-dev/publish/*.apk
