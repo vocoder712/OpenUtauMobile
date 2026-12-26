@@ -1,0 +1,17 @@
+<linker>
+    <!-- iOS 的 .NET 运行库中，FileSystemWatcher 的成员只会抛出 PlatformNotSupportedException。 -->
+    <!-- 裁剪时将 Core 用到的成员改为空操作，避免创建监视器的音素器报错。 -->
+    <assembly fullname="System.IO.FileSystem.Watcher">
+        <type fullname="System.IO.FileSystemWatcher">
+            <method signature="System.Void .ctor(System.String)" body="stub" />
+            <method signature="System.Void add_Changed(System.IO.FileSystemEventHandler)" body="stub" />
+            <method signature="System.Void add_Created(System.IO.FileSystemEventHandler)" body="stub" />
+            <method signature="System.Void add_Deleted(System.IO.FileSystemEventHandler)" body="stub" />
+            <method signature="System.Void add_Renamed(System.IO.RenamedEventHandler)" body="stub" />
+            <method signature="System.Void add_Error(System.IO.ErrorEventHandler)" body="stub" />
+            <method signature="System.Void set_Filter(System.String)" body="stub" />
+            <method signature="System.Void set_IncludeSubdirectories(System.Boolean)" body="stub" />
+            <method signature="System.Void set_EnableRaisingEvents(System.Boolean)" body="stub" />
+        </type>
+    </assembly>
+</linker>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -109,7 +110,8 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
                 int pendingDataClearFailures = await PluginDataService.ApplyPendingAsync();
                 await PluginActivationService.PrepareStartupAsync();
                 DocManager.Inst.PluginFileFilter = path =>
-                    PluginActivationService.ShouldLoadFile(path) && SingerPluginService.ShouldLoadFile(path);
+                    !IsHostLoadedBuiltin(path) && PluginActivationService.ShouldLoadFile(path)
+                    && SingerPluginService.ShouldLoadFile(path);
                 SingerPluginService.EnsureContractsLoaded();
                 DocManager.Inst.Initialize(mainThread, mainScheduler);
                 GlobalErrorSubscriber.Instance.Register();
@@ -203,6 +205,21 @@ public class SplashScreenViewModel : NavigateViewModelBase, IDisposable
     public override void OnBackRequested()
     {
         // 在SplashScreen页面禁用返回操作
+    }
+
+    /// <summary>
+    /// 判断文件是否为移动端应用包内的内置音素器程序集，该程序集由 <see cref="EnsureBuiltinLoaded"/> 载入默认上下文。
+    /// </summary>
+    private static bool IsHostLoadedBuiltin(string path)
+    {
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
+        {
+            return false;
+        }
+
+        // Core 通过 LoadFile 会在独立上下文中产生第二份副本，而预编译代码只能绑定其中一份；
+        // 另一份在 iOS 的 Mono AOT 下无法执行，在 CoreCLR 下只能解释执行，并使音素器重复注册。
+        return path == Path.Combine(AppContext.BaseDirectory, "OpenUtau.Plugin.Builtin.dll");
     }
 
     private static void EnsureBuiltinLoaded()

@@ -12,6 +12,8 @@
         <!-- 使用 CoreCLR 的 ReadyToRun 和解释器，保留运行时加载程序集的能力。 -->
         <PublishAot>false</PublishAot>
         <TrimMode>partial</TrimMode>
+        <!-- 将 iOS 不支持的 FileSystemWatcher 改为空操作。 -->
+        <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --substitutions &quot;$(MSBuildThisFileDirectory)LinkSubstitutions.xml&quot;</_ExtraTrimmerArgs>
         <AppIcon>AppIcon</AppIcon>
     </PropertyGroup>
 
