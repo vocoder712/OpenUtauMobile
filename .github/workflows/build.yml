@@ -1,0 +1,36 @@
+name: Build Unsigned iOS IPA
+
+on:
+  workflow_dispatch: # 手動でビルドボタンを押せるようにする設定
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Unsigned App
+        run: |
+          xcodebuild build \
+            -project XcodeProject/OpenUtauIcon.xcodeproj \
+            -scheme OpenUtauIcon \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            SYMROOT=build
+
+      - name: Package into IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Release-iphoneos/OpenUtauIcon.app Payload/
+          zip -r OpenUtauIcon.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenUtauIcon-unsigned-ipa
+          path: OpenUtauIcon.ipa
